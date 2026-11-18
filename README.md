@@ -67,6 +67,36 @@ Open `/docs/en`, `/docs/ar/`, a legacy article such as `/docs/en/start` and the 
 
 The public tour library lives at `/en/workspace#guides` and `/ar/workspace#guides`. Its English and Arabic clip captions are built from the same steps as the interactive guides. After changing source captures or steps, regenerate videos with `python scripts/render-tour-clips.py` (Pillow and FFmpeg required for regeneration).
 
+### Update the Dell for the storefront directory
+
+Run these commands in the administrator's WSL shell once Caddy and the renderer service above are in place. The two migrations create the directory publication and review records. The scheduler and a worker consuming the `maintenance` queue keep featured products up to date.
+
+```sh
+set -e
+cd ~/my-projects/CartJoin-Backend
+git pull --ff-only origin master
+php artisan migrate --force --path=Modules/Storefront/Database/migrations/2026_11_18_220000_create_discovery_publications.php
+php artisan migrate --force --path=Modules/Storefront/Database/migrations/2026_11_18_221000_bind_discovery_reviews_to_source.php
+php artisan optimize
+php artisan queue:restart
+php artisan route:list --path=api/platform/v1/discovery
+
+cd ~/my-projects/CartJoin-Platform-Frontend
+git pull --ff-only origin master
+bun install --frozen-lockfile
+PLATFORM_PUBLIC_ORIGIN=https://platform-cart-join.mahmoud-khairy.com bun run build
+sudo systemctl restart cartjoin-product-demo
+sudo systemctl is-active cartjoin-product-demo
+
+site=https://platform-cart-join.mahmoud-khairy.com
+curl -fsS "$site/api/platform/v1/discovery/stores?after=0"
+for page in /en/discover /ar/discover /docs/en /docs/ar; do
+  curl -fsSL -o /dev/null -w '%{http_code} %{url_effective}\n' "$site$page"
+done
+```
+
+A successful store response can contain an empty `data.stores` array. A merchant first opts in with a storefront domain, then a platform reviewer approves it. Eligible stores appear independently of whether they share any products. Open the localized Discover page to visit a listed shop or try the labeled sample storefront. Open the dashboard tour in a fresh browser to check guest interaction.
+
 ## API and application behavior
 
 Published package versions come from `GET /api/platform/v1/plans`. A published annual offer takes priority in its currency. When that currency has only monthly billing, the yearly view shows the cost of twelve monthly payments and keeps the application linked to the published monthly plan. `POST /api/platform/v1/merchant-applications` sends business/owner contact details, requested mode, optional package and a stable request key. Unchanged retries reuse the key; corrected data creates a new key. A receipt means received for review, never automatic merchant access or payment acceptance.
@@ -75,9 +105,9 @@ Provisioning and owner handover belong to the protected admin/tenant workflows. 
 
 ## Boundaries
 
-Customers retain one global identity; store baskets, invoices, addresses, rewards and balances stay private. Merchant application approval is separate from customer sign-in. Discovery currently shows an honest pending-publication state and requires the later opt-in/approval backend controls. Purchases complete at the selected tenant; no cross-tenant cart or shared monetary balance is introduced.
+Customers retain one global identity; store baskets, invoices, addresses, rewards and balances stay private. Merchant application approval is separate from customer sign-in. Discover reads reviewed storefronts from `GET /api/platform/v1/discovery/stores`. The Products and Sellers views use the separately reviewed offers from `GET /api/platform/v1/discovery`. Each feed has its own cursor. Storefront links open the merchant's approved domain in the visitor's language. Purchases complete at the selected tenant; no cross-tenant cart or shared monetary balance is introduced.
 
 
-The public feature and pricing pages have English and Arabic static HTML, description, canonical and alternate-language metadata and WebPage JSON-LD. Set PLATFORM_PUBLIC_ORIGIN to the externally served HTTP(S) origin when building to emit absolute URLs, sitemap.xml and its robots.txt reference. Public account, status and application forms are marked noindex.
+The public home, feature, pricing and Discover pages have English and Arabic static HTML, description, canonical and alternate-language metadata and WebPage JSON-LD. Set PLATFORM_PUBLIC_ORIGIN to the externally served HTTP(S) origin when building to emit absolute URLs, sitemap.xml and its robots.txt reference. Public account, status and application forms are marked noindex.
 
 The three-step application retains input while navigating back. Status lookup posts the receipt UUID and original phone to /api/platform/v1/merchant-applications/status. Customer sign-in uses /api/platform/v1/customer/login and validates or revokes the per-tab session through /api/platform/v1/customer/session. It exposes the display name. Store accounts retain their own commerce and permission checks.
