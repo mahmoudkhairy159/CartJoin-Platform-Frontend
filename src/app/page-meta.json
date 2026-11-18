@@ -1,0 +1,72 @@
+{
+  "home": {
+    "en": {
+      "title": "Independent stores and marketplaces",
+      "description": "Run your own catalog or an approved vendor marketplace on CartJoin. Explore packages and apply for a store."
+    },
+    "ar": {
+      "title": "متاجر وأسواق مستقلة",
+      "description": "أدر كتالوجك أو سوقًا لبائعين معتمدين على CartJoin. استعرض الباقات وقدم طلب إنشاء متجر."
+    }
+  },
+  "features": {
+    "en": {
+      "title": "Commerce features",
+      "description": "Publish bilingual catalogs and manage inventory, delivery and returns. Marketplace mode adds vendor approval, commissions and settlements."
+    },
+    "ar": {
+      "title": "مزايا التجارة",
+      "description": "انشر كتالوجات ثنائية اللغة وأدر المخزون والتوصيل والمرتجعات. يضيف وضع السوق اعتماد البائعين والعمولات والتسويات."
+    }
+  },
+  "plans": {
+    "en": {
+      "title": "Plans and pricing",
+      "description": "Compare Store and Marketplace operating modes. Review current published prices, billing cycles, limits and trial terms before applying."
+    },
+    "ar": {
+      "title": "الباقات والأسعار",
+      "description": "قارن وضع المتجر بوضع السوق وراجع أسعار الباقات المنشورة ودورات الفوترة والحدود ومدد التجربة قبل التقديم."
+    }
+  },
+  "join": {
+    "en": {
+      "title": "Merchant application",
+      "description": "Submit business and contact details, choose an operating mode and review your application."
+    },
+    "ar": {
+      "title": "طلب انضمام تاجر",
+      "description": "قدم بيانات النشاط والتواصل ثم اختر الوضع التجاري وراجع الطلب."
+    }
+  },
+  "status": {
+    "en": {
+      "title": "Application status",
+      "description": "Look up your application with its reference and phone number."
+    },
+    "ar": {
+      "title": "حالة الطلب",
+      "description": "استعلم عن طلبك باستخدام المرجع ورقم الهاتف."
+    }
+  },
+  "account": {
+    "en": {
+      "title": "Customer account",
+      "description": "Sign in with an existing CartJoin customer identity."
+    },
+    "ar": {
+      "title": "حساب العميل",
+      "description": "سجل الدخول باستخدام حسابك الحالي في CartJoin."
+    }
+  },
+  "discover": {
+    "en": {
+      "title": "Explore stores",
+      "description": "Discover stores approved for public listing."
+    },
+    "ar": {
+      "title": "اكتشف المتاجر",
+      "description": "اكتشف المتاجر المعتمدة للظهور في الدليل العام."
+    }
+  }
+}

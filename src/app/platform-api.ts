@@ -8,4 +8,16 @@ export class PlatformApi {
   private readonly http=inject(HttpClient);
   plans(){return this.http.get<Envelope<Plan[]>>('/api/platform/v1/plans');}
   apply(payload:ApplicationPayload){return this.http.post<Envelope<{reference:string;status:number}>>('/api/platform/v1/merchant-applications',payload);}
+  applicationStatus(reference: string, phone: string) {
+    return this.http.post<Envelope<{status:number}>>('/api/platform/v1/merchant-applications/status', {reference, phone});
+  }
+  login(identity: string, password: string) {
+    return this.http.post<Envelope<{name:string;token:string;expires_in_minutes:number}>>('/api/platform/v1/customer/login', {identity, password});
+  }
+  session(token: string) {
+    return this.http.get<Envelope<{name:string}>>('/api/platform/v1/customer/session', {headers: {Authorization: 'Bearer '+token}});
+  }
+  logout(token: string) {
+    return this.http.delete('/api/platform/v1/customer/session', {headers: {Authorization: 'Bearer '+token}});
+  }
 }

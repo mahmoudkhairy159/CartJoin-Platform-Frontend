@@ -1,12 +1,18 @@
 import { Component, computed, signal, inject, HostListener } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import pageMeta from './page-meta.json';
+import { publicPageStructuredData } from './page-structured-data.mjs';
 import { PlatformApi, Plan } from './platform-api';
+
+type Page = 'home' | 'plans' | 'join' | 'discover' | 'features' | 'status' | 'account';
+const pages: Page[] = ['home', 'plans', 'join', 'discover', 'features', 'status', 'account'];
 
 @Component({selector:'app-root', imports:[FormsModule], templateUrl:'./app.html'})
 export class App {
   readonly language = signal<'en'|'ar'>('en');
   readonly arabic = computed(() => this.language() === 'ar');
-  readonly view = signal<'home'|'plans'|'join'|'discover'>('home');
+  readonly view = signal<Page>('home');
   private readonly api=inject(PlatformApi);
   readonly plans=signal<Plan[]>([]);
   readonly plansLoading=signal(false);
@@ -19,16 +25,133 @@ export class App {
   readonly error = signal('');
   readonly busy = signal(false);
   businessName = ''; ownerName = ''; phone = ''; email = ''; mode = 1;
-  constructor(){this.syncRoute();}
+  readonly step = signal(1);
+  readonly statusResult = signal<number | null>(null);
+  readonly lookupError = signal('');
+  readonly lookupBusy = signal(false);
+  reference = '';
+  verificationPhone = '';
+  identity = '';
+  password = '';
+  readonly customer = signal('');
+  readonly authBusy = signal(false);
+  readonly authError = signal('');
+  private readonly storageKey = 'cartjoin.platform.customer';
+  private token = '';
+  constructor() {
+    this.syncRoute();
+    try { this.token = sessionStorage.getItem(this.storageKey) ?? ''; } catch { /* Storage may be disabled. */ }
+    if (this.token) {
+      this.api.session(this.token).subscribe({
+        next: r => this.customer.set(r.data.name),
+        error: () => this.clearSession(),
+      });
+    }
+  }
+  previousStep = (step: number) => Math.max(1, step-1);
+  selectedPlanName(): string {
+    const plan = this.plans().find(item => item.id === this.selectedPlan);
+    return plan ? this.planName(plan) : this.text('Help me choose', 'ساعدني على الاختيار');
+  }
+  advance(): void {
+    if (this.step() < 3) this.step.update(step => step + 1);
+    else this.submit();
+  }
+  lookup(): void {
+    if (this.lookupBusy()) return;
+    this.statusResult.set(null);
+    this.lookupError.set('');
+    this.lookupBusy.set(true);
+    this.api.applicationStatus(this.reference.trim(), this.verificationPhone.trim()).subscribe({
+      next: r => { this.statusResult.set(r.data.status); this.lookupBusy.set(false); },
+      error: (e: HttpErrorResponse) => {
+        this.lookupBusy.set(false);
+        this.lookupError.set(e.status === 404
+          ? this.text('Check your reference and the phone used to apply.', 'راجع المرجع ورقم الهاتف المستخدم في الطلب.')
+          : this.text('Unable to check the application. Try again shortly.', 'تعذر التحقق من الطلب. أعد المحاولة بعد قليل.'));
+      },
+    });
+  }
+  statusLabel(value: number): string {
+    return [this.text('Submitted','تم التقديم'),this.text('Under review','قيد المراجعة'),
+      this.text('Approved','موافق عليه'),this.text('Declined','مرفوض'),this.text('Store provisioned','تم تجهيز المتجر')][value-1] ?? this.text('Contact support','تواصل مع الدعم');
+  }
+  signIn(): void {
+    if (this.authBusy()) return;
+    this.authBusy.set(true);
+    this.authError.set('');
+    this.api.login(this.identity.trim(), this.password).subscribe({
+      next: r => {
+        this.token = r.data.token;
+        try { sessionStorage.setItem(this.storageKey, this.token); } catch { /* Keep the session in memory. */ }
+        this.customer.set(r.data.name); this.password=''; this.identity=''; this.authBusy.set(false);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.authBusy.set(false); this.password='';
+        this.authError.set(e.status === 429 ? this.text('Wait a moment before trying again.','انتظر قليلًا قبل المحاولة مجددًا.')
+          : this.text('Unable to sign in. Check your details or use account recovery in your store.','تعذر تسجيل الدخول. تحقق من بياناتك أو استخدم استعادة الحساب في متجرك.'));
+      },
+    });
+  }
+  signOut(): void {
+    if (this.authBusy()) return;
+    this.authBusy.set(true);
+    this.api.logout(this.token).subscribe({
+      next: () => { this.clearSession(); this.authBusy.set(false); },
+      error: (e: HttpErrorResponse) => {
+        this.authBusy.set(false);
+        if (e.status === 401) this.clearSession();
+        else this.authError.set(this.text('Sign-out did not finish. Please retry.', 'تعذر إكمال تسجيل الخروج. أعد المحاولة.'));
+      },
+    });
+  }
+  private clearSession(): void {
+    this.customer.set(''); this.token=''; this.authError.set('');
+    try { sessionStorage.removeItem(this.storageKey); } catch { /* Storage may be disabled. */ }
+  }
+  private updateMetadata(): void {
+    const page = this.view();
+    const metadata = pageMeta[page][this.language()];
+    document.title = metadata.title + ' | CartJoin';
+    const isPublic = ['home', 'features', 'plans'].includes(page);
+    let schema = document.head.querySelector<HTMLScriptElement>('#cartjoin-page-schema');
+    if (isPublic) {
+      if (!schema) {
+        schema = document.createElement('script');
+        schema.type = 'application/ld+json';
+        schema.id = 'cartjoin-page-schema';
+        document.head.append(schema);
+      }
+      schema.textContent = JSON.stringify(publicPageStructuredData(metadata.title, metadata.description, this.language(), location.origin + this.path(page)));
+    } else {
+      schema?.remove();
+    }
+    const values = {description:metadata.description, robots:isPublic ? 'index,follow' : 'noindex,follow', 'og:title':document.title,
+      'og:description':metadata.description, 'og:url':location.origin+this.path(page), 'og:locale':this.arabic()?'ar_EG':'en_US'};
+    for (const [key, value] of Object.entries(values)) {
+      const attr = key.startsWith('og:') ? 'property' : 'name';
+      let element = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
+      if (!element) { element = document.createElement('meta'); element.setAttribute(attr, key); document.head.append(element); }
+      element.content = value;
+    }
+    for (const locale of ['en','ar',null]) {
+      const selector=locale?'link[rel="alternate"][hreflang="'+locale+'"]':'link[rel="canonical"]';
+      let el=document.head.querySelector<HTMLLinkElement>(selector);
+      if(!el){el=document.createElement('link'); document.head.append(el);}
+      el.rel=locale?'alternate':'canonical'; if(locale)el.hreflang=locale;
+      el.href=location.origin+'/'+(locale??this.language())+(page==='home'?'':'/'+page);
+    }
+  }
   @HostListener('window:popstate') syncRoute():void{
     const segments=location.pathname.split('/').filter(Boolean);const locale=segments[0];
     if(locale==='en'||locale==='ar')this.language.set(segments.shift() as 'en'|'ar');
     this.applyLanguage();const path=segments[0]??'home';
-    this.view.set(['plans','join','discover'].includes(path)?path as 'plans'|'join'|'discover':'home');
+    this.view.set(pages.includes(path as Page) ? path as Page : 'home');
+    this.updateMetadata();
     if(this.view()==='plans'||this.view()==='join')this.loadPlans();
   }
   private applyLanguage():void{document.documentElement.lang=this.language();document.documentElement.dir=this.arabic()?'rtl':'ltr';document.title=this.text('CartJoin — your store, your next chapter','CartJoin — متجرك وخطوتك القادمة');}
-  private path(view:string):string{return '/'+this.language()+(view==='home'?'':'/'+view);}
+  path(view:Page):string{return '/'+this.language()+(view==='home'?'':'/'+view);}
   loadPlans():void{this.plansLoading.set(true);this.planError.set(false);this.api.plans().subscribe({next:r=>{this.plans.set(r.data);this.plansLoading.set(false);},error:()=>{this.planError.set(true);this.plansLoading.set(false);}});}
   planName(plan:Plan):string{return plan.translations[this.language()]?.name??plan.name;}
   choosePlan(plan:Plan):void{this.selectedPlan=plan.id;this.mode=plan.marketplace_enabled?2:1;this.navigate('join');}
@@ -42,6 +165,6 @@ export class App {
       error:()=>{this.error.set(this.text('We could not submit your application. Check your details and retry. Your retry uses the same request reference to prevent duplicates.','تعذر إرسال طلبك. راجع البيانات وأعد المحاولة. نستخدم مرجع الطلب نفسه لمنع تكرار التسجيل.'));this.busy.set(false);}});
   }
   text(en:string, ar:string):string { return this.arabic() ? ar : en; }
-  switchLanguage():void { this.language.update(v=>v==='en'?'ar':'en');this.applyLanguage();history.replaceState({},'',this.path(this.view())); }
-  navigate(view:'home'|'plans'|'join'|'discover'):void { this.view.set(view); history.pushState({},'',this.path(view));if(view==='plans'||view==='join')this.loadPlans(); window.scrollTo({top:0,behavior:'smooth'}); }
+  switchLanguage():void { this.language.update(v=>v==='en'?'ar':'en');this.applyLanguage();history.replaceState({},'',this.path(this.view()));this.updateMetadata(); }
+  navigate(view:Page):void { this.view.set(view); history.pushState({},'',this.path(view));this.updateMetadata();if(view==='plans'||view==='join')this.loadPlans(); window.scrollTo({top:0,behavior:'smooth'}); }
 }

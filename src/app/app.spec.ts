@@ -3,8 +3,13 @@ import { of,throwError } from 'rxjs';
 import { App } from './app';
 import { PlatformApi,ApplicationPayload } from './platform-api';
 describe('CartJoin public application',()=>{
- const api={plans:vi.fn(()=>of({data:[]})),apply:vi.fn((_payload:ApplicationPayload)=>of({data:{reference:'application-reference',status:1}}))};
- beforeEach(()=>{history.replaceState({},'','/en');api.plans.mockClear();api.apply.mockReset();TestBed.configureTestingModule({providers:[{provide:PlatformApi,useValue:api}]});vi.spyOn(window,'scrollTo').mockImplementation(()=>{});});
+ const api={
+  applicationStatus: vi.fn((_reference: string, _phone: string) => of({data: {status: 2}})),
+  login: vi.fn((_identity: string, _password: string) => of({data: {name: 'Demo Customer', token: 'test-session', expires_in_minutes: 20}})),
+  session: vi.fn((_token: string) => of({data: {name: 'Demo Customer'}})),
+  logout: vi.fn((_token: string) => of({})),
+  plans:vi.fn(()=>of({data:[]})),apply:vi.fn((_payload:ApplicationPayload)=>of({data:{reference:'application-reference',status:1}}))};
+ beforeEach(()=>{sessionStorage.clear();vi.clearAllMocks();history.replaceState({},'','/en');api.plans.mockClear();api.apply.mockReset();TestBed.configureTestingModule({providers:[{provide:PlatformApi,useValue:api}]});vi.spyOn(window,'scrollTo').mockImplementation(()=>{});});
  afterEach(()=>vi.restoreAllMocks());
  it('retains the Arabic route, direction and selected page across direct navigation',()=>{
   history.replaceState({},'','/ar/plans');const app=TestBed.createComponent(App).componentInstance;expect(app.view()).toBe('plans');expect(app.language()).toBe('ar');expect(document.documentElement.dir).toBe('rtl');expect(api.plans).toHaveBeenCalledOnce();app.switchLanguage();expect(location.pathname).toBe('/en/plans');expect(document.documentElement.dir).toBe('ltr');
@@ -14,5 +19,57 @@ describe('CartJoin public application',()=>{
  });
  it('shows the review receipt without implying that the merchant is activated',()=>{
   api.apply.mockReturnValue(of({data:{reference:'application-reference',status:1}}));const app=TestBed.createComponent(App).componentInstance;app.submit();expect(app.receipt()).toBe('application-reference');expect(app.submitted()).toBe(true);app.submit();expect(api.apply).toHaveBeenCalledOnce();
+ });
+ it('retains wizard input and waits until the review step to submit', () => {
+  const app = TestBed.createComponent(App).componentInstance;
+  app.businessName = 'Demo store';
+  app.advance();
+  expect(app.step()).toBe(2);
+  app.advance();
+  expect(app.step()).toBe(3);
+  expect(api.apply).not.toHaveBeenCalled();
+  app.step.update(app.previousStep);
+  app.switchLanguage();
+  expect(app.businessName).toBe('Demo store');
+  expect(app.step()).toBe(2);
+ });
+ it('checks both receipt details and clears an earlier result after a failed lookup', () => {
+  const app = TestBed.createComponent(App).componentInstance;
+  app.reference = ' receipt ';
+  app.verificationPhone = ' +201234567890 ';
+  app.lookup();
+  expect(api.applicationStatus).toHaveBeenCalledWith('receipt', '+201234567890');
+  expect(app.statusLabel(app.statusResult()!)).toBe('Under review');
+  api.applicationStatus.mockReturnValueOnce(throwError(() => ({status: 404})));
+  app.lookup();
+  expect(app.statusResult()).toBeNull();
+  expect(app.lookupError()).toContain('Check your reference');
+ });
+ it('restores a tab session and removes its token when the customer signs out', () => {
+  const app = TestBed.createComponent(App).componentInstance;
+  app.identity = 'demo';
+  app.password = 'sample';
+  app.signIn();
+  expect(app.customer()).toBe('Demo Customer');
+  expect(app.password).toBe('');
+  const restored = TestBed.createComponent(App).componentInstance;
+  expect(api.session).toHaveBeenCalledWith('test-session');
+  restored.signOut();
+  expect(api.logout).toHaveBeenCalledWith('test-session');
+  expect(restored.customer()).toBe('');
+  expect(sessionStorage.getItem('cartjoin.platform.customer')).toBeNull();
+ });
+ it('keeps private forms out of indexing and publishes localized public alternates', () => {
+  const app = TestBed.createComponent(App).componentInstance;
+  app.navigate('account');
+  expect(document.head.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content).toContain('noindex');
+  app.navigate('features');
+  app.switchLanguage();
+  expect(document.head.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content).toBe('index,follow');
+  expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toMatch(/\/ar\/features$/);
+  expect(document.head.querySelector<HTMLLinkElement>('link[hreflang="en"]')?.href).toMatch(/\/en\/features$/);
+  expect(JSON.parse(document.head.querySelector('#cartjoin-page-schema')!.textContent!).inLanguage).toBe('ar');
+  app.navigate('status');
+  expect(document.head.querySelector('#cartjoin-page-schema')).toBeNull();
  });
 });
