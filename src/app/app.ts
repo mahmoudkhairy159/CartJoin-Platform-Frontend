@@ -1,4 +1,6 @@
 import { FeatureStory } from './features/feature-story';
+import { Discovery } from './discovery/discovery';
+import { CustomerPurchases } from './discovery/customer-purchases';
 import { LiveProduct } from './product-demo/live-product';
 import { PlanPicker } from './pricing/plan-picker';
 import { Workspace } from './guides/workspace';
@@ -24,7 +26,7 @@ const pages: Page[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory],
+  imports: [FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases],
   templateUrl: './app.html',
 })
 export class App {
@@ -99,6 +101,7 @@ export class App {
   readonly authError = signal('');
   private readonly storageKey = 'cartjoin.platform.customer';
   private token = '';
+  customerToken(): string { return this.token; }
   constructor() {
     this.syncRoute();
     try {

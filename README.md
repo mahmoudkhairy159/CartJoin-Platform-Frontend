@@ -75,9 +75,20 @@ Provisioning and owner handover belong to the protected admin/tenant workflows. 
 
 ## Boundaries
 
-Customers retain one global identity; store baskets, invoices, addresses, rewards and balances stay private. Merchant application approval is separate from customer sign-in. Discovery currently shows an honest pending-publication state and requires the later opt-in/approval backend controls. Purchases complete at the selected tenant; no cross-tenant cart or shared monetary balance is introduced.
+Customers retain one global identity; store baskets, invoices, addresses, rewards and balances stay private. Merchant application approval is separate from customer sign-in. Discovery now uses explicit store/offer publication review and per-workspace seller consent. The public directory suppresses stale or ineligible projections on every request. It shows no unverified prices: shoppers open the selected shop for its current pricing and checkout. Material content and variant price/status changes require fresh source-bound review. Purchases complete at the selected tenant; no cross-tenant cart or shared monetary balance is introduced.
 
 
 The public feature and pricing pages have English and Arabic static HTML, description, canonical and alternate-language metadata and WebPage JSON-LD. Set PLATFORM_PUBLIC_ORIGIN to the externally served HTTP(S) origin when building to emit absolute URLs, sitemap.xml and its robots.txt reference. Public account, status and application forms are marked noindex.
 
 The three-step application retains input while navigating back. Status lookup posts the receipt UUID and original phone to /api/platform/v1/merchant-applications/status. Customer sign-in uses /api/platform/v1/customer/login and validates or revokes the per-tab session through /api/platform/v1/customer/session. It exposes the display name. Store accounts retain their own commerce and permission checks.
+
+
+## Opt-in discovery and customer purchase summaries
+
+`GET /api/platform/v1/discovery?after=<cursor>` returns only allowlisted public offers backed by current store, offer, seller, subscription, publication and stock eligibility. Product/store/seller views group only the eligible offers loaded in the current response; the UI labels this limited scope. The directory has no shared basket or payment. A one-minute scheduled reconciliation updates the projection; live guards hide stale or revoked records immediately even while the queue waits.
+
+The customer account uses `GET /api/platform/v1/customer/purchases?page=1` with its central customer session. The endpoint returns only that authenticated user’s non-guest order summaries across stores, including inactive/nonpublic stores. It excludes operational notes, addresses, payment credentials, internal IDs, documents, provider evidence and balances. Signup-origin `users.tenant_id` never filters authentication or purchases. Guest history is not merged automatically. The frontend discards late responses when the customer session changes.
+
+Discovery/private-summary coverage lives in `src/app/discovery/discovery.spec.ts`. Backend approval, permissions, workspace isolation and stale-source tests live in Storefront `DiscoveryTest.php`. Preview media is captured from seeded local development accounts; it does not prove live provider or commercial readiness.
+
+Local-only discovery acceptance can use an exact loopback HTTP store origin (`localhost`, `127.0.0.1`, or IPv6 loopback). Backend submission and public-read guards reject such origins outside local/testing. Production still requires an approved HTTPS public origin. Shop handoffs use the storefront's real `/product/<slug>?lang=en|ar` route and `/?lang=en|ar`; they carry no credential or customer token. Captioned documentation clips are guided sequences of genuine local CUA screenshots, not continuous recordings or evidence of live transactions.

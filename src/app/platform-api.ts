@@ -1,23 +1,115 @@
-import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-export interface Plan { id:number; slug:string; version:number; name:string; description:string|null; translations:Record<string,{name:string;description?:string}>; billing_cycle:1|2; currency_code:string; price:string; trial_days:number; grace_days:number; max_products:number|null; max_vendors:number|null; max_staff:number|null; marketplace_enabled:boolean; is_test:boolean; }
-export interface ApplicationPayload { business_name:string;owner_name:string;phone:string;email?:string;requested_mode:number;plan_id?:number;idempotency_key:string; }
-export interface Envelope<T> {data:T;success:boolean;statusCode:number;message?:string;}
-@Injectable({providedIn:'root'})
+import { Injectable, inject } from "@angular/core";
+import { HttpClient } from "@angular/common/http";
+export interface Plan {
+  id: number;
+  slug: string;
+  version: number;
+  name: string;
+  description: string | null;
+  translations: Record<string, { name: string; description?: string }>;
+  billing_cycle: 1 | 2;
+  currency_code: string;
+  price: string;
+  trial_days: number;
+  grace_days: number;
+  max_products: number | null;
+  max_vendors: number | null;
+  max_staff: number | null;
+  marketplace_enabled: boolean;
+  is_test: boolean;
+}
+export interface ApplicationPayload {
+  business_name: string;
+  owner_name: string;
+  phone: string;
+  email?: string;
+  requested_mode: number;
+  plan_id?: number;
+  idempotency_key: string;
+}
+export interface Envelope<T> {
+  data: T;
+  success: boolean;
+  statusCode: number;
+  message?: string;
+}
+export interface PublicOffer {
+  reference: string;
+  name: Record<string, string>;
+  store: Record<string, string>;
+  seller: Record<string, string> | null;
+  image: string | null;
+  shop_url: string;
+  product_path: string;
+}
+export interface PublicStore {
+  reference: string;
+  name: Record<string, string>;
+  shop_url: string;
+}
+export interface PurchaseSummary {
+  reference: string;
+  store: Record<string, string>;
+  status: string | null;
+  payment_status: string | null;
+  shipping_status: string | null;
+  total: string;
+  currency: string;
+  placed_at: string | null;
+}
+@Injectable({ providedIn: "root" })
 export class PlatformApi {
-  private readonly http=inject(HttpClient);
-  plans(){return this.http.get<Envelope<Plan[]>>('/api/platform/v1/plans');}
-  apply(payload:ApplicationPayload){return this.http.post<Envelope<{reference:string;status:number}>>('/api/platform/v1/merchant-applications',payload);}
+  private readonly http = inject(HttpClient);
+  discoverStores(after = 0) {
+    return this.http.get<
+      Envelope<{ stores: PublicStore[]; next_cursor: number | null }>
+    >("/api/platform/v1/discovery/stores", { params: { after } });
+  }
+  discover(after = 0) {
+    return this.http.get<
+      Envelope<{ offers: PublicOffer[]; next_cursor: number | null }>
+    >("/api/platform/v1/discovery", { params: { after } });
+  }
+  purchases(token: string, page = 1) {
+    return this.http.get<
+      Envelope<{
+        data: PurchaseSummary[];
+        pagination: { current_page: number; last_page: number; total: number };
+      }>
+    >("/api/platform/v1/customer/purchases", {
+      headers: { Authorization: "Bearer " + token },
+      params: { page },
+    });
+  }
+  plans() {
+    return this.http.get<Envelope<Plan[]>>("/api/platform/v1/plans");
+  }
+  apply(payload: ApplicationPayload) {
+    return this.http.post<Envelope<{ reference: string; status: number }>>(
+      "/api/platform/v1/merchant-applications",
+      payload,
+    );
+  }
   applicationStatus(reference: string, phone: string) {
-    return this.http.post<Envelope<{status:number}>>('/api/platform/v1/merchant-applications/status', {reference, phone});
+    return this.http.post<Envelope<{ status: number }>>(
+      "/api/platform/v1/merchant-applications/status",
+      { reference, phone },
+    );
   }
   login(identity: string, password: string) {
-    return this.http.post<Envelope<{name:string;token:string;expires_in_minutes:number}>>('/api/platform/v1/customer/login', {identity, password});
+    return this.http.post<
+      Envelope<{ name: string; token: string; expires_in_minutes: number }>
+    >("/api/platform/v1/customer/login", { identity, password });
   }
   session(token: string) {
-    return this.http.get<Envelope<{name:string}>>('/api/platform/v1/customer/session', {headers: {Authorization: 'Bearer '+token}});
+    return this.http.get<Envelope<{ name: string }>>(
+      "/api/platform/v1/customer/session",
+      { headers: { Authorization: "Bearer " + token } },
+    );
   }
   logout(token: string) {
-    return this.http.delete('/api/platform/v1/customer/session', {headers: {Authorization: 'Bearer '+token}});
+    return this.http.delete("/api/platform/v1/customer/session", {
+      headers: { Authorization: "Bearer " + token },
+    });
   }
 }

@@ -1,0 +1,108 @@
+import { TestBed } from "@angular/core/testing";
+import { of, Subject, throwError } from "rxjs";
+import { Discovery } from "./discovery";
+import { CustomerPurchases } from "./customer-purchases";
+import { PlatformApi, PublicOffer } from "../platform-api";
+
+describe("Opt-in discovery and private purchase summaries", () => {
+  const offer: PublicOffer = {
+    reference: "1",
+    name: { en: "Selected product", ar: "منتج مختار" },
+    store: { en: "Approved store", ar: "متجر معتمد" },
+    seller: null,
+    image: null,
+    shop_url: "https://shop.example.test",
+    product_path: "/product/selected",
+  };
+  it("preserves Arabic destination and follows the public cursor without claiming a checkout price", () => {
+    const api = {
+      discoverStores: vi
+        .fn()
+        .mockReturnValue(of({ data: { stores: [], next_cursor: null } })),
+      discover: vi
+        .fn()
+        .mockReturnValueOnce(of({ data: { offers: [offer], next_cursor: 25 } }))
+        .mockReturnValueOnce(of({ data: { offers: [], next_cursor: null } })),
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: PlatformApi, useValue: api }],
+    });
+    const fixture = TestBed.createComponent(Discovery);
+    fixture.componentRef.setInput("lang", "ar");
+    fixture.detectChanges();
+    fixture.componentInstance.select("offers");
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain("منتج مختار");
+    expect(
+      fixture.nativeElement.querySelector(".offer-link").getAttribute("href"),
+    ).toBe("https://shop.example.test/product/selected?lang=ar");
+    expect(fixture.nativeElement.textContent).toContain(
+      "لمعرفة السعر والتوافر",
+    );
+    fixture.componentInstance.load(true);
+    expect(api.discover).toHaveBeenLastCalledWith(25);
+    expect(fixture.componentInstance.offers()).toHaveLength(1);
+  });
+  it("renders a retry instead of claiming that an unavailable directory is empty", () => {
+    const api = {
+      discoverStores: vi
+        .fn()
+        .mockReturnValueOnce(throwError(() => new Error("offline")))
+        .mockReturnValueOnce(of({ data: { stores: [], next_cursor: null } })),
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: PlatformApi, useValue: api }],
+    });
+    const fixture = TestBed.createComponent(Discovery);
+    fixture.detectChanges();
+    expect(
+      fixture.nativeElement.querySelector('[role="alert"]'),
+    ).not.toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain(
+      "There are no published stores",
+    );
+    expect(
+      fixture.nativeElement.querySelector('a[href="/en/workspace#shop"]'),
+    ).not.toBeNull();
+    fixture.nativeElement.querySelector(".retry button").click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain(
+      "There are no published stores",
+    );
+    expect(
+      fixture.nativeElement.querySelector('a[href="/en/plans"]'),
+    ).not.toBeNull();
+  });
+  it("discards an old customer response when the signed-in session changes", () => {
+    const first = new Subject<unknown>();
+    const second = new Subject<unknown>();
+    const api = {
+      purchases: vi.fn().mockReturnValueOnce(first).mockReturnValueOnce(second),
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: PlatformApi, useValue: api }],
+    });
+    const fixture = TestBed.createComponent(CustomerPurchases);
+    fixture.componentRef.setInput("token", "first-session");
+    fixture.detectChanges();
+    fixture.componentRef.setInput("token", "second-session");
+    fixture.detectChanges();
+    second.next({
+      data: {
+        data: [],
+        pagination: { current_page: 1, last_page: 1, total: 0 },
+      },
+    });
+    first.next({
+      data: {
+        data: [{ reference: "private-first-customer" }],
+        pagination: { current_page: 1, last_page: 1, total: 1 },
+      },
+    });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).not.toContain(
+      "private-first-customer",
+    );
+    expect(api.purchases).toHaveBeenLastCalledWith("second-session", 1);
+  });
+});

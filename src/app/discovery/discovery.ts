@@ -1,0 +1,175 @@
+import {
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  input,
+  OnInit,
+  signal,
+  WritableSignal,
+} from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { map, Observable } from "rxjs";
+import { PlatformApi, PublicOffer, PublicStore } from "../platform-api";
+
+type View = "stores" | "offers" | "sellers";
+type Phase = "idle" | "loading" | "ready" | "error";
+interface Page<T> {
+  rows: T[];
+  cursor: number | null;
+}
+interface Feed<T> extends Page<T> {
+  phase: Phase;
+}
+function feed<T>() {
+  return signal<Feed<T>>({ rows: [], cursor: null, phase: "idle" });
+}
+
+@Component({
+  selector: "cj-discovery",
+  templateUrl: "./discovery.html",
+  styleUrl: "./discovery.scss",
+})
+export class Discovery implements OnInit {
+  readonly lang = input<"en" | "ar">("en");
+  private readonly api = inject(PlatformApi);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly view = signal<View>("stores");
+  private readonly storeFeed = feed<PublicStore>();
+  private readonly offerFeed = feed<PublicOffer>();
+  readonly current = computed(() =>
+    this.view() === "stores" ? this.storeFeed() : this.offerFeed(),
+  );
+
+  readonly stores = computed(() =>
+    this.storeFeed().rows.flatMap((store) => {
+      const url = this.destination(store.shop_url);
+      if (!url) return [];
+      return [
+        {
+          reference: store.reference,
+          name: this.name(store.name) || url.hostname,
+          url: url.href,
+          host: url.host,
+        },
+      ];
+    }),
+  );
+  readonly offers = computed(() =>
+    this.offerFeed().rows.flatMap((offer) => {
+      const url = this.destination(offer.shop_url, offer.product_path);
+      return url ? [{ ...offer, url: url.href }] : [];
+    }),
+  );
+  readonly groups = computed(() => {
+    const groups = new Map<
+      string,
+      { name: string; store: string; url: string }
+    >();
+    for (const offer of this.offers()) {
+      const name = this.name(offer.seller);
+      const url = this.destination(offer.shop_url);
+      if (!name || !url) continue;
+      const key = JSON.stringify([
+        url.origin,
+        offer.seller?.["en"] ?? "",
+        offer.seller?.["ar"] ?? "",
+      ]);
+      groups.set(key, {
+        name,
+        store: this.name(offer.store) || url.hostname,
+        url: url.href,
+      });
+    }
+    return [...groups.values()];
+  });
+
+  ngOnInit() {
+    this.load();
+  }
+  t(en: string, ar: string) {
+    return this.lang() === "ar" ? ar : en;
+  }
+  name(names: Record<string, string> | null) {
+    return (
+      names?.[this.lang()]?.trim() ||
+      names?.["en"]?.trim() ||
+      names?.["ar"]?.trim() ||
+      ""
+    );
+  }
+  private destination(origin: string, path = "/"): URL | null {
+    try {
+      const shop = new URL(origin);
+      if (
+        shop.protocol !== "https:" ||
+        shop.username ||
+        shop.password ||
+        shop.pathname !== "/" ||
+        shop.search ||
+        shop.hash ||
+        !path.startsWith("/")
+      )
+        return null;
+      const url = new URL(path, shop);
+      if (url.origin !== shop.origin || url.username || url.password)
+        return null;
+      url.searchParams.set("lang", this.lang());
+      return url;
+    } catch {
+      return null;
+    }
+  }
+  select(view: View) {
+    this.view.set(view);
+    if (this.current().phase === "idle") this.load();
+  }
+  load(more = false) {
+    if (this.view() === "stores") {
+      this.loadPage(this.storeFeed, more, (after) =>
+        this.api
+          .discoverStores(after)
+          .pipe(
+            map((r) => ({ rows: r.data.stores, cursor: r.data.next_cursor })),
+          ),
+      );
+    } else {
+      this.loadPage(this.offerFeed, more, (after) =>
+        this.api
+          .discover(after)
+          .pipe(
+            map((r) => ({ rows: r.data.offers, cursor: r.data.next_cursor })),
+          ),
+      );
+    }
+  }
+  private loadPage<T>(
+    feed: WritableSignal<Feed<T>>,
+    more: boolean,
+    request: (after: number) => Observable<Page<T>>,
+  ) {
+    const previous = feed();
+    if (previous.phase === "loading" || (more && previous.cursor === null))
+      return;
+    feed.set({ ...previous, phase: "loading" });
+    request(more ? previous.cursor! : 0)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ rows, cursor }) => {
+          if (
+            !Array.isArray(rows) ||
+            (cursor !== null && !Number.isInteger(cursor))
+          ) {
+            feed.set({ ...previous, phase: "error" });
+            return;
+          }
+          feed.set({
+            rows: more ? [...previous.rows, ...rows] : rows,
+            cursor,
+            phase: "ready",
+          });
+        },
+        error: () => feed.set({ ...previous, phase: "error" }),
+      });
+  }
+}

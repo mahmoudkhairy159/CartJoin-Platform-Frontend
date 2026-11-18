@@ -430,8 +430,8 @@
             <p>
               {{
                 text(
-                  'You’re signed in. Visit the store where you shopped to see your orders and store credit.',
-                  'تم تسجيل الدخول. زر المتجر الذي اشتريت منه للاطّلاع على طلباتك ورصيدك فيه.'
+                  'Your private summary is below. Open the owning store for detailed orders, returns and store credit.',
+                  'ملخصك الخاص أدناه. افتح المتجر المالك لتفاصيل الطلبات والإرجاع ورصيد المتجر.'
                 )
               }}
             </p>
@@ -472,34 +472,14 @@
         </form>
       </section>
     }
+    @if (view() === 'account' && customer()) {
+      <cj-customer-purchases [lang]="language()" [token]="customerToken()" />
+    }
     @if (view() === 'features') {
       <cj-feature-story [lang]="language()" />
     }
     @if (view() === 'discover') {
-      <section class="page-heading">
-        <p class="eyebrow">{{ text('Store directory', 'دليل المتاجر') }}</p>
-        <h1>{{ text('Explore independent stores', 'اكتشف المتاجر المستقلة') }}</h1>
-        <p class="lede">
-          {{
-            text(
-              'Browse stores that have chosen to join the directory. Each shop has its own products, checkout and order tracking.',
-              'اكتشف المتاجر التي اختارت الانضمام إلى الدليل. لكل متجر منتجاته وصفحة الدفع ومتابعة الطلبات الخاصة به.'
-            )
-          }}
-        </p>
-        <div class="empty-state directory-state">
-          <h2>{{ text('The first stores are on their way', 'قريبًا تجد المتاجر هنا') }}</h2>
-          {{
-            text(
-              'There are no published stores to browse yet. You can try browsing products and placing an order in the sample store.',
-              'لم يُنشر أي متجر في الدليل بعد. يمكنك الآن تصفّح المنتجات وتجربة الشراء في المتجر التجريبي.'
-            )
-          }}
-          <a class="line-link" [href]="demo('guides/user')">{{
-            text('Explore the sample store', 'استكشف المتجر التجريبي')
-          }}</a>
-        </div>
-      </section>
+      <cj-discovery [lang]="language()" />
     }
   </main>
   <footer>

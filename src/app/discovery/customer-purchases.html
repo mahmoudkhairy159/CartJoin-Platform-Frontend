@@ -1,0 +1,72 @@
+<section class="purchases" [attr.aria-busy]="loading()">
+  <h2>{{ t('Your purchases, across stores', 'مشترياتك عبر المتاجر') }}</h2>
+  <p>
+    {{ t('Only your signed-in account can see this summary. Each store handles
+    its own payments, delivery, returns and support. Balances remain separate.',
+    'لا يرى هذا الملخص إلا صاحب الحساب المسجل دخوله. يدير كل متجر الدفع والتوصيل
+    والإرجاع والدعم الخاص به، وتبقى الأرصدة مستقلة.') }}
+  </p>
+  @if (loading()) {
+  <p role="status">
+    {{ t('Loading your purchases…', 'جارٍ تحميل مشترياتك…') }}
+  </p>
+  } @if (error()) {
+  <p role="alert">
+    {{ t('Unable to load your purchases. Please retry or sign in again if your
+    session expired.', 'تعذر تحميل مشترياتك. أعد المحاولة أو سجل الدخول مجددًا
+    إذا انتهت الجلسة.') }}
+    <button (click)="load()" type="button">
+      {{ t('Retry', 'إعادة المحاولة') }}
+    </button>
+  </p>
+  } @if (!loading() && !error() && !orders().length) {
+  <p>
+    {{ t('No purchases are linked to this account yet. Guest purchases are not
+    merged automatically.', 'لم ترتبط مشتريات بهذا الحساب بعد. لا تُدمج مشتريات
+    الضيف تلقائيًا.') }}
+  </p>
+  } @for (order of orders(); track order.reference + ':' + $index) {
+  <article>
+    <div>
+      <p class="store">{{ name(order.store) }}</p>
+      <h3><bdi>{{ order.reference }}</bdi></h3>
+      <time dir="ltr">{{ order.placed_at }}</time>
+    </div>
+    <dl>
+      <div>
+        <dt>{{ t('Order', 'الطلب') }}</dt>
+        <dd>{{ status(order.status) }}</dd>
+      </div>
+      <div>
+        <dt>{{ t('Payment', 'الدفع') }}</dt>
+        <dd>{{ status(order.payment_status) }}</dd>
+      </div>
+      <div>
+        <dt>{{ t('Delivery', 'التوصيل') }}</dt>
+        <dd>{{ status(order.shipping_status) }}</dd>
+      </div>
+      <div>
+        <dt>{{ t('Purchase total', 'إجمالي الشراء') }}</dt>
+        <dd><bdi>{{ order.total }} {{ order.currency }}</bdi></dd>
+      </div>
+    </dl>
+  </article>
+  } @if (lastPage() > 1) {
+  <nav [attr.aria-label]="t('Purchase pages', 'صفحات المشتريات')">
+    <button
+      type="button"
+      [disabled]="loading() || page() <= 1"
+      (click)="load(page() - 1)"
+    >
+      {{ t('Previous', 'السابق') }}</button
+    ><span>{{ page() }} / {{ lastPage() }}</span
+    ><button
+      type="button"
+      [disabled]="loading() || page() >= lastPage()"
+      (click)="load(page() + 1)"
+    >
+      {{ t('Next', 'التالي') }}
+    </button>
+  </nav>
+  }
+</section>
