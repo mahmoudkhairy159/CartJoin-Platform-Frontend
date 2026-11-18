@@ -1,6 +1,7 @@
-import { Component, computed, input, output, signal } from '@angular/core';
+import { CUSTOM_ELEMENTS_SCHEMA, Component, computed, input, output, signal } from '@angular/core';
 import { Plan } from '../platform-api';
 @Component({
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'cj-plan-picker',
   templateUrl: './plan-picker.html',
   styleUrl: './plan-picker.scss',

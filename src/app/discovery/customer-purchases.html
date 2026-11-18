@@ -8,6 +8,7 @@
   </p>
   @if (loading()) {
   <p role="status">
+      <cj-page-loader aria-hidden="true"></cj-page-loader>
     {{ t('Loading your purchases…', 'جارٍ تحميل مشترياتك…') }}
   </p>
   } @if (error()) {

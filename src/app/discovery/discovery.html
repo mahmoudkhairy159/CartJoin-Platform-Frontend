@@ -171,6 +171,7 @@
   </div>
   @if (current().phase === "loading") {
     <p class="message" role="status">
+      <cj-page-loader aria-hidden="true"></cj-page-loader>
       {{
         view() === "stores"
           ? t("Loading stores…", "جارٍ تحميل المتاجر…")

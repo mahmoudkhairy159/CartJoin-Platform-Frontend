@@ -14,8 +14,11 @@
   </nav>
   @if (guides()) { @defer (when guides()) {
   <cj-tour-library [lang]="lang()" [hash]="hash()" />
-  } @placeholder {
-  <main class="loading-tour" role="status">{{ t('Opening guides…', 'جارٍ فتح الأدلة…') }}</main>
+  } @loading {
+  <main class="loading-tour" role="status">
+      <cj-page-loader aria-hidden="true"></cj-page-loader>
+      {{ t('Opening guides…', 'جارٍ فتح الأدلة…') }}
+  </main>
   } } @else {
   <main class="tour-layout">
     <div class="tour-guide">

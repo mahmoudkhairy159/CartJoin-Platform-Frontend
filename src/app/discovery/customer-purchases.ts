@@ -1,7 +1,8 @@
-import { Component, effect, inject, input, signal } from "@angular/core";
+import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input, signal } from "@angular/core";
 import { PlatformApi, PurchaseSummary } from "../platform-api";
 
 @Component({
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: "cj-customer-purchases",
   templateUrl: "./customer-purchases.html",
   styleUrl: "./customer-purchases.scss",

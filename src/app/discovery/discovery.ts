@@ -1,5 +1,5 @@
 import {
-  Component,
+  Component, CUSTOM_ELEMENTS_SCHEMA,
   computed,
   DestroyRef,
   inject,
@@ -61,6 +61,7 @@ export function discoveryDestination(
 }
 
 @Component({
+  schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: "cj-discovery",
   templateUrl: "./discovery.html",
   styleUrl: "./discovery.scss",
