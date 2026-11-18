@@ -64,7 +64,7 @@ export class Discovery implements OnInit {
   readonly groups = computed(() => {
     const groups = new Map<
       string,
-      { name: string; store: string; url: string }
+      { key: string; name: string; store: string; url: string }
     >();
     for (const offer of this.offers()) {
       const name = this.name(offer.seller);
@@ -76,6 +76,7 @@ export class Discovery implements OnInit {
         offer.seller?.["ar"] ?? "",
       ]);
       groups.set(key, {
+        key,
         name,
         store: this.name(offer.store) || url.hostname,
         url: url.href,
@@ -149,16 +150,17 @@ export class Discovery implements OnInit {
     request: (after: number) => Observable<Page<T>>,
   ) {
     const previous = feed();
-    if (previous.phase === "loading" || (more && previous.cursor === null))
-      return;
+    const after = more ? previous.cursor : 0;
+    if (previous.phase === "loading" || after === null) return;
     feed.set({ ...previous, phase: "loading" });
-    request(more ? previous.cursor! : 0)
+    request(after)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: ({ rows, cursor }) => {
           if (
             !Array.isArray(rows) ||
-            (cursor !== null && !Number.isInteger(cursor))
+            (cursor !== null &&
+              (!Number.isSafeInteger(cursor) || cursor <= after))
           ) {
             feed.set({ ...previous, phase: "error" });
             return;

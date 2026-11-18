@@ -105,4 +105,40 @@ describe("Opt-in discovery and private purchase summaries", () => {
     );
     expect(api.purchases).toHaveBeenLastCalledWith("second-session", 1);
   });
+  it("rejects a non-advancing cursor without discarding already loaded offers", () => {
+    const api = {
+      discoverStores: vi.fn().mockReturnValue(of({ data: { stores: [], next_cursor: null } })),
+      discover: vi.fn()
+        .mockReturnValueOnce(of({ data: { offers: [offer], next_cursor: 25 } }))
+        .mockReturnValueOnce(of({ data: { offers: [{ ...offer, reference: "2" }], next_cursor: 25 } })),
+    };
+    TestBed.configureTestingModule({ providers: [{ provide: PlatformApi, useValue: api }] });
+    const fixture = TestBed.createComponent(Discovery);
+    fixture.detectChanges();
+    fixture.componentInstance.select("offers");
+    fixture.componentInstance.load(true);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.current().phase).toBe("error");
+    expect(fixture.componentInstance.offers()).toHaveLength(1);
+    expect(fixture.nativeElement.querySelector('[role="alert"]')).not.toBeNull();
+  });
+
+  it("gives identically named sellers independent stable keys across stores", () => {
+    const seller = { en: "Shared seller", ar: "بائع مشترك" };
+    const api = {
+      discoverStores: vi.fn().mockReturnValue(of({ data: { stores: [], next_cursor: null } })),
+      discover: vi.fn().mockReturnValue(of({ data: { offers: [
+        { ...offer, seller },
+        { ...offer, reference: "2", seller, shop_url: "https://another.example.test" },
+      ], next_cursor: null } })),
+    };
+    TestBed.configureTestingModule({ providers: [{ provide: PlatformApi, useValue: api }] });
+    const fixture = TestBed.createComponent(Discovery);
+    fixture.detectChanges();
+    fixture.componentInstance.select("sellers");
+    fixture.detectChanges();
+    expect(fixture.componentInstance.groups()).toHaveLength(2);
+    expect(new Set(fixture.componentInstance.groups().map((row) => row.key)).size).toBe(2);
+  });
+
 });
