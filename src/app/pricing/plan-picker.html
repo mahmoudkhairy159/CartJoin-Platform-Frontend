@@ -2,9 +2,9 @@
   @if (!loading() && !error() && plans().length) {
     <div class="billing-tools">
       <div class="billing-switch" role="group" [attr.aria-label]="t('Billing period', 'فترة الفوترة')">
-        <button [attr.aria-pressed]="cycle() === 1" (click)="cycle.set(1)">
+        <button [attr.aria-pressed]="cycle() === 1" (click)="setCycle(1)">
           {{ t('Monthly', 'شهري') }}</button
-        ><button [attr.aria-pressed]="cycle() === 2" (click)="cycle.set(2)">
+        ><button [attr.aria-pressed]="cycle() === 2" (click)="setCycle(2)">
           {{ t('Yearly', 'سنوي') }}
         </button>
       </div>
@@ -57,7 +57,7 @@
             : t('No monthly packages published yet', 'لم تُنشر باقات شهرية بعد')
         }}
       </h3>
-      <button (click)="cycle.set(cycle() === 2 ? 1 : 2)">
+      <button (click)="setCycle(cycle() === 2 ? 1 : 2)">
         {{
           cycle() === 2
             ? t('See monthly packages', 'عرض الباقات الشهرية')
@@ -88,15 +88,9 @@
           }
           <p class="fit">
             {{
-              p.marketplace_enabled
-                ? t(
-                    'Approve sellers, set commissions and track seller balances.',
-                    'اعتمد البائعين، وحدّد العمولات، وتابع مستحقات كل بائع.'
-                  )
-                : t(
-                    'Sell from your own stock. Your team manages the catalog, ships orders and handles returns.',
-                    'بِع من مخزونك الخاص. يدير فريقك الكتالوج ويشحن الطلبات ويتابع المرتجعات.'
-                  )
+              p.translations[lang()]?.description || p.description || (p.marketplace_enabled
+                ? t('Invite sellers into your marketplace and track their orders, commissions and settlements.', 'ادعُ البائعين إلى سوقك وتابع طلباتهم وعمولاتهم وتسوياتهم.')
+                : t('Your team sells from your stock and handles orders and returns in one store.', 'يبيع فريقك من مخزونك ويتابع الطلبات والمرتجعات في متجر واحد.'))
             }}
           </p>
           @if (annualEstimate()) {
@@ -124,46 +118,20 @@
           @if (!allTest() && p.is_test) {
             <div class="period">{{ t('Test package', 'باقة تجريبية') }}</div>
           }
-          <div class="workflow-links">
-            <a [href]="tour('catalog')"
-              >{{ t('Explore the product catalog', 'استكشف كتالوج المنتجات') }} <span aria-hidden="true">↗</span></a
-            >
-            <a [href]="tour('orders')"
-              >{{ t('Review a sample order', 'راجع طلبًا تجريبيًا') }}
-              <span aria-hidden="true">↗</span></a
-            >
+          <ul class="entitlements" [attr.aria-label]="t('Plan limits', 'حدود الباقة')">
+            <li><span>{{ t('Products', 'المنتجات') }}</span><strong>{{ limit(p.max_products) }}</strong></li>
+            <li><span>{{ t('Team members, including owner', 'أعضاء الفريق، بمن فيهم المالك') }}</span><strong>{{ limit(p.max_staff) }}</strong></li>
             @if (p.marketplace_enabled) {
-              <a [href]="tour('settlements')"
-                >{{ t('View a seller’s settlement', 'اطّلع على تسوية بائع') }}
-                <span aria-hidden="true">↗</span></a
-              >
+              <li><span>{{ t('Marketplace sellers', 'البائعون في السوق') }}</span><strong>{{ limit(p.max_vendors) }}</strong></li>
             }
-          </div>
-          <button class="pick" (click)="chosen.emit(p)">
+          </ul>
+          <a class="pick" [href]="applicationUrl(p)" (click)="choose($event, p)">
             {{ applicationLabel(p) }} <span aria-hidden="true">{{ t('→', '←') }}</span>
-          </button>
-          <details>
-            <summary>{{ t('Plan limits and terms', 'حدود الباقة وشروطها') }}</summary>
-            <ul class="entitlements">
-              <li>
-                <span>{{ t('Catalog products', 'منتجات الكتالوج') }}</span
-                ><strong>{{ limit(p.max_products) }}</strong>
-              </li>
-              <li>
-                <span>{{ t('Staff accounts', 'حسابات الموظفين') }}</span
-                ><strong>{{ limit(p.max_staff) }}</strong>
-              </li>
-              <li>
-                <span>{{ t('Marketplace vendors', 'بائعو السوق') }}</span
-                ><strong>{{
-                  p.marketplace_enabled ? limit(p.max_vendors) : t('Store only', 'متجر مستقل')
-                }}</strong>
-              </li>
-            </ul>
-            @if (p.translations[lang()]?.description || p.description) {
-              <p>{{ p.translations[lang()]?.description || p.description }}</p>
-            }
-          </details>
+          </a>
+          <a class="workflow-link" [href]="tour(p.marketplace_enabled ? 'settlements' : 'orders')">
+            {{ p.marketplace_enabled ? t('Explore a seller’s statement', 'استكشف كشف حساب بائع') : t('Explore a customer order', 'استكشف تفاصيل طلب عميل') }}
+            <span aria-hidden="true">{{ t('→', '←') }}</span>
+          </a>
         </article>
       }
     </div>

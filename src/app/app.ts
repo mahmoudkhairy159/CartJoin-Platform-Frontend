@@ -1,3 +1,4 @@
+import { Discovery } from './discovery/discovery';
 import { FeatureStory } from './features/feature-story';
 import { LiveProduct } from './product-demo/live-product';
 import { PlanPicker } from './pricing/plan-picker';
@@ -6,8 +7,9 @@ import { Workspace } from './guides/workspace';
 import { Component, computed, signal, inject, HostListener } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import type { Subscription } from 'rxjs';
 import pageMeta from './page-meta.json';
-import { publicPageStructuredData } from './page-structured-data.mjs';
+import { indexablePages, publicPageStructuredData } from './page-structured-data.mjs';
 import { PlatformApi, Plan } from './platform-api';
 
 type Page = 'home' | 'plans' | 'join' | 'discover' | 'features' | 'status' | 'account' | 'workspace';
@@ -24,7 +26,7 @@ const pages: Page[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory],
+  imports: [FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery],
   templateUrl: './app.html',
 })
 export class App {
@@ -33,18 +35,18 @@ export class App {
   }
   readonly homeFeatures = [
     {
-      route: 'tenant/products',
+      route: 'catalog',
       en: 'Add a product in every size and color',
       ar: 'أضف منتجك بمقاساته وألوانه',
       description:
         'Set the price, add the sizes or colors you sell and enter the quantity you have for each. Shoppers can see what’s available before they order.',
       translation:
         'حدّد السعر، وأضف المقاسات أو الألوان المتاحة لديك والكمية من كل خيار، ليرى العميل ما يمكنه طلبه.',
-      action: 'See a product listing',
-      actionAr: 'شاهد صفحة المنتج',
+      action: 'Open the sample catalog',
+      actionAr: 'افتح الكتالوج التجريبي',
     },
     {
-      route: 'tenant/orders',
+      route: 'orders',
       en: 'See which orders need packing',
       ar: 'اعرف أيّ الطلبات ينتظر التجهيز',
       description:
@@ -55,7 +57,7 @@ export class App {
       actionAr: 'افتح طلبًا تجريبيًا',
     },
     {
-      route: 'vendor/settlements',
+      route: 'settlements',
       en: 'Show each seller what they’ve earned',
       ar: 'وضّح لكل بائع قيمة مستحقاته',
       description:
@@ -73,10 +75,12 @@ export class App {
   private readonly api = inject(PlatformApi);
   readonly plans = signal<Plan[]>([]);
   readonly plansLoading = signal(false);
+  private planRequest?: Subscription;
   readonly planError = signal(false);
   readonly receipt = signal('');
   readonly submitted = signal(false);
   selectedPlan: number | null = null;
+  readonly offerUnavailable = signal(false);
   private applicationKey = crypto.randomUUID();
   private lastApplicationPayload = '';
   readonly error = signal('');
@@ -114,9 +118,28 @@ export class App {
     }
   }
   previousStep = (step: number) => Math.max(1, step - 1);
-  selectedPlanName(): string {
-    const plan = this.plans().find((item) => item.id === this.selectedPlan);
-    return plan ? this.planName(plan) : this.text('Help me choose', 'ساعدني على الاختيار');
+  selectedOffer(): Plan | undefined {
+    return this.plans().find((item) => item.id === this.selectedPlan);
+  }
+  planTerms(plan: Plan): string {
+    const price = new Intl.NumberFormat(this.arabic() ? 'ar-EG' : 'en-GB', {
+      style: 'currency',
+      currency: plan.currency_code,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(Number(plan.price));
+    const period = plan.billing_cycle === 1 ? this.text('monthly', 'شهريًا') : this.text('yearly', 'سنويًا');
+    return `${this.planName(plan)} · ${price} ${period}`;
+  }
+  updateChoice(mode: number, plan: number | null): void {
+    this.mode = mode;
+    this.selectedPlan = plan;
+    this.offerUnavailable.set(false);
+    const url = new URL(location.href);
+    url.searchParams.set('mode', String(mode));
+    if (plan === null) url.searchParams.delete('plan');
+    else url.searchParams.set('plan', String(plan));
+    history.replaceState(history.state, '', url);
   }
   advance(): void {
     if (this.step() < 3) this.step.update((step) => step + 1);
@@ -225,7 +248,7 @@ export class App {
     const page = this.view();
     const metadata = pageMeta[page][this.language()];
     document.title = metadata.title + ' | CartJoin';
-    const isPublic = ['home', 'features', 'plans'].includes(page);
+    const isPublic = indexablePages.includes(page);
     let schema = document.head.querySelector<HTMLScriptElement>('#cartjoin-page-schema');
     if (isPublic) {
       if (!schema) {
@@ -287,6 +310,13 @@ export class App {
     this.applyLanguage();
     const path = docs ? 'workspace' : (segments[0] ?? 'home');
     this.view.set(pages.includes(path as Page) ? (path as Page) : 'home');
+    if (this.view() === 'join') {
+      const params = new URLSearchParams(location.search);
+      const id = Number(params.get('plan'));
+      this.selectedPlan = Number.isSafeInteger(id) && id > 0 ? id : null;
+      this.mode = params.get('mode') === '2' ? 2 : 1;
+      this.offerUnavailable.set(false);
+    }
     this.updateMetadata();
     if (['plans', 'join', 'home'].includes(this.view())) this.loadPlans();
   }
@@ -302,12 +332,20 @@ export class App {
     return '/' + this.language() + (view === 'home' ? '' : '/' + view);
   }
   loadPlans(): void {
+    this.planRequest?.unsubscribe();
     this.plansLoading.set(true);
     this.planError.set(false);
-    this.api.plans().subscribe({
+    this.planRequest = this.api.plans().subscribe({
       next: (r) => {
         this.plans.set(r.data);
         this.plansLoading.set(false);
+        if (this.view() === 'join' && this.selectedPlan !== null) {
+          const offer = this.selectedOffer();
+          if (!offer || (this.mode === 2 && !offer.marketplace_enabled)) {
+            this.updateChoice(this.mode, null);
+            this.offerUnavailable.set(true);
+          }
+        }
       },
       error: () => {
         this.planError.set(true);
@@ -319,12 +357,17 @@ export class App {
     return plan.translations[this.language()]?.name ?? plan.name;
   }
   choosePlan(plan: Plan): void {
-    this.selectedPlan = plan.id;
     this.mode = plan.marketplace_enabled ? 2 : 1;
+    this.selectedPlan = plan.id;
+    this.offerUnavailable.set(false);
+    this.step.set(1);
+    this.submitted.set(false);
+    this.receipt.set('');
     this.navigate('join');
   }
   submit(): void {
     if (this.busy() || this.submitted()) return;
+    if (this.selectedPlan && (this.plansLoading() || this.planError() || !this.selectedOffer())) return;
     this.busy.set(true);
     this.error.set('');
     const payload = {
@@ -348,8 +391,8 @@ export class App {
       error: () => {
         this.error.set(
           this.text(
-            'We could not submit your application. Check your details and retry. Your retry uses the same request reference to prevent duplicates.',
-            'تعذر إرسال طلبك. راجع البيانات وأعد المحاولة. نستخدم مرجع الطلب نفسه لمنع تكرار التسجيل.',
+            'Your application couldn’t be sent. Your details are still here. Try submitting again.',
+            'تعذّر إرسال طلبك. ما زالت بياناتك موجودة هنا، ويمكنك إعادة الإرسال.',
           ),
         );
         this.busy.set(false);
@@ -369,6 +412,7 @@ export class App {
     this.menuOpen.set(false);
     this.view.set(view);
     history.pushState({}, '', this.path(view));
+    if (view === 'join') this.updateChoice(this.mode, this.selectedPlan);
     this.updateMetadata();
     if (['plans', 'join', 'home'].includes(view)) this.loadPlans();
     window.scrollTo({ top: 0, behavior: 'smooth' });

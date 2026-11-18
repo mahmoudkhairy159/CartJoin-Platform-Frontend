@@ -24,7 +24,8 @@
       <h2>{{ choice()?.[lang()] }}</h2>
       <p>{{ stepCount(data()!.steps.length) }}</p>
       <div class="done-actions">
-        <a class="solid" [href]="returnUrl() || '/' + lang() + '/workspace#guides'">{{
+        <a class="solid" [href]="'/' + lang() + '/plans'">{{ t('Compare store plans', 'قارن باقات المتجر') }}</a>
+        <a [href]="returnUrl() || '/' + lang() + '/workspace#guides'">{{
           t('Explore more guides', 'استكشف أدلة أخرى')
         }}</a
         ><button (click)="select(0)">{{ t('Restart walkthrough', 'أعد الجولة') }}</button>

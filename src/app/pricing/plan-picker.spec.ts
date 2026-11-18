@@ -55,6 +55,27 @@ describe('annual pricing', () => {
     expect(picker.applicationLabel(monthly)).toContain('monthly');
   });
 
+  it('links a published yearly choice to the localized application and leaves modified clicks to the browser', () => {
+    const yearly: Plan = { ...monthly, id: 19, marketplace_enabled: true, billing_cycle: 2 };
+    const fixture = TestBed.createComponent(PlanPicker);
+    fixture.componentRef.setInput('lang', 'ar');
+    fixture.componentRef.setInput('plans', [yearly]);
+    const picker = fixture.componentInstance;
+    picker.cycle.set(2);
+    fixture.detectChanges();
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('.pick');
+    expect(link.getAttribute('href')).toBe('/ar/join?mode=2&plan=19');
+    expect(fixture.nativeElement.querySelector('.entitlements')?.textContent).toContain('المالك');
+    const chosen = vi.fn();
+    picker.chosen.subscribe(chosen);
+    const modified = new MouseEvent('click', {ctrlKey: true, cancelable: true});
+    picker.choose(modified, yearly);
+    expect(modified.defaultPrevented).toBe(false);
+    expect(chosen).not.toHaveBeenCalled();
+    link.click();
+    expect(chosen).toHaveBeenCalledWith(yearly);
+  });
+
   it('uses published yearly pricing only for the currency it belongs to', () => {
     const yearly: Plan = {...monthly, id: 8, billing_cycle: 2, currency_code: 'USD', price: '110.00'};
     const fixture = TestBed.createComponent(PlanPicker);

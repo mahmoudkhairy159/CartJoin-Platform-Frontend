@@ -7,7 +7,7 @@ const experiences = [
     name: ['Customer storefront', 'واجهة المتجر'],
     title: ['Find a product and place an order.', 'من اختيار المنتج إلى تأكيد الطلب.'],
     body: [
-      'Customers shop under your store’s name. They can choose a size or color, check delivery options and pay in Arabic or English.',
+      'Customers shop under your store’s name. They can choose a size or color, check delivery options and place an order in Arabic or English.',
       'يتسوّق عميلك في متجر يحمل اسمك. يختار المقاس أو اللون، ويراجع خيارات التوصيل، ثم يُتمّ طلبه بالعربية أو الإنجليزية.',
     ],
     points: [

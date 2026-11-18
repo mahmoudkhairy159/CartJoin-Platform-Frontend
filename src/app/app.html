@@ -59,7 +59,7 @@
         class="button small"
         [href]="path('join')"
         (click)="$event.preventDefault(); navigate('join')"
-        >{{ text('Build your store', 'ابدأ متجرك') }}</a
+        >{{ text('Open a store', 'افتح متجرك') }}</a
       >
     </div>
   </header>
@@ -74,14 +74,14 @@
           <p>
             {{
               text(
-                'Sell your products, track payments and ship orders. Invite other sellers and see what each one earns.',
-                'اعرض منتجاتك، وتابع المدفوعات، وجهّز الطلبات للشحن. وادعُ بائعين آخرين وتابع مستحقات كل بائع.'
+                'Give customers a store with your name on it. Manage products and orders with your team, or invite other sellers to sell alongside you.',
+                'بِع منتجاتك في متجر يحمل اسمك وأدر طلباته مع فريقك، أو افتح سوقًا يبيع فيه آخرون إلى جانبك.'
               )
             }}
           </p>
           <div class="cover-actions">
-            <a class="button" [href]="demo('guides/tenant')"
-              >{{ text('Take a store tour', 'جرّب جولة في المتجر') }}
+            <a class="button" [href]="demo('catalog')"
+              >{{ text('Try the merchant dashboard', 'جرّب لوحة التاجر') }}
               <span aria-hidden="true">{{ arabic() ? '←' : '→' }}</span></a
             ><a href="#home-pricing" (click)="$event.preventDefault(); pricing.scrollIntoView()">{{
               text('Compare plans', 'قارن الباقات')
@@ -110,7 +110,7 @@
         </div>
       </section>
       <section class="store-spread">
-        <a class="store-photo" [href]="demo('guides/user/walk/customer-buy')"
+        <a class="store-photo" [href]="demo('shop')"
           ><img
             loading="lazy"
             width="1440"
@@ -128,8 +128,8 @@
               )
             }}
           </p>
-          <a class="line-link" [href]="demo('guides/user/walk/customer-buy')"
-            >{{ text('See how checkout works', 'شاهد خطوات الشراء') }}　{{ arabic() ? '←' : '→' }}</a
+          <a class="line-link" [href]="demo('shop')"
+            >{{ text('Browse the sample store', 'تصفّح المتجر التجريبي') }}　{{ arabic() ? '←' : '→' }}</a
           >
         </div>
       </section>
@@ -175,12 +175,12 @@
     @if (view() === 'join') {
       <section class="application-layout">
         <div>
-          <h1>{{ text('Tell us about your store', 'أخبرنا عن متجرك') }}</h1>
+          <h1>{{ text('Apply to open a store', 'قدّم طلب فتح متجر') }}</h1>
           <p class="lede">
             {{
               text(
-                'Tell us who owns the business and what kind of store you’d like to open. You’ll get a reference number to track your application while we review it.',
-                'عرّفنا بصاحب النشاط ونوع المتجر الذي ترغب في فتحه. بعد الإرسال تحصل على رقم تتابع به طلبك أثناء المراجعة.'
+                'Choose how you want to sell and tell us who to contact. We’ll give you a number to track the review. Submitting an application won’t start a paid subscription.',
+                'اختر نوع متجرك وأدخل بيانات التواصل. ستحصل على رقم لمتابعة المراجعة. يُرسَل الطلب دون تفعيل اشتراك مدفوع.'
               )
             }}
           </p>
@@ -228,8 +228,14 @@
               </p>
             </div>
           } @else {
+            @if (offerUnavailable()) {
+              <p role="status">{{ text('This plan is no longer available for your store type. Choose another plan in step two, or ask us to help.', 'لم تعد هذه الباقة متاحة لنوع متجرك. اختر باقة أخرى في الخطوة الثانية أو اطلب المساعدة في الاختيار.') }}</p>
+            }
             @if (step() === 1) {
               <h2>{{ text('Business and contact', 'النشاط وبيانات التواصل') }}</h2>
+              @if (selectedOffer(); as offer) {
+                <p class="plan-selection">{{ text('Your chosen plan', 'الباقة التي اخترتها') }}<br><strong>{{ planTerms(offer) }}</strong></p>
+              }
               <label
                 >{{ text('Business name', 'اسم النشاط')
                 }}<input
@@ -276,20 +282,19 @@
               <h2>{{ text('Store type and plan', 'نوع المتجر والباقة') }}</h2>
               <label
                 >{{ text('Who will sell here?', 'من سيبيع في متجرك؟')
-                }}<select [(ngModel)]="mode" name="requested_mode" (ngModelChange)="selectedPlan = null">
-                  <option [ngValue]="1">{{ text('Store', 'متجر') }}</option>
+                }}<select [ngModel]="mode" name="requested_mode" (ngModelChange)="updateChoice($event, null)">
+                  <option [ngValue]="1">{{ text('Independent store', 'متجر مستقل') }}</option>
                   <option [ngValue]="2">{{ text('Marketplace', 'سوق متعدد البائعين') }}</option>
                 </select></label
               >
               <label
                 >{{ text('Package (optional)', 'الباقة (اختياري)')
-                }}<select [(ngModel)]="selectedPlan" name="plan_id">
+                }}<select [ngModel]="selectedPlan" name="plan_id" (ngModelChange)="updateChoice(mode, $event)">
                   <option [ngValue]="null">{{ text('Help me choose', 'ساعدني على الاختيار') }}</option>
                   @for (plan of plans(); track plan.id) {
                     @if (mode === 1 || plan.marketplace_enabled) {
                       <option [ngValue]="plan.id">
-                        {{ planName(plan) }} · {{ plan.price }} {{ plan.currency_code }} ·
-                        {{ plan.billing_cycle === 1 ? text('Monthly', 'شهري') : text('Yearly', 'سنوي') }}
+                        {{ planTerms(plan) }}
                       </option>
                     }
                   }
@@ -324,11 +329,25 @@
                 }
                 <dt>{{ text('Store type', 'نوع المتجر') }}</dt>
                 <dd>
-                  {{ mode === 1 ? text('Store', 'متجر') : text('Marketplace', 'سوق متعدد البائعين') }}
+                  {{ mode === 1 ? text('Independent store', 'متجر مستقل') : text('Marketplace', 'سوق متعدد البائعين') }}
                 </dd>
                 <dt>{{ text('Package', 'الباقة') }}</dt>
-                <dd>{{ selectedPlanName() }}</dd>
+                <dd>
+                  @if (selectedOffer(); as offer) {
+                    {{ planTerms(offer) }}
+                  } @else if (selectedPlan) {
+                    {{ text('Confirming your selected plan…', 'جارٍ التحقق من الباقة التي اخترتها…') }}
+                  } @else {
+                    {{ text('Help me choose', 'ساعدني على الاختيار') }}
+                  }
+                </dd>
               </dl>
+            }
+            @if (planError() && selectedPlan) {
+              <p role="alert">{{ text('We couldn’t confirm the current terms for this plan.', 'تعذّر التحقق من السعر الحالي لهذه الباقة.') }}
+                <button type="button" class="text-button" (click)="loadPlans()">{{ text('Reload plans', 'أعد تحميل الباقات') }}</button>
+                <button type="button" class="text-button" (click)="updateChoice(mode, null)">{{ text('Apply without a plan', 'تابع دون اختيار باقة') }}</button>
+              </p>
             }
             @if (error()) {
               <p class="form-error" role="alert">{{ error() }}</p>
@@ -344,7 +363,7 @@
                   {{ text('Back', 'رجوع') }}
                 </button>
               }
-              <button class="button" type="submit" [disabled]="applicationForm.invalid || busy()">
+              <button class="button" type="submit" [disabled]="applicationForm.invalid || busy() || (step() === 3 && selectedPlan && (planError() || plansLoading()))">
                 {{
                   step() < 3
                     ? text('Continue', 'متابعة')
@@ -361,7 +380,7 @@
     @if (view() === 'status') {
       <section class="application-layout">
         <div>
-          <h1>{{ text('Application status', 'حالة الطلب') }}</h1>
+          <h1>{{ text('Track your store application', 'تابع طلب فتح متجرك') }}</h1>
           <p class="lede">
             {{
               text(
@@ -391,12 +410,13 @@
               (ngModelChange)="statusResult.set(null); lookupError.set('')"
               name="phone"
               type="tel"
+              autocomplete="tel"
               required
               pattern="[+]?[0-9]{10,15}"
               dir="ltr"
           /></label>
           <button class="button" type="submit" [disabled]="lookupBusy() || lookupForm.invalid">
-            {{ text('Check status', 'تحقق من الحالة') }}
+            {{ lookupBusy() ? text('Checking…', 'جارٍ الاستعلام…') : text('Check status', 'استعلم عن الطلب') }}
           </button>
           @if (statusResult(); as state) {
             <p class="result" role="status">{{ statusLabel(state) }}</p>
@@ -411,14 +431,8 @@
       <section class="application-layout">
         <div>
           <h1>{{ text('Customer account', 'حساب العميل') }}</h1>
-          <p class="lede">
-            {{
-              text(
-                'Sign in with your CartJoin shopping account. To track a delivery or return an item, open the store where you placed the order.',
-                'سجّل الدخول بحساب التسوّق في كارت جوين. لمتابعة توصيل طلب أو إرجاع منتج، افتح المتجر الذي اشتريت منه.'
-              )
-            }}
-          </p>
+          <p class="lede">{{ text('Looking for an order or a return? Open the store where you bought the item to see its details.', 'تبحث عن طلب سابق أو تريد إرجاع منتج؟ راجع تفاصيله في المتجر الذي اشتريت منه.') }}</p>
+          <a class="line-link" [href]="path('discover')">{{ text('Find your store', 'ابحث عن متجرك') }} <span aria-hidden="true">{{ arabic() ? '←' : '→' }}</span></a>
         </div>
         <form
           class="application-card"
@@ -436,14 +450,7 @@
               }}
             </p>
           } @else {
-            <p>
-              {{
-                text(
-                  'Enter the details you use to shop with CartJoin.',
-                  'أدخل بيانات الحساب الذي تستخدمه للشراء في كارت جوين.'
-                )
-              }}
-            </p>
+            <h2>{{ text('Sign in to your shopping account', 'ادخل إلى حساب التسوّق') }}</h2>
             <label
               >{{ text('Phone, username or email', 'الهاتف أو اسم المستخدم أو البريد الإلكتروني')
               }}<input
@@ -476,30 +483,7 @@
       <cj-feature-story [lang]="language()" />
     }
     @if (view() === 'discover') {
-      <section class="page-heading">
-        <p class="eyebrow">{{ text('Store directory', 'دليل المتاجر') }}</p>
-        <h1>{{ text('Explore independent stores', 'اكتشف المتاجر المستقلة') }}</h1>
-        <p class="lede">
-          {{
-            text(
-              'Browse stores that have chosen to join the directory. Each shop has its own products, checkout and order tracking.',
-              'اكتشف المتاجر التي اختارت الانضمام إلى الدليل. لكل متجر منتجاته وصفحة الدفع ومتابعة الطلبات الخاصة به.'
-            )
-          }}
-        </p>
-        <div class="empty-state directory-state">
-          <h2>{{ text('The first stores are on their way', 'قريبًا تجد المتاجر هنا') }}</h2>
-          {{
-            text(
-              'There are no published stores to browse yet. You can try browsing products and placing an order in the sample store.',
-              'لم يُنشر أي متجر في الدليل بعد. يمكنك الآن تصفّح المنتجات وتجربة الشراء في المتجر التجريبي.'
-            )
-          }}
-          <a class="line-link" [href]="demo('guides/user')">{{
-            text('Explore the sample store', 'استكشف المتجر التجريبي')
-          }}</a>
-        </div>
-      </section>
+      <cj-discovery [lang]="language()" />
     }
   </main>
   <footer>

@@ -1,10 +1,11 @@
 <div class="guide-page">
   <nav class="guide-toolbar" [attr.aria-label]="t('Guide navigation', 'التنقّل في الدليل')">
-    <a [href]="'/' + lang()" class="brand"
-      ><img src="/cartjoin-mark.svg" alt="" width="32" height="32" />CartJoin</a
+    <a [href]="'/' + lang()" class="brand" [attr.aria-label]="t('CartJoin home', 'كارت جوين، الرئيسية')"
+      ><img src="/cartjoin-mark.svg" alt="" width="32" height="32" /><span class="brand-name">CartJoin</span></a
     ><span class="toolbar-divider" aria-hidden="true"></span
     ><a [href]="route('guides')"
       >{{ guides() ? t('CartJoin guides', 'أدلة كارت جوين') : t('All guides', 'كل الأدلة') }}</a
+    ><a class="plans-link" [href]="'/' + lang() + '/plans'">{{ t('Pricing', 'الأسعار') }}</a
     ><a
       class="locale"
       [href]="route(guides() ? hash() || 'guides' : chapter(), lang() === 'en' ? 'ar' : 'en')"
@@ -62,8 +63,8 @@
           <span aria-hidden="true">{{ t('→', '←') }}</span></a
         >
         } @else {
-        <a [href]="route('guides')"
-          >{{ t('All guides', 'كل الأدلة') }} <span aria-hidden="true">{{ t('→', '←') }}</span></a
+        <a [href]="'/' + lang() + '/plans'"
+          >{{ t('Compare store plans', 'قارن باقات المتجر') }} <span aria-hidden="true">{{ t('→', '←') }}</span></a
         >
         }
       </div>

@@ -1,6 +1,6 @@
 <section class="feature-story">
   <div class="intro">
-    <h1>{{ t(['See how your store runs.', 'شاهد كيف تدير متجرك.']) }}</h1>
+    <h1>{{ t(['Inside a CartJoin store.', 'من داخل متجر كارت جوين.']) }}</h1>
     <p>
       {{
         t([
@@ -58,6 +58,7 @@
           ])
         }}
       </p>
+      <a class="library-link" [href]="'/' + lang() + '/join?mode=1'">{{ t(['Apply for an independent store', 'اطلب فتح متجر مستقل']) }} {{ t(['→', '←']) }}</a>
     </div>
     <div>
       <h3>{{ t(['I also host other sellers', 'أستضيف بائعين آخرين أيضًا']) }}</h3>
@@ -69,6 +70,7 @@
           ])
         }}
       </p>
+      <a class="library-link" [href]="'/' + lang() + '/join?mode=2'">{{ t(['Apply for a marketplace', 'اطلب فتح سوق متعدد البائعين']) }} {{ t(['→', '←']) }}</a>
     </div>
     <a [href]="'/' + lang() + '/plans'"
       >{{ t(['Compare packages', 'قارن الباقات']) }}

@@ -1,0 +1,214 @@
+<section class="directory">
+  <div class="showcase-intro">
+    <div class="intro-copy">
+      <h1>{{ t("Stores built with CartJoin", "متاجر تعمل بكارت جوين") }}</h1>
+      <p>{{ t(
+        "Visit independent shops and see how each merchant presents their products. Thinking about your own store? Start with the sample catalog.",
+        "اكتشف المتاجر المستقلة وشاهد كيف يعرض كل تاجر منتجاته. تفكّر في فتح متجرك؟ تصفّح الكتالوج التجريبي لترى تجربة عميلك."
+      ) }}</p>
+      <a class="button" [href]="'/' + lang() + '/plans'">{{ t("Compare plans", "قارن الباقات") }}</a>
+    </div>
+    <a class="sample-preview" [href]="'/' + lang() + '/workspace#shop'">
+      <img [src]="'/tour-screens/user-shop-native-' + lang() + '.jpg'" alt="" width="1440" height="900" />
+      <span class="sample-caption">
+        <span>{{ t("Try the demo storefront", "جرّب واجهة المتجر التجريبي") }}</span>
+        <span aria-hidden="true">{{ t("→", "←") }}</span>
+      </span>
+    </a>
+  </div>
+
+  <div
+    class="directory-views"
+    role="group"
+    [attr.aria-label]="t('Browse the directory', 'تصفح الدليل')"
+  >
+    <button
+      type="button"
+      [attr.aria-pressed]="view() === 'stores'"
+      (click)="select('stores')"
+    >
+      {{ t("Stores", "المتاجر") }}
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="view() === 'offers'"
+      (click)="select('offers')"
+    >
+      {{ t("Products", "المنتجات") }}
+    </button>
+    <button
+      type="button"
+      [attr.aria-pressed]="view() === 'sellers'"
+      (click)="select('sellers')"
+    >
+      {{ t("Sellers", "البائعون") }}
+    </button>
+  </div>
+
+  <div
+    class="directory-results"
+    [attr.aria-busy]="current().phase === 'loading'"
+  >
+    @switch (view()) {
+      @case ("stores") {
+        @if (stores().length) {
+          <ul class="store-list">
+            @for (store of stores(); track store.reference) {
+              <li>
+                <a class="store-link" [href]="store.url">
+                  <span class="store-identity"
+                    ><strong>{{ store.name }}</strong
+                    ><bdi dir="ltr">{{ store.host }}</bdi></span
+                  >
+                  <span class="visit"
+                    >{{ t("Visit store", "زُر المتجر") }}
+                    <span aria-hidden="true">↗</span></span
+                  >
+                </a>
+              </li>
+            }
+          </ul>
+        } @else if (current().phase === "ready" && current().cursor === null) {
+          <p class="message">
+            {{
+              t(
+                "There are no published stores in the directory yet.",
+                "لا توجد متاجر منشورة في الدليل حتى الآن."
+              )
+            }}
+          </p>
+        }
+      }
+      @case ("offers") {
+        @if (offers().length) {
+          <p class="section-note">
+            {{
+              t(
+                "These stores chose to share the products below. Open a product to see its current price and availability.",
+                "اختارت هذه المتاجر عرض المنتجات التالية. افتح صفحة المنتج في متجره لمعرفة السعر والتوافر."
+              )
+            }}
+          </p>
+          <ul class="offer-list">
+            @for (offer of offers(); track offer.reference) {
+              <li>
+                <a class="offer-link" [href]="offer.url">
+                  @if (offer.image) {
+                    <img
+                      [src]="offer.image"
+                      alt=""
+                      loading="lazy"
+                      width="112"
+                      height="92"
+                    />
+                  }
+                  <span class="offer-identity">
+                    <small>{{ name(offer.store) }}</small>
+                    <strong>{{
+                      name(offer.name) || t("View product", "عرض المنتج")
+                    }}</strong>
+                    @if (offer.seller) {
+                      <span
+                        >{{ t("Sold by", "البائع") }}
+                        {{ name(offer.seller) }}</span
+                      >
+                    }
+                  </span>
+                  <span class="arrow" aria-hidden="true">↗</span>
+                </a>
+              </li>
+            }
+          </ul>
+        } @else if (current().phase === "ready" && current().cursor === null) {
+          <p class="message">
+            {{
+              t(
+                "There are no shared products to browse yet.",
+                "لا توجد منتجات مشاركة للعرض حتى الآن."
+              )
+            }}
+          </p>
+        }
+      }
+      @case ("sellers") {
+        @if (groups().length) {
+          <p class="section-note">
+            {{
+              t(
+                "Visit a seller’s store to see more of their products.",
+                "هؤلاء البائعون يشاركون في المنتجات المعروضة هنا. زُر المتاجر التي يبيعون فيها لتصفّح منتجاتهم."
+              )
+            }}
+          </p>
+          <ul class="store-list">
+            @for (seller of groups(); track seller.key) {
+              <li>
+                <a class="store-link" [href]="seller.url">
+                  <span class="store-identity"
+                    ><strong>{{ seller.name }}</strong
+                    ><small>{{ seller.store }}</small></span
+                  >
+                  <span class="visit"
+                    >{{ t("Visit store", "زُر المتجر") }}
+                    <span aria-hidden="true">↗</span></span
+                  >
+                </a>
+              </li>
+            }
+          </ul>
+        } @else if (current().phase === "ready") {
+          <p class="message">
+            {{
+              t(
+                "The products shown so far do not list an independent seller.",
+                "المنتجات المعروضة حتى الآن لا تتضمن بائعًا مستقلًا."
+              )
+            }}
+          </p>
+        }
+      }
+    }
+  </div>
+  @if (current().phase === "loading") {
+    <p class="message" role="status">
+      {{
+        view() === "stores"
+          ? t("Loading stores…", "جارٍ تحميل المتاجر…")
+          : t("Loading shared products…", "جارٍ تحميل المنتجات المشاركة…")
+      }}
+    </p>
+  }
+  @if (current().phase === "error") {
+    <div class="message retry">
+      <p role="alert">
+        {{
+          view() === "stores"
+            ? t(
+                "We couldn’t load the store directory.",
+                "تعذّر تحميل دليل المتاجر."
+              )
+            : t(
+                "We couldn’t load the shared products.",
+                "تعذّر تحميل المنتجات المشاركة."
+              )
+        }}
+      </p>
+      <button type="button" (click)="load(current().cursor !== null)">
+        {{ t("Try again", "أعد المحاولة") }}
+      </button>
+    </div>
+  } @else if (current().cursor !== null) {
+    <button
+      class="load-more"
+      type="button"
+      [disabled]="current().phase === 'loading'"
+      (click)="load(true)"
+    >
+      {{
+        view() === "stores"
+          ? t("More stores", "المزيد من المتاجر")
+          : t("More shared products", "المزيد من المنتجات المشاركة")
+      }}
+    </button>
+  }
+</section>

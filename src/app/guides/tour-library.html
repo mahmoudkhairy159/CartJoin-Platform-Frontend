@@ -80,7 +80,7 @@
         <h1>{{ t(role().lead, role().leadAr) }}</h1>
         <p class="intro">{{ t(role().desc, role().descAr) }}</p>
         <a class="launch" [href]="link('walk', firstGuide())"
-          >{{ t('Start the tour', 'ابدأ الجولة') }} <span aria-hidden="true">{{ t('→', '←') }}</span></a
+          >{{ t('Start the walkthrough', 'ابدأ الدليل خطوة بخطوة') }} <span aria-hidden="true">{{ t('→', '←') }}</span></a
         >
       </div>
       <cj-tour-media
@@ -174,7 +174,7 @@
           }}
         </p>
       </div>
-      <a [href]="quick()">{{ t('Start the tour', 'ابدأ الجولة') }} {{ t('→', '←') }}</a>
+      <a [href]="quick()">{{ t('Try the live catalog', 'جرّب الكتالوج التفاعلي') }} {{ t('→', '←') }}</a>
     </aside>
   }
 </main>

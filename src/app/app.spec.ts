@@ -1,18 +1,46 @@
 import { TestBed } from '@angular/core/testing';
 import { of,throwError } from 'rxjs';
 import { App } from './app';
-import { PlatformApi,ApplicationPayload } from './platform-api';
+import { PlatformApi,ApplicationPayload,Plan } from './platform-api';
 describe('CartJoin public application',()=>{
  const api={
   applicationStatus: vi.fn((_reference: string, _phone: string) => of({data: {status: 2}})),
   login: vi.fn((_identity: string, _password: string) => of({data: {name: 'Demo Customer', token: 'test-session', expires_in_minutes: 20}})),
   session: vi.fn((_token: string) => of({data: {name: 'Demo Customer'}})),
   logout: vi.fn((_token: string) => of({})),
-  plans:vi.fn(()=>of({data:[]})),apply:vi.fn((_payload:ApplicationPayload)=>of({data:{reference:'application-reference',status:1}}))};
+  plans:vi.fn(()=>of({data:[] as Plan[]})),apply:vi.fn((_payload:ApplicationPayload)=>of({data:{reference:'application-reference',status:1}}))};
  beforeEach(()=>{sessionStorage.clear();vi.clearAllMocks();history.replaceState({},'','/en');api.plans.mockClear();api.apply.mockReset();TestBed.configureTestingModule({providers:[{provide:PlatformApi,useValue:api}]});vi.spyOn(window,'scrollTo').mockImplementation(()=>{});});
  afterEach(()=>vi.restoreAllMocks());
  it('retains the Arabic route, direction and selected page across direct navigation',()=>{
   history.replaceState({},'','/ar/plans');const app=TestBed.createComponent(App).componentInstance;expect(app.view()).toBe('plans');expect(app.language()).toBe('ar');expect(document.documentElement.dir).toBe('rtl');expect(api.plans).toHaveBeenCalledOnce();app.switchLanguage();expect(location.pathname).toBe('/en/plans');expect(document.documentElement.dir).toBe('ltr');
+ });
+ it('restores the chosen published plan and store type when the application opens in another tab or language', () => {
+  const yearly: Plan = {
+    id: 28, slug: 'market-year', version: 1, name: 'Market', description: null,
+    translations: { ar: { name: 'السوق' } }, billing_cycle: 2, currency_code: 'EGP',
+    price: '3900.00', trial_days: 0, grace_days: 0, max_products: 200,
+    max_vendors: 5, max_staff: 3, marketplace_enabled: true, is_test: false,
+  };
+  api.plans.mockReturnValueOnce(of({data: [yearly]}));
+  history.replaceState({}, '', '/ar/join?mode=2&plan=28');
+  const app = TestBed.createComponent(App).componentInstance;
+  expect(app.mode).toBe(2);
+  expect(app.selectedOffer()).toEqual(yearly);
+  expect(app.planTerms(yearly)).toContain('سنويًا');
+  expect(app.planTerms(yearly)).toContain('السوق');
+  app.switchLanguage();
+  expect(location.pathname + location.search).toBe('/en/join?mode=2&plan=28');
+  expect(app.planTerms(yearly)).toContain('yearly');
+  app.updateChoice(1, null);
+  expect(new URLSearchParams(location.search).has('plan')).toBe(false);
+ });
+ it('removes a retired choice and tells the applicant when the catalog has changed', () => {
+  history.replaceState({}, '', '/en/join?mode=2&plan=99');
+  const app = TestBed.createComponent(App).componentInstance;
+  expect(app.selectedPlan).toBeNull();
+  expect(app.mode).toBe(2);
+  expect(app.offerUnavailable()).toBe(true);
+  expect(new URLSearchParams(location.search).has('plan')).toBe(false);
  });
  it('reuses evidence for the same retry and uses a fresh key after corrected details',()=>{
   api.apply.mockReturnValue(throwError(()=>new Error('offline')));const app=TestBed.createComponent(App).componentInstance;app.businessName='Independent store';app.ownerName='Demo owner';app.phone='+201012345678';app.submit();app.submit();const first=api.apply.mock.calls[0][0];expect(api.apply.mock.calls[1][0].idempotency_key).toBe(first.idempotency_key);expect(first).not.toHaveProperty('tenant_id');app.businessName='Corrected store';app.submit();expect(api.apply.mock.calls[2][0].idempotency_key).not.toBe(first.idempotency_key);

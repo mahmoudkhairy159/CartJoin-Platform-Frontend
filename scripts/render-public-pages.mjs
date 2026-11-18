@@ -1,6 +1,6 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
-import { publicPageStructuredData } from '../src/app/page-structured-data.mts';
+import { indexablePages, publicPageStructuredData } from '../src/app/page-structured-data.mts';
 
 const output = resolve('dist/cartjoin-platform/browser');
 const shell = await readFile(join(output, 'index.html'), 'utf8');
@@ -10,7 +10,7 @@ if (publicUrl && !['http:', 'https:'].includes(publicUrl.protocol)) {
   throw new Error('PLATFORM_PUBLIC_ORIGIN must use HTTP or HTTPS.');
 }
 const origin = publicUrl?.origin ?? '';
-const routes = ['home', 'features', 'plans'];
+const routes = indexablePages;
 const path = (language, page) => '/' + language + (page === 'home' ? '' : '/' + page);
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 for (const language of ['en', 'ar']) {

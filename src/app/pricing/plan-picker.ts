@@ -61,15 +61,23 @@ export class PlanPicker {
   }
   applicationLabel(plan: Plan): string {
     if (this.annualEstimate()) return this.t('Apply for the monthly plan', 'اطلب الاشتراك الشهري');
-    if (plan.trial_days > 0) {
-      const days = new Intl.NumberFormat('ar-EG', {
-        style: 'unit',
-        unit: 'day',
-        unitDisplay: 'long',
-      }).format(plan.trial_days);
-      return this.t('Apply for a ' + plan.trial_days + '-day trial', 'اطلب تجربة لمدة ' + days);
-    }
-    return this.t('Apply for this plan', 'اطلب الاشتراك بهذه الباقة');
+    const name = plan.translations[this.lang()]?.name || plan.name;
+    return this.t('Choose ' + name, 'اختر باقة ' + name);
+  }
+  applicationUrl(plan: Plan): string {
+    return '/' + this.lang() + '/join?mode=' + (plan.marketplace_enabled ? 2 : 1) + '&plan=' + plan.id;
+  }
+  choose(event: MouseEvent, plan: Plan): void {
+    if (event.button !== 0 || event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return;
+    event.preventDefault();
+    this.chosen.emit(plan);
+  }
+  setCycle(cycle: 1 | 2): void {
+    this.cycle.set(cycle);
+    const url = new URL(location.href);
+    if (cycle === 2) url.searchParams.set('cycle', 'year');
+    else url.searchParams.delete('cycle');
+    history.replaceState(history.state, '', url);
   }
   price(plan: Plan, months = 1) {
     const [whole, decimal = ''] = plan.price.split('.');

@@ -35,8 +35,13 @@
   border-inline-start: 1px solid #d7cebf;
 }
 
-.locale {
+.plans-link {
   margin-inline-start: auto;
+}
+.guide-toolbar a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
 }
 
 .tour-layout {
@@ -246,6 +251,10 @@
   .step-short {
     display: inline;
   }
+}
+
+@media (max-width: 400px) {
+  .brand-name, .toolbar-divider { display: none; }
 }
 
 @media (max-width: 560px) {
