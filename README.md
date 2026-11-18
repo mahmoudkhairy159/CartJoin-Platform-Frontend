@@ -18,6 +18,8 @@ The development server uses port 4304. English and Arabic URLs are `/en`, `/ar`,
 
 `bun start` runs the Angular site on port 4304 and the isolated product-demo service on port 4315. The demo uses installed Chrome or Playwright Chromium (`bunx playwright install chromium`) and the built merchant, vendor and storefront Angular bundles. See [product-demo setup](scripts/product-demo/README.md) for bundle locations and origin configuration.
 
+For a second local preview, run `bun start --port 57954`. The launcher starts the renderer on 57955 and accepts the matching loopback site origin. Both previews forward all `/api/**` requests, including the store directory and application tracking, to the local Laravel server on port 8000. Set `PRODUCT_DEMO_PORT` to choose a different renderer port.
+
 ## Manual release on WSL2
 
 The platform checkout is `/home/administrator/my-projects/CartJoin-Platform-Frontend`. Caddy serves `dist/cartjoin-platform/browser` on port 8907. Keep the previous working build and Caddy site block available during a release. Building in a staging checkout allows the current site to continue serving while Angular regenerates the output.
