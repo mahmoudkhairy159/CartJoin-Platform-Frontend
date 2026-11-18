@@ -2,7 +2,7 @@ import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { resolve, join } from 'node:path';
 import { indexablePages, publicPageStructuredData } from '../src/app/page-structured-data.mts';
 
-const output = resolve('dist/cartjoin-platform/browser');
+const output = resolve(process.argv[2] ?? 'dist/cartjoin-platform/browser');
 const shell = await readFile(join(output, 'index.html'), 'utf8');
 const pages = JSON.parse(await readFile('src/app/page-meta.json', 'utf8'));
 const publicUrl = process.env.PLATFORM_PUBLIC_ORIGIN ? new URL(process.env.PLATFORM_PUBLIC_ORIGIN) : null;

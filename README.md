@@ -22,16 +22,20 @@ For a second local preview, run `bun start --port 57954`. The launcher starts th
 
 ## Manual release on WSL2
 
-The platform checkout is `/home/administrator/my-projects/CartJoin-Platform-Frontend`. Caddy serves `dist/cartjoin-platform/browser` on port 8907. Keep the previous working build and Caddy site block available during a release. Building in a staging checkout allows the current site to continue serving while Angular regenerates the output.
+On the configured Dell, run this command as `administrator` in WSL:
 
 ```sh
-bun install --frozen-lockfile
-PLATFORM_PUBLIC_ORIGIN=https://platform-cart-join.mahmoud-khairy.com bun run build
+cd ~/my-projects/CartJoin-Platform-Frontend && git pull --ff-only origin master && ./scripts/deploy/deploy-platform.sh
 ```
 
-Install the matching Linux browser as the WSL user `administrator` on the first release and whenever Playwright changes. The installer prompts for elevated access if Linux browser libraries are missing.
+The script installs locked dependencies and builds beside Caddy's existing `dist/cartjoin-platform/browser` root on port 8907. It uses `rsync` to publish assets before updating the HTML, so visitors can keep using open tabs. It restarts `cartjoin-product-demo`, opens the public English and Arabic guides in Chromium, and checks that a guest can open **Import products** in each catalog tour. A failed check exits with an error. If a release fails during or after publishing, the script prints the location of the previous static build when one exists.
+
+### Dell setup
+
+The release command needs `rsync` and the Chromium system libraries in WSL. On a fresh Dell setup, run the following as `administrator` after installing the project's locked dependencies. Later releases install the browser version required by Playwright automatically.
 
 ```sh
+sudo apt-get install -y rsync
 PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" bunx playwright install --with-deps chromium
 ```
 
@@ -85,10 +89,7 @@ php artisan route:list --path=api/platform/v1/discovery
 
 cd ~/my-projects/CartJoin-Platform-Frontend
 git pull --ff-only origin master
-bun install --frozen-lockfile
-PLATFORM_PUBLIC_ORIGIN=https://platform-cart-join.mahmoud-khairy.com bun run build
-sudo systemctl restart cartjoin-product-demo
-sudo systemctl is-active cartjoin-product-demo
+./scripts/deploy/deploy-platform.sh
 
 site=https://platform-cart-join.mahmoud-khairy.com
 curl -fsS "$site/api/platform/v1/discovery/stores?after=0"
