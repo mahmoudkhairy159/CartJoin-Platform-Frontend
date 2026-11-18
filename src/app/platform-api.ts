@@ -33,6 +33,11 @@ export interface Envelope<T> {
   statusCode: number;
   message?: string;
 }
+export interface CustomerSession {
+  name: string;
+  token: string;
+  expires_in_minutes: number;
+}
 export interface PublicOffer {
   reference: string;
   name: Record<string, string>;
@@ -60,6 +65,20 @@ export interface PurchaseSummary {
 @Injectable({ providedIn: "root" })
 export class PlatformApi {
   private readonly http = inject(HttpClient);
+  registrationChallenge(phone: string, locale: string) {
+    return this.http.post<Envelope<{ challenge_id: string; expires_in_seconds: number; resend_after_seconds: number }>>(
+      '/api/platform/v1/customer/registration/challenges', { phone }, { headers: { 'Accept-Language': locale } },
+    );
+  }
+  registerCustomer(payload: { challenge_id: string; code: string; name: string; password: string; password_confirmation: string }, locale: string) {
+    return this.http.post<Envelope<CustomerSession>>('/api/platform/v1/customer/register', payload, { headers: { 'Accept-Language': locale } });
+  }
+  recoverCustomer(identity: string, locale: string) {
+    return this.http.post<Envelope<unknown>>('/api/platform/v1/customer/forgot-password', { identity }, { headers: { 'Accept-Language': locale } });
+  }
+  resetCustomerPassword(payload: { identity: string; code: string; password: string; password_confirmation: string }, locale: string) {
+    return this.http.post<Envelope<unknown>>('/api/platform/v1/customer/reset-password', payload, { headers: { 'Accept-Language': locale } });
+  }
   discoverStores(after = 0) {
     return this.http.get<
       Envelope<{ stores: PublicStore[]; next_cursor: number | null }>

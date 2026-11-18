@@ -1,0 +1,131 @@
+import { Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { HttpErrorResponse } from '@angular/common/http';
+import { CustomerSession, PlatformApi } from '../platform-api';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+const messages = {
+  codeSent: ['If this phone can receive messages, follow the code instructions. The code expires in five minutes.', 'إذا أمكن لهذا الهاتف استقبال الرسائل فاتبع تعليمات الرمز. تنتهي صلاحيته خلال خمس دقائق.'],
+  recoverySent: ['If an eligible account matches, recovery instructions will be sent. This message does not confirm an account exists.', 'إذا وُجد حساب مؤهل مطابق فستُرسل تعليمات الاستعادة. لا تؤكد هذه الرسالة وجود حساب.'],
+  mismatch: ['The passwords do not match.', 'كلمتا المرور غير متطابقتين.'],
+  reset: ['Your password was reset. Sign in above with your new password.', 'أُعيد تعيين كلمة المرور. سجل الدخول أعلاه بكلمتك الجديدة.'],
+  limited: ['Too many attempts. Wait before trying again.', 'محاولات كثيرة. انتظر قبل المحاولة مجددًا.'],
+  unavailable: ['Message delivery is temporarily unavailable. Please try again later.', 'إرسال الرسائل غير متاح مؤقتًا. حاول لاحقًا.'],
+  failed: ['Unable to complete this step. Check your details and code, request a new code if needed, or sign in to your existing account.', 'تعذر إكمال الخطوة. تحقق من البيانات والرمز أو اطلب رمزًا جديدًا عند الحاجة أو سجل الدخول إلى حسابك الحالي.'],
+} as const;
+type MessageKey = keyof typeof messages | '';
+
+@Component({
+  selector: 'cj-customer-auth',
+  imports: [FormsModule],
+  templateUrl: './customer-auth.html',
+  styleUrl: './customer-auth.scss',
+})
+export class CustomerAuth {
+  readonly lang = input<'en' | 'ar'>('en');
+  readonly registered = output<CustomerSession>();
+  private readonly api = inject(PlatformApi);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly mode = signal<'signup' | 'recovery' | null>(null);
+  readonly verifying = signal(false);
+  readonly busy = signal(false);
+  private readonly errorKey = signal<MessageKey>('');
+  private readonly noticeKey = signal<MessageKey>('');
+  readonly error = computed(() => this.message(this.errorKey()));
+  readonly notice = computed(() => this.message(this.noticeKey()));
+  readonly seconds = signal(0);
+  readonly expired = signal(false);
+  readonly rateLimited = signal(false);
+  identity = '';
+  code = '';
+  name = '';
+  password = '';
+  confirmation = '';
+  private challenge = '';
+  private resendAt = 0;
+  private expiresAt = 0;
+  constructor() {
+    const timer = setInterval(() => this.tick(), 1000);
+    this.destroyRef.onDestroy(() => clearInterval(timer));
+  }
+  t(en: string, ar: string) { return this.lang() === 'ar' ? ar : en; }
+  private message(key: MessageKey) { return key ? messages[key][this.lang() === 'ar' ? 1 : 0] : ''; }
+  choose(mode: 'signup' | 'recovery' | null) {
+    if (this.busy()) return;
+    this.mode.set(mode);
+    this.verifying.set(false);
+    this.identity = this.code = this.name = this.password = this.confirmation = this.challenge = '';
+    this.errorKey.set(''); this.noticeKey.set('');
+    // Keep an existing cooldown when switching forms; the server enforces the limit too.
+    this.expiresAt = 0; this.expired.set(false);
+  }
+  private tick() {
+    this.seconds.set(Math.max(0, Math.ceil((this.resendAt - Date.now()) / 1000)));
+    if (this.seconds() === 0) this.rateLimited.set(false);
+    this.expired.set(this.expiresAt > 0 && Date.now() >= this.expiresAt);
+  }
+  private cooldown(seconds: number) {
+    this.resendAt = Date.now() + Math.max(1, seconds) * 1000;
+    this.tick();
+  }
+  sendCode() {
+    if (this.busy() || this.seconds() || !this.identity.trim() || !this.mode()) return;
+    this.busy.set(true); this.errorKey.set(''); this.noticeKey.set('');
+    const signup = this.mode() === 'signup';
+    if (signup) {
+      this.api.registrationChallenge(this.identity.trim(), this.lang()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (r) => {
+          this.challenge = r.data.challenge_id;
+          this.expiresAt = Date.now() + r.data.expires_in_seconds * 1000;
+          this.cooldown(r.data.resend_after_seconds);
+          this.code = ''; this.verifying.set(true); this.busy.set(false);
+          this.noticeKey.set('codeSent');
+        }, error: (e: HttpErrorResponse) => this.fail(e),
+      });
+    } else {
+      this.api.recoverCustomer(this.identity.trim(), this.lang()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: () => {
+          this.cooldown(60); this.code = ''; this.verifying.set(true); this.busy.set(false);
+          this.noticeKey.set('recoverySent');
+        }, error: (e: HttpErrorResponse) => this.fail(e),
+      });
+    }
+  }
+  complete() {
+    if (this.busy() || this.rateLimited() || !this.verifying() || this.expired()) return;
+    this.errorKey.set('');
+    if (this.password !== this.confirmation) {
+      this.errorKey.set('mismatch'); return;
+    }
+    this.busy.set(true);
+    const password = { code: this.code.trim(), password: this.password, password_confirmation: this.confirmation };
+    if (this.mode() === 'signup') {
+      this.api.registerCustomer({ ...password, challenge_id: this.challenge, name: this.name.trim() }, this.lang()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: (r) => {
+          this.password = this.confirmation = this.code = ''; this.busy.set(false);
+          this.registered.emit(r.data); this.choose(null);
+        }, error: (e: HttpErrorResponse) => this.fail(e),
+      });
+    } else {
+      this.api.resetCustomerPassword({ ...password, identity: this.identity.trim() }, this.lang()).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+        next: () => {
+          this.busy.set(false); this.choose(null);
+          this.noticeKey.set('reset');
+        }, error: (e: HttpErrorResponse) => this.fail(e),
+      });
+    }
+  }
+  private fail(e: HttpErrorResponse) {
+    this.busy.set(false); this.password = this.confirmation = '';
+    if (e.status === 429) {
+      const retry = Number(e.headers?.get('Retry-After'));
+      this.cooldown(Number.isFinite(retry) && retry > 0 ? retry : 60);
+      this.rateLimited.set(true);
+      this.errorKey.set('limited');
+    } else if (e.status === 503) {
+      this.errorKey.set('unavailable');
+    } else {
+      this.errorKey.set('failed');
+    }
+  }
+}

@@ -479,6 +479,9 @@
         </form>
       </section>
     }
+    @if (view() === 'account' && !customer()) {
+      <cj-customer-auth [lang]="language()" (registered)="acceptCustomerRegistration($event)" />
+    }
     @if (view() === 'account' && customer()) {
       <cj-customer-purchases [lang]="language()" [token]="customerToken()" />
     }

@@ -1,4 +1,5 @@
 import { CustomerPurchases } from './discovery/customer-purchases';
+import { CustomerAuth } from './customer-auth/customer-auth';
 import { Discovery } from './discovery/discovery';
 import { FeatureStory } from './features/feature-story';
 import { LiveProduct } from './product-demo/live-product';
@@ -11,7 +12,7 @@ import { FormsModule } from '@angular/forms';
 import type { Subscription } from 'rxjs';
 import pageMeta from './page-meta.json';
 import { indexablePages, publicPageStructuredData } from './page-structured-data.mjs';
-import { PlatformApi, Plan } from './platform-api';
+import { PlatformApi, Plan, CustomerSession } from './platform-api';
 
 type Page = 'home' | 'plans' | 'join' | 'discover' | 'features' | 'status' | 'account' | 'workspace';
 const pages: Page[] = [
@@ -27,7 +28,7 @@ const pages: Page[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases],
+  imports: [FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth],
   templateUrl: './app.html',
 })
 export class App {
@@ -210,12 +211,24 @@ export class App {
           e.status === 429
             ? this.text('Wait a moment before trying again.', 'انتظر قليلًا قبل المحاولة مجددًا.')
             : this.text(
-                'Unable to sign in. Check your details or use account recovery in your store.',
-                'تعذر تسجيل الدخول. تحقق من بياناتك أو استخدم استعادة الحساب في متجرك.',
+                'Unable to sign in. Check your details or use account recovery below.',
+                'تعذر تسجيل الدخول. تحقق من بياناتك أو استخدم استعادة الحساب أدناه.',
               ),
         );
       },
     });
+  }
+  acceptCustomerRegistration(session: CustomerSession): void {
+    this.token = session.token;
+    try {
+      sessionStorage.setItem(this.storageKey, this.token);
+    } catch {
+      /* Keep the session in memory when storage is disabled. */
+    }
+    this.customer.set(session.name);
+    this.password = '';
+    this.identity = '';
+    this.authError.set('');
   }
   signOut(): void {
     if (this.authBusy()) return;

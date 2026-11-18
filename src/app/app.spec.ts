@@ -87,6 +87,17 @@ describe('CartJoin public application',()=>{
   expect(restored.customer()).toBe('');
   expect(sessionStorage.getItem('cartjoin.platform.customer')).toBeNull();
  });
+ it('accepts verified registration as the same central customer session and clears private form values', () => {
+  const app = TestBed.createComponent(App).componentInstance;
+  app.identity = 'registration-phone'; app.password = 'private-form-value';
+  app.authError.set('earlier error');
+  app.acceptCustomerRegistration({name: 'New customer', token: 'verified-session', expires_in_minutes: 20});
+  expect(app.customer()).toBe('New customer');
+  expect(app.customerToken()).toBe('verified-session');
+  expect(sessionStorage.getItem('cartjoin.platform.customer')).toBe('verified-session');
+  expect(app.identity).toBe(''); expect(app.password).toBe(''); expect(app.authError()).toBe('');
+  expect(api.login).not.toHaveBeenCalled();
+ });
  it('keeps private forms out of indexing and publishes localized public alternates', () => {
   const app = TestBed.createComponent(App).componentInstance;
   app.navigate('account');
