@@ -1,14 +1,16 @@
 <button
+  #trigger
   type="button"
   class="actions-trigger"
   aria-haspopup="dialog"
   [attr.aria-controls]="id + '-dialog'"
+  [attr.aria-expanded]="opened()"
   [disabled]="disabled() || !actions().length"
   (click)="open()"
 >
   <svg viewBox="0 0 20 20" aria-hidden="true">
-    <circle cx="8.7" cy="8.7" r="5.7" />
-    <path d="m13 13 4.2 4.2" />
+    <circle cx="8.5" cy="8.5" r="5.5" />
+    <path d="m13 13 4 4" />
   </svg>
   {{ t('Find an action', 'ابحث عن إجراء') }}
 </button>
@@ -25,8 +27,8 @@
   <div class="bar">
     <h2 [id]="id + '-title'">{{ t('Find an action', 'ابحث عن إجراء') }}</h2>
     <button
-      class="close"
       type="button"
+      class="close"
       (click)="close()"
       [attr.aria-label]="t('Close action finder', 'إغلاق قائمة الإجراءات')"
     >
@@ -35,26 +37,42 @@
   </div>
   <div class="field">
     <svg viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="8.7" cy="8.7" r="5.7" />
-      <path d="m13 13 4.2 4.2" />
+      <circle cx="8.5" cy="8.5" r="5.5" />
+      <path d="m13 13 4 4" />
     </svg>
     <input
       #field
       type="text"
       role="combobox"
       aria-autocomplete="list"
-      aria-expanded="true"
       aria-haspopup="listbox"
+      [attr.aria-expanded]="opened()"
       [attr.aria-controls]="id"
       [attr.aria-activedescendant]="active() ? id + '-' + active()!.id : null"
       [attr.aria-label]="t('Search available actions', 'ابحث في الإجراءات المتاحة')"
-      [placeholder]="t('Search actions…', 'ابحث عن إجراء…')"
+      [placeholder]="t('Search this screen…', 'ابحث في هذه الشاشة…')"
       autocomplete="off"
+      autocapitalize="off"
+      spellcheck="false"
       [value]="query()"
       (input)="update(field.value)"
     />
+    @if (query()) {
+      <button
+        type="button"
+        class="clear"
+        (click)="clear()"
+        [attr.aria-label]="t('Clear search', 'مسح البحث')"
+      >
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <circle cx="10" cy="10" r="7" />
+          <path d="m7.5 7.5 5 5m0-5-5 5" />
+        </svg>
+      </button>
+    }
   </div>
   <div
+    #list
     class="results"
     role="listbox"
     [id]="id"
@@ -63,27 +81,27 @@
     @for (section of filtered(); track section.key) {
       <div role="group" [attr.aria-labelledby]="id + '-' + section.key">
         <div class="group-title" [id]="id + '-' + section.key">
-          {{
+          <span>{{
             section.key === 'screen' ? t('On this screen', 'في هذه الشاشة') : t('Navigation', 'التنقّل')
-          }}
+          }}</span>
+          <span class="group-count" aria-hidden="true">{{ number().format(section.items.length) }}</span>
         </div>
-        @for (item of section.items; track item.id) {
+        @for (entry of section.items; track entry.action.id) {
           <button
             type="button"
             role="option"
             tabindex="-1"
-            [id]="id + '-' + item.id"
-            [attr.data-action-id]="item.id"
-            [attr.aria-selected]="active()?.id === item.id"
-            (pointerenter)="hover(item.id)"
+            [id]="id + '-' + entry.action.id"
+            [attr.data-action-id]="entry.action.id"
+            [attr.aria-selected]="active()?.id === entry.action.id"
+            [attr.aria-label]="entry.action.label"
+            (pointermove)="hover($event, entry.action.id)"
             (mousedown)="$event.preventDefault()"
-            (click)="choose(item)"
+            (click)="choose(entry.action)"
           >
-            <span>{{ item.label }}</span>
-            @if (active()?.id === item.id) {
-              <svg class="enter" viewBox="0 0 20 20" aria-hidden="true">
-                <path d="M16 4v5a2 2 0 0 1-2 2H5m4-4-4 4 4 4" />
-              </svg>
+            <bdi class="item-name">{{ entry.name }}</bdi>
+            @if (entry.price) {
+              <bdi class="item-price">{{ entry.price }}</bdi>
             }
           </button>
         }
@@ -91,6 +109,21 @@
     }
   </div>
   @if (!ordered().length) {
-    <p class="empty" role="status">{{ t('No matching actions.', 'لا توجد إجراءات مطابقة.') }}</p>
+    <p class="empty" role="status">{{ t('No matching actions', 'لا توجد إجراءات مطابقة') }}</p>
+  } @else {
+    <div class="key-help" aria-hidden="true">
+      <span><kbd>↑</kbd><kbd>↓</kbd> {{ t('Move', 'للتنقّل') }}</span>
+      <span><kbd>Enter</kbd> {{ t('Select', 'للاختيار') }}</span>
+    </div>
+    @if (nextGroup(); as target) {
+      <button type="button" class="group-jump" [attr.aria-controls]="id" (click)="jumpGroup($event)">
+        {{
+          target.key === 'navigation'
+            ? t('Go to navigation', 'انتقل إلى روابط التنقّل')
+            : t('Back to screen actions', 'عُد إلى إجراءات الشاشة')
+        }}
+        <span aria-hidden="true">{{ target.key === 'navigation' ? '↓' : '↑' }}</span>
+      </button>
+    }
   }
 </dialog>

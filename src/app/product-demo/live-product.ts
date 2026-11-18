@@ -5,6 +5,7 @@ import {
   computed,
   effect,
   ElementRef,
+  HostListener,
   inject,
   input,
   model,
@@ -57,6 +58,8 @@ export class LiveProduct implements OnDestroy {
   readonly expanded = signal(false);
   private readonly viewport = signal<Viewport | null>(null);
   readonly ready = computed(() => !!this.frame() && !this.busy() && !this.error());
+  readonly canType = computed(() => typeof this.frame()?.textField === 'string');
+  readonly activeField = computed(() => this.frame()?.textField ?? '');
   readonly poster = computed(
     () =>
       '/' +
@@ -105,7 +108,9 @@ export class LiveProduct implements OnDestroy {
     });
     // Measure the visible product surface, excluding the platform's toolbars.
     afterRenderEffect((onCleanup) => {
-      const selector = this.expanded() ? '.expanded-panel[open] .viewport' : '.inline-screen';
+      const expanded = this.expanded();
+      const dashboard = this.role() !== 'user';
+      const selector = expanded ? '.expanded-panel[open] .viewport' : '.inline-screen';
       const surface = this.host.nativeElement.querySelector<HTMLElement>(selector);
       if (!surface) return;
       let timer: ReturnType<typeof setTimeout>;
@@ -113,9 +118,12 @@ export class LiveProduct implements OnDestroy {
         const w = surface.clientWidth,
           h = surface.clientHeight;
         if (!w || !h) return;
-        const scale = Math.min(1, 2560 / w, 2560 / h, Math.sqrt(4096000 / (w * h)));
-        const width = Math.max(320, Math.floor(w * scale)),
-          height = Math.max(320, Math.floor(h * scale));
+        const overviewWidth = Number(getComputedStyle(surface).getPropertyValue('--demo-overview-width'));
+        const targetWidth = !expanded && dashboard && w >= 600 ? Math.max(w, overviewWidth) : w;
+        const targetHeight = Math.round(h * targetWidth / w);
+        const scale = Math.min(1, 2560 / targetWidth, 2560 / targetHeight, Math.sqrt(4096000 / (targetWidth * targetHeight)));
+        const width = Math.max(320, Math.floor(targetWidth * scale)),
+          height = Math.max(320, Math.floor(targetHeight * scale));
         this.viewport.update((size) =>
           size?.width === width && size.height === height ? size : { width, height },
         );
@@ -150,6 +158,14 @@ export class LiveProduct implements OnDestroy {
   }
   ngOnDestroy() {
     this.invalidate();
+  }
+  @HostListener('window:pagehide')
+  onPageHide() {
+    this.invalidate();
+  }
+  @HostListener('window:pageshow', ['$event'])
+  onPageShow(event: PageTransitionEvent) {
+    if (event.persisted) this.retry();
   }
   t(en: string, ar: string) {
     return this.lang() === 'ar' ? ar : en;
@@ -222,16 +238,19 @@ export class LiveProduct implements OnDestroy {
   async send(command: Command) {
     const session = this.session,
       revision = this.revision;
-    if (!session || !this.ready()) return;
+    if (!session || !this.ready()) return false;
     this.clearWheel();
     this.busy.set(true);
     try {
       const result = await guestDemo.action(session, command);
-      if (revision !== this.revision) return;
+      if (revision !== this.revision) return false;
       await decodeFrame(result);
-      if (revision === this.revision) this.frame.set(result);
+      if (revision !== this.revision) return false;
+      this.frame.set(result);
+      return true;
     } catch {
       if (revision === this.revision) this.fail();
+      return false;
     } finally {
       if (revision === this.revision) this.busy.set(false);
     }
@@ -259,7 +278,7 @@ export class LiveProduct implements OnDestroy {
       event.ctrlKey
     )
       return;
-    if (event.key.length === 1) {
+    if (event.key.length === 1 && this.canType()) {
       event.preventDefault();
       this.typed = (this.typed + event.key).slice(0, 240);
       clearTimeout(this.typingTimer);
@@ -287,7 +306,7 @@ export class LiveProduct implements OnDestroy {
       if (this.typed || this.typingInFlight) {
         this.afterTyping = event.key;
         void this.flushTyping();
-      } else void this.send({ type: 'key', key: event.key });
+      } else void this.send({ type: 'key', key: event.key === ' ' ? 'Space' : event.key });
     }
   }
   private async flushTyping() {
@@ -370,12 +389,13 @@ export class LiveProduct implements OnDestroy {
     event.stopPropagation();
     void this.send({ type: 'key', key: 'Escape' });
   }
-  submitText(event: Event) {
+  async submitText(event: Event) {
     event.preventDefault();
     const text = this.inputText();
-    if (!this.ready() || !text) return;
-    this.inputText.set('');
-    void this.send({ type: 'text', text });
+    if (!this.ready() || !this.canType() || !text) return;
+    if (await this.send({ type: 'text', text }) && this.inputText() === text) {
+      this.inputText.set('');
+    }
   }
   enlarge(dialog: HTMLDialogElement) {
     dialog.showModal();

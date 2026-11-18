@@ -26,6 +26,8 @@ export interface Frame extends Viewport {
   canBack: boolean;
   actions: LiveAction[];
   selectMenu?: SelectMenu;
+  /** Null for a non-editable control. An unnamed editable field returns an empty string. */
+  textField?: string | null;
 }
 export type Command =
   | { type: 'click'; x: number; y: number }

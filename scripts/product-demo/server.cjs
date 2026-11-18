@@ -9,6 +9,11 @@ const roles = new Set(['tenant', 'vendor', 'user']);
 const idleLimit = 12 * 60 * 1000;
 const maxLife = 45 * 60 * 1000;
 const prefix = '/product-demo';
+const editableSelector = [
+  'textarea:not(:read-only):enabled',
+  'input:is(:not([type]),[type=text],[type=search],[type=email],[type=tel],[type=url],[type=number]):not(:read-only):enabled',
+  '[contenteditable=true]', '[contenteditable=""]', '[contenteditable=plaintext-only]'
+].join(',');
 let browserPromise;
 let opening = 0;
 function browser() {
@@ -94,6 +99,16 @@ function pointFor(page, x, y) {
   const { width, height } = page.viewportSize();
   return { x: clamp(x * width, 0, width - 1), y: clamp(y * height, 0, height - 1) };
 }
+// The compact dashboard places its toolbar in normal flow below the reserved desktop header space.
+async function alignDashboardStart(page, role) {
+  if (role === 'user' || page.viewportSize().width >= 1200 || new URL(page.url()).pathname !== '/dashboard') return;
+  await page.evaluate(() => {
+    const header = document.querySelector('app-header .header-area');
+    if (!header || window.scrollY || getComputedStyle(header).position === 'fixed') return;
+    const offset = header.getBoundingClientRect().top;
+    if (offset > 0) window.scrollBy({ top: offset, behavior: 'instant' });
+  });
+}
 async function frame(s) {
   const page = s.page;
   await page.waitForTimeout(90);
@@ -105,15 +120,23 @@ async function frame(s) {
     if (/\/(?:auth\/login|login)(?:[/?#]|$)/.test(page.url()))
       fail('The sample workspace is starting up', 503);
   }
-  const data = await page.evaluate((showOptions) => {
+  const data = await page.evaluate(({ showOptions, editableSelector }) => {
     document
       .querySelectorAll('[data-cj-action]')
       .forEach((el) => el.removeAttribute('data-cj-action'));
     const list = [];
     const seen = new Set();
     const candidates = document.querySelectorAll(
-      'a[href],button,[role=button],[role=menuitem],[role=tab],[role=option],input:not([type=hidden]):not([type=password]),textarea,select,summary,[tabindex="0"]'
+      'a[href],button,[role=button],[role=menuitem],[role=tab],[role=option],input:not([type=hidden]):not([type=password]),textarea,select,summary,[tabindex="0"]:not(tr):not([role=row]),[contenteditable=true],[contenteditable=""],[contenteditable=plaintext-only]'
     );
+    function fieldName(el) {
+      const labelledBy = el.getAttribute('aria-labelledby')?.split(/\s+/)
+        .map(id => document.getElementById(id)?.textContent?.trim()).filter(Boolean).join(' ');
+      const label = el.labels?.[0]?.cloneNode(true);
+      label?.querySelectorAll('select,input,textarea,button,[aria-hidden="true"]').forEach(node => node.remove());
+      return labelledBy || el.getAttribute('aria-label') || label?.textContent?.trim() ||
+        el.getAttribute('placeholder') || el.getAttribute('title') || el.getAttribute('name') || '';
+    }
     for (const el of candidates) {
       if (el.matches(':disabled,[aria-disabled=true]') || el.closest('[hidden],[inert]')) continue;
       const r = el.getBoundingClientRect();
@@ -133,6 +156,7 @@ async function frame(s) {
       if (top && !el.contains(top) && !top.contains(el)) continue;
       const label = (
         el.getAttribute('aria-label') ||
+        (el.matches('input,textarea,select,[contenteditable]') && fieldName(el)) ||
         el.innerText ||
         el.getAttribute('placeholder') ||
         el.getAttribute('title') ||
@@ -163,11 +187,10 @@ async function frame(s) {
     const select = document.activeElement;
     let selectMenu;
     if (
-      showOptions &&
-      select instanceof HTMLSelectElement &&
-      select.hasAttribute('data-cj-action')
+      showOptions && select instanceof HTMLSelectElement
     ) {
-      const target = select.getAttribute('data-cj-action');
+      const target = select.getAttribute('data-cj-action') || String(list.length + 1);
+      select.setAttribute('data-cj-action', target);
       const items = Array.from(select.options).map((option, i) => ({
         id: target + '-' + i,
         label: option.label,
@@ -175,12 +198,13 @@ async function frame(s) {
         disabled: option.disabled
       }));
       selectMenu = {
-        label: select.getAttribute('aria-label') || select.labels?.[0]?.innerText || '',
+        label: fieldName(select),
         items
       };
     }
-    return { actions: list, title: document.title, path: location.pathname, selectMenu };
-  }, Boolean(s.openSelect));
+    const textField = select?.matches(editableSelector) ? fieldName(select).slice(0, 110) : null;
+    return { actions: list, title: document.title, path: location.pathname, selectMenu, textField };
+  }, { showOptions: Boolean(s.openSelect), editableSelector });
   const shot = await page.screenshot({
     type: 'png',
     animations: 'disabled',
@@ -251,6 +275,7 @@ async function openSession(body) {
       .first()
       .waitFor({ state: 'visible', timeout: 14000 });
     await page.evaluate(() => document.fonts.ready);
+    await alignDashboardStart(page, s.role);
     const initial = await frame(s);
     sessions.set(s.id, s);
     return initial;
@@ -292,6 +317,7 @@ async function interact(s, body) {
           next,
           { timeout: 2500 }
         );
+        await alignDashboardStart(p, s.role);
       }
       break;
     }
@@ -320,8 +346,10 @@ async function interact(s, body) {
       }
       if (!/^\d{1,3}$/.test(body.id)) fail('Invalid control');
       const target = p.locator('[data-cj-action="' + body.id + '"]').first();
-      s.openSelect = await target.evaluate((el) => el instanceof HTMLSelectElement);
+      const tag = await target.evaluate(el => el.localName);
+      s.openSelect = tag === 'select';
       if (s.openSelect) await target.focus();
+      else if (tag === 'a') await target.press('Enter');
       else await target.click({ timeout: 2200 });
       break;
     }
@@ -331,11 +359,7 @@ async function interact(s, body) {
       break;
     case 'text': {
       if (typeof body.text !== 'string' || body.text.length > 400) fail('Invalid input');
-      const editable = await p.evaluate(() =>
-        document.activeElement?.matches(
-          'input:not([type=password]),textarea,[contenteditable=true]'
-        )
-      );
+      const editable = await p.evaluate(selector => document.activeElement?.matches(selector), editableSelector);
       if (editable) await p.keyboard.insertText(body.text);
       break;
     }
@@ -361,6 +385,7 @@ async function interact(s, body) {
     }
     case 'home':
       await p.goto(accountHome(s.role, s.lang), { waitUntil: 'domcontentloaded' });
+      await alignDashboardStart(p, s.role);
       break;
     case 'back':
       if (s.trail.length > 1) {

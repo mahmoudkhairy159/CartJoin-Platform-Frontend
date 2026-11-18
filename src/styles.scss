@@ -967,17 +967,26 @@ header nav a[aria-current='page'] {
 }
 
 .tour-cover {
-  padding-block: clamp(40px, 5vw, 82px);
+  /* Show the merchant's desktop overview beside the copy on wide screens. */
+  --demo-overview-width: 1200;
+  --demo-inline-height: clamp(320px, calc(100svh - 264px), 464px);
+  max-width: none;
+  padding-block: clamp(24px, 5svh, 64px);
+  padding-inline: max(4.5%, calc((100% - 1440px) / 2));
   align-items: center;
-  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  grid-template-columns: minmax(0, 0.91fr) minmax(0, 1.54fr);
+  gap: clamp(24px, 3.4vw, 56px);
   background: #161412;
   color: #faf6ef;
 }
+.tour-cover .cover-copy {
+  min-inline-size: 0;
+}
 .tour-cover .cover-copy h1 {
-  font-size: clamp(62px, 6.6vw, 108px);
-  line-height: 0.96;
+  font-size: clamp(48px, 5.2vw, 82px);
+  line-height: 1;
   max-width: none;
-  letter-spacing: -0.038em;
+  letter-spacing: -0.025em;
   margin: 0;
 }
 .tour-cover h1 em {
@@ -986,9 +995,17 @@ header nav a[aria-current='page'] {
 }
 .tour-cover .cover-copy > p {
   line-height: 1.6;
-  max-width: 39ch;
+  max-width: 38ch;
+  margin-block: clamp(16px, 1.7vw, 28px);
   color: #d4cdc1;
-  font-size: clamp(16px, 1.2vw, 19px);
+  font-size: clamp(16px, 1.15vw, 18px);
+}
+.tour-cover .cover-actions {
+  gap: 12px 20px;
+}
+.tour-cover .button {
+  padding: 10px 18px;
+  min-height: 44px;
 }
 .cover-actions .button {
   display: inline-flex;
@@ -1020,7 +1037,7 @@ header nav a[aria-current='page'] {
 }
 [dir='rtl'] .tour-cover .cover-copy h1 {
   font:
-    500 clamp(52px, 5.7vw, 88px) / 1.25 'IBM Plex Sans Arabic',
+    500 clamp(38px, 4.15vw, 64px) / 1.25 'IBM Plex Sans Arabic',
     sans-serif;
   letter-spacing: 0;
   max-width: none;
@@ -1029,31 +1046,42 @@ header nav a[aria-current='page'] {
   letter-spacing: 0;
   line-height: 1.25;
 }
-@media (max-width: 880px) {
+@media (max-width: 959px) {
   .tour-cover {
-    grid-template-columns: 1fr;
-    gap: 28px;
+    --demo-overview-width: 0;
+    --demo-inline-height: clamp(320px, 45svh, 424px);
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding-block: 28px;
+  }
+  .tour-cover .cover-copy {
+    display: grid;
+    grid-template-columns: minmax(0, 0.95fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 12px 24px;
   }
   .tour-cover .cover-copy h1 {
-    max-width: none;
-  }
-  .tour-cover h1 em {
-    display: inline;
+    grid-row: span 2;
+    font-size: clamp(48px, 6.6vw, 62px);
   }
   .tour-cover .cover-copy > p {
-    max-width: 58ch;
+    margin: 0;
   }
 }
 @media (max-width: 600px) {
   .tour-cover {
-    padding: 28px 5% 18px;
-    gap: 22px;
+    --demo-inline-height: clamp(320px, 42svh, 400px);
+    gap: 20px;
+    padding: 24px max(12px, 4%) 24px;
+  }
+  .tour-cover .cover-copy {
+    display: block;
   }
   .tour-cover .cover-copy h1 {
-    font-size: clamp(48px, 12vw, 64px);
+    font-size: clamp(44px, 10vw, 56px);
   }
   [dir='rtl'] .tour-cover .cover-copy h1 {
-    font-size: clamp(38px, 9vw, 52px);
+    font-size: clamp(34px, 8vw, 46px);
   }
   .tour-cover .cover-copy > p {
     font-size: 15px;
@@ -1062,53 +1090,5 @@ header nav a[aria-current='page'] {
   .pricing-page,
   .home-price {
     padding-inline: 5%;
-  }
-}
-
-/* Keep the working product at its own responsive width. */
-.tour-cover {
-  max-width: 1680px;
-  padding: clamp(34px, 4vw, 68px) clamp(16px, 4.2vw, 76px);
-  grid-template-columns: minmax(0, 1fr);
-  gap: clamp(24px, 2.7vw, 44px);
-}
-.tour-cover .cover-copy {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 0.94fr);
-  gap: 12px clamp(24px, 7vw, 112px);
-  align-items: end;
-}
-.tour-cover .cover-copy h1 {
-  grid-row: 1 / 3;
-  font-size: clamp(54px, 5.5vw, 88px);
-}
-.tour-cover .cover-copy > p {
-  margin: 0;
-  max-width: 54ch;
-}
-.tour-cover .cover-actions {
-  align-items: center;
-  gap: 20px;
-}
-.tour-cover .button {
-  padding: 10px 18px;
-  min-height: 44px;
-}
-.tour-cover cj-live-product {
-  display: block;
-  min-width: 0;
-}
-@media (max-width: 700px) {
-  .tour-cover {
-    padding: 28px 4% 22px;
-  }
-  .tour-cover .cover-copy {
-    display: block;
-  }
-  .tour-cover .cover-copy h1 {
-    font-size: clamp(46px, 9vw, 65px);
-  }
-  .tour-cover .cover-copy > p {
-    margin: 12px 0 16px;
   }
 }

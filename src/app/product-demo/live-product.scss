@@ -11,6 +11,7 @@
 .live-product {
   min-width: 0;
   max-width: 100%;
+  container: product-viewer / inline-size;
   overflow: hidden;
   border: 1px solid #cec5b7;
   border-radius: 10px;
@@ -19,16 +20,13 @@
   text-align: start;
 }
 .product-bar,
-.controls-row,
 .navigation,
-.dialog-tools,
 .key-tools {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-.product-bar,
-.controls-row {
+.product-bar {
   justify-content: space-between;
 }
 .product-bar {
@@ -89,12 +87,15 @@
   background: #f3f1ee;
 }
 .inline-screen {
-  block-size: clamp(460px, 72svh, 880px);
+  block-size: var(--demo-inline-height, clamp(460px, 72svh, 880px));
 }
 .frame {
   position: relative;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
   inline-size: 100%;
-  min-block-size: 100%;
+  block-size: 100%;
   text-align: left;
   direction: ltr;
   line-height: 0;
@@ -103,17 +104,18 @@
 }
 .frame img {
   display: block;
-  inline-size: 100%;
+  inline-size: auto;
   block-size: auto;
+  max-inline-size: 100%;
+  max-block-size: 100%;
   pointer-events: none;
 }
 .frame img.poster {
   position: absolute;
   inset: 0;
+  inline-size: 100%;
   block-size: 100%;
-  object-fit: cover;
-  object-position: top;
-  opacity: 0.45;
+  object-fit: scale-down;
 }
 .frame.interactive {
   cursor: pointer;
@@ -124,15 +126,9 @@
 }
 .cover-state {
   position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  align-content: center;
-  gap: 8px;
-  flex-wrap: wrap;
-  padding: 12px;
-  background: #f4f0e9a8;
+  inset-inline-end: 10px;
+  inset-block-end: 10px;
+  max-inline-size: calc(100% - 20px);
   color: #332d24;
 }
 .cover-state > div,
@@ -148,7 +144,18 @@
   line-height: 1.4;
 }
 .cover-state.failed {
-  flex-direction: column;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid #d2c7b5;
+  border-radius: 6px;
+  background: #fffdf9;
+}
+.cover-state.failed > div {
+  padding: 3px;
+  border: 0;
 }
 .cover-state button {
   color: white;
@@ -169,62 +176,104 @@
 }
 .controls {
   display: grid;
-  grid-template-columns: minmax(max-content, 1fr) auto auto;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: 'navigation keyboard actions' 'panel panel panel';
   gap: 0 12px;
   align-items: center;
   padding: 5px 12px;
   background: #fffdf9;
   border-top: 1px solid #d8cec0;
 }
-.controls-row {
-  display: contents;
-}
 .navigation {
-  grid-area: 1/1;
+  grid-area: navigation;
   gap: 2px;
   font-size: 13px;
 }
 cj-screen-actions {
-  grid-area: 1/3;
-}
-.keyboard {
-  grid-area: 1/2;
-}
-.keyboard[open] {
-  grid-area: 2/1/3/-1;
-  max-height: min(36dvh, 200px);
-  overflow: auto;
+  grid-area: actions;
 }
 .controls button:disabled,
 .controls select:disabled {
   opacity: 0.46;
   cursor: default;
 }
-.keyboard {
-  padding: 0 5px;
+.keyboard,
+.keyboard::details-content {
+  display: contents;
+}
+.keyboard:not([open]) .keyboard-panel {
+  display: none;
 }
 .keyboard summary {
+  grid-area: keyboard;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px;
+  min-block-size: 40px;
+  border-radius: 5px;
+  color: #584d3e;
   cursor: pointer;
-  display: list-item;
-  width: max-content;
-  padding: 6px 1px;
-  color: #695b46;
-  font-size: 12px;
+  font-size: 13px;
+  list-style: none;
 }
-.keyboard[open] {
-  padding-bottom: 9px;
+.keyboard summary::-webkit-details-marker {
+  display: none;
+}
+.keyboard summary:hover,
+.keyboard[open] summary {
+  background: #f0ebe2;
+}
+.keyboard summary svg {
+  inline-size: 16px;
+  block-size: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+.keyboard summary::after {
+  content: '';
+  inline-size: 6px;
+  block-size: 6px;
+  margin-inline-start: 2px;
+  border-inline-end: 1.5px solid;
+  border-block-end: 1.5px solid;
+  transform: rotate(45deg);
+}
+:host-context([dir='rtl']) .keyboard summary::after {
+  transform: rotate(-45deg);
+}
+.keyboard[open] summary::after {
+  rotate: 180deg;
+}
+.keyboard-panel {
+  grid-area: panel;
+  justify-self: end;
+  inline-size: min(100%, 26rem);
+  max-block-size: min(43dvh, 260px);
+  overflow: auto;
+  margin: 4px 0 5px;
+  padding: 11px 13px;
+  border: 1px solid #d2c7b5;
+  border-radius: 6px;
+  background: #f8f5ef;
 }
 .keyboard form {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: flex-end;
   gap: 8px;
-  margin: 7px 0;
+  margin: 0;
 }
 .keyboard label {
   display: grid;
-  flex: 1;
+  min-inline-size: 0;
   gap: 4px;
+  font-weight: 600;
   font-size: 12px;
+  overflow-wrap: anywhere;
 }
 .keyboard input {
   min-height: 39px;
@@ -241,14 +290,27 @@ cj-screen-actions {
   color: white;
   font-size: 13px;
 }
+.keyboard input:disabled {
+  border-style: dashed;
+  background: #f1eee8;
+}
+.field-hint {
+  margin: 5px 0 0;
+  color: #675d50;
+  font-size: 12px;
+  line-height: 1.5;
+}
 .keyboard .key-tools {
   flex-wrap: wrap;
-  gap: 4px;
+  gap: 5px;
+  margin-block-start: 10px;
 }
 .key-tools button {
   font-size: 12px;
   min-height: 35px;
+  padding-inline: 8px;
   border: 1px solid #d2c7b5;
+  background: #fffdf9;
 }
 .expanded-panel {
   position: fixed;
@@ -268,6 +330,7 @@ cj-screen-actions {
 .expanded-panel[open] {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  container: product-viewer / inline-size;
 }
 .expanded-panel::backdrop {
   background: #1c1815cc;
@@ -288,7 +351,7 @@ cj-screen-actions {
 }
 @media (max-width: 630px) {
   .inline-screen {
-    block-size: clamp(430px, 68svh, 670px);
+    block-size: var(--demo-inline-height, clamp(430px, 68svh, 670px));
   }
   .product-bar,
   .controls {
@@ -304,14 +367,27 @@ cj-screen-actions {
   .navigation button {
     padding-inline: 5px;
   }
-  .keyboard {
-    padding: 0;
+}
+@container product-viewer (max-width: 415px) {
+  .product-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+    padding-inline: 6px;
+  }
+  .controls {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'navigation actions' 'keyboard keyboard' 'panel panel';
+    gap: 0 6px;
+    padding-inline: 8px;
   }
   .keyboard summary {
-    font-size: 12px;
+    justify-self: start;
+    min-block-size: 36px;
+    padding-inline: 5px;
   }
-  .keyboard form {
-    flex-wrap: wrap;
+  .keyboard-panel {
+    padding: 9px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
