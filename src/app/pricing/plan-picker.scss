@@ -110,6 +110,7 @@
   background: #302a23;
   color: #fff;
   margin: 22px 0 12px;
+  text-decoration: none;
 }
 .pick:hover {
   background: #514437;
@@ -117,10 +118,9 @@
 .entitlements {
   list-style: none;
   padding: 0;
-  margin: 0;
+  margin: 20px 0 auto;
 }
-.entitlements li,
-.offer details a {
+.entitlements li {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
@@ -130,21 +130,6 @@
 }
 .entitlements strong {
   font-weight: 550;
-}
-.offer details {
-  margin-top: auto;
-}
-.offer summary {
-  cursor: pointer;
-  padding: 15px 0 0;
-  font-weight: 550;
-}
-.offer details a {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-.offer details p {
-  line-height: 1.5;
 }
 .market {
   background: #231f1a;
@@ -156,8 +141,7 @@
 .market .amount bdi {
   color: #d9c9b3;
 }
-.market .entitlements li,
-.market details a {
+.market .entitlements li {
   border-color: #50463a;
 }
 .market .pick {
@@ -212,31 +196,15 @@
   }
 }
 
-.workflow-links {
-  margin: 18px 0 auto;
-}
-.workflow-links a {
-  display: flex;
-  justify-content: space-between;
+.workflow-link {
+  align-self: start;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 39px;
-  padding: 7px 0;
-  border-bottom: 1px solid #ddd6c9;
+  min-height: 40px;
   font-size: 14px;
-  text-underline-offset: 4px;
-}
-.workflow-links a:hover {
   text-decoration: underline;
-}
-.market .workflow-links a {
-  border-color: #50463a;
-}
-.offer details {
-  margin: 0;
-}
-.offer summary {
-  padding: 8px 0;
+  text-underline-offset: 4px;
 }
 .offer-heading {
   align-items: baseline;

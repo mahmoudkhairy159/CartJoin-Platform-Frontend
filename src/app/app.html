@@ -1,498 +1,499 @@
 @if (view() === 'workspace') {
-<cj-workspace [lang]="language()" />
+  <cj-workspace [lang]="language()" />
 } @else {
-<a class="skip" [href]="path(view()) + '#main'"
-  >{{ text('Skip to content', 'تخط إلى المحتوى') }}</a
->
-<header>
-  <a
-    class="wordmark"
-    [href]="path('home')"
-    (click)="$event.preventDefault(); navigate('home')"
-    ><img
-      width="36"
-      height="36"
-      src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+DQogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjMGIwYjBjIi8+DQogIDxwYXRoIGQ9Ik0xMyAxN2g3bDUgMjNoMjJsNS0xN0gyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDhiOTc4Ig0KICAgIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCiAgPHBhdGggZD0iTTI5IDMxaDZtMiAwaDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyZWZlOSINCiAgICBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+DQogIDxjaXJjbGUgY3g9IjI5IiBjeT0iNDgiIHI9IjIuNSIgZmlsbD0iI2Q4Yjk3OCIvPg0KICA8Y2lyY2xlIGN4PSI0NCIgY3k9IjQ4IiByPSIyLjUiIGZpbGw9IiNkOGI5NzgiLz4NCjwvc3ZnPg0K"
-      alt=""
-    />CartJoin</a
-  >
-  <button
-    class="menu-toggle"
-    aria-controls="primary-nav"
-    [attr.aria-expanded]="menuOpen()"
-    (click)="menuOpen.set(!menuOpen())"
-  >
-    {{ text('Menu', 'القائمة') }}　☰
-  </button>
-  <nav
-    id="primary-nav"
-    [class.open]="menuOpen()"
-    [attr.aria-label]="text('Main navigation', 'التنقل الرئيسي')"
-  >
-    <a
-      [attr.aria-current]="view() === 'features' ? 'page' : null"
-      [href]="path('features')"
-      (click)="$event.preventDefault(); navigate('features')"
-      >{{ text('Features', 'المزايا') }}</a
-    >
-    <a
-      [attr.aria-current]="view() === 'plans' ? 'page' : null"
-      [href]="path('plans')"
-      (click)="$event.preventDefault(); navigate('plans')"
-      >{{ text('Pricing', 'الأسعار') }}</a
-    >
-    <a
-      [attr.aria-current]="view() === 'status' ? 'page' : null"
-      [href]="path('status')"
-      (click)="$event.preventDefault(); navigate('status')"
-      >{{ text('Application status', 'حالة الطلب') }}</a
-    >
-    <a
-      [attr.aria-current]="view() === 'discover' ? 'page' : null"
-      [href]="path('discover')"
-      (click)="$event.preventDefault(); navigate('discover')"
-      >{{ text('Explore stores', 'اكتشف المتاجر') }}</a
-    >
-    <a [href]="demo('guides')">{{ text('Product tours', 'جولات المنتج') }}</a>
-  </nav>
-  <div class="header-actions">
-    <button class="language" (click)="switchLanguage()">
-      {{ text('العربية', 'English') }}
-    </button>
-    <a
-      [href]="path('account')"
-      (click)="$event.preventDefault(); navigate('account')"
-      >{{ customer() ? text('My account', 'حسابي') : text('Customer sign-in',
-      'دخول العملاء') }}</a
-    >
-    <a
-      class="button small"
-      [href]="path('join')"
-      (click)="$event.preventDefault(); navigate('join')"
-      >{{ text('Build your store', 'ابدأ متجرك') }}</a
-    >
-  </div>
-</header>
-<main id="main" tabindex="-1">
-  @if (view() === 'home') {
-  <section class="cover tour-cover">
-    <div class="cover-copy">
-      <h1>
-        {{ text('Your own store.', 'متجر لمنتجاتك.') }}
-        <em>{{ text('Or a marketplace.', 'أو سوق لعدة بائعين.') }}</em>
-      </h1>
-      <p>
-        {{ text( 'Sell your products, track payments and ship orders. Invite
-        other sellers and see what each one earns.', 'اعرض منتجاتك، وتابع
-        المدفوعات، وجهّز الطلبات للشحن. وادعُ بائعين آخرين وتابع مستحقات كل
-        بائع.' ) }}
-      </p>
-      <div class="cover-actions">
-        <a class="button" [href]="demo('guides/tenant')"
-          >{{ text('Take a store tour', 'جرّب جولة في المتجر') }}
-          <span aria-hidden="true">{{ arabic() ? '←' : '→' }}</span></a
-        ><a
-          href="#home-pricing"
-          (click)="$event.preventDefault(); pricing.scrollIntoView()"
-          >{{ text('Compare plans', 'قارن الباقات') }}</a
-        >
-      </div>
-    </div>
-    <cj-live-product [lang]="language()" />
-  </section>
-  <section class="home-spread">
-    <div>
-      <h2>
-        {{ text('How will you run your store?', 'كيف تدير متجرك كل يوم؟') }}
-      </h2>
-      <a [href]="demo('guides/tenant/features')" class="line-link"
-        >{{ text('Explore the merchant dashboard', 'اكتشف لوحة إدارة متجرك')
-        }}　{{ arabic() ? '←' : '→' }}</a
-      >
-    </div>
-    <div class="feature-folds">
-      @for (f of homeFeatures; track f.en) {
-      <details [open]="$first" name="capabilities">
-        <summary>{{ text(f.en, f.ar) }}</summary>
-        <p>{{ text(f.description, f.translation) }}</p>
-        <a class="line-link" [href]="demo(f.route)"
-          >{{ text(f.action, f.actionAr) }} ↗</a
-        >
-      </details>
-      }
-    </div>
-  </section>
-  <section class="store-spread">
-    <a class="store-photo" [href]="demo('guides/user/walk/customer-buy')"
+  <a class="skip" [href]="path(view()) + '#main'">{{ text('Skip to content', 'تخط إلى المحتوى') }}</a>
+  <header>
+    <a class="wordmark" [href]="path('home')" (click)="$event.preventDefault(); navigate('home')"
       ><img
-        loading="lazy"
-        width="1440"
-        height="900"
-        [src]="'/tour-screens/user-shop-native-' + language() + '.jpg'"
-        [alt]="text('Products in the sample store', 'منتجات المتجر التجريبي')"
-    /></a>
-    <div>
-      <h2>
-        {{ text('Let customers shop in their language.', 'دع عملاءك يتسوّقون
-        بلغتهم.') }}
-      </h2>
-      <p>
-        {{ text( 'A shopper can pick a color or size, check the total and place
-        an order in English or Arabic. After checkout, they can return to the
-        same store to track the order or ask for a return.', 'يختار العميل اللون
-        أو المقاس، ويراجع المبلغ، ثم يُتمّ طلبه بالعربية أو الإنجليزية. وبعد
-        الشراء، يعود إلى متجرك لمتابعة الطلب أو طلب الإرجاع.' ) }}
-      </p>
-      <a class="line-link" [href]="demo('guides/user/walk/customer-buy')"
-        >{{ text('See how checkout works', 'شاهد خطوات الشراء') }}　{{ arabic()
-        ? '←' : '→' }}</a
-      >
-    </div>
-  </section>
-  <section class="home-price" id="home-pricing" #pricing>
-    <div class="price-heading">
-      <h2>
-        {{ text('Plans for the way you sell', 'باقات تناسب طريقة بيعك') }}
-      </h2>
-      <a class="line-link" [href]="path('plans')"
-        >{{ text('View pricing', 'عرض الأسعار') }} {{ arabic() ? '←' : '→' }}</a
-      >
-    </div>
-    <cj-plan-picker
-      [lang]="language()"
-      [plans]="plans()"
-      [loading]="plansLoading()"
-      [error]="planError()"
-      (retry)="loadPlans()"
-      (chosen)="choosePlan($event)"
-    />
-  </section>
-  } @if (view() === 'plans') {
-  <section class="pricing-page">
-    <h1>{{ text('A plan for your store.', 'باقة تناسب متجرك.') }}</h1>
-    <p>
-      {{ text( 'Choose a store for your own products or a marketplace where
-      other sellers can join you. Compare the price, team size and product limit
-      for each plan.', 'اختر متجرًا لمنتجاتك أو سوقًا ينضمّ إليه بائعون آخرون.
-      قارن السعر وعدد المنتجات وأعضاء الفريق في كل باقة.' ) }}
-    </p>
-    <cj-plan-picker
-      [standalone]="true"
-      [lang]="language()"
-      [plans]="plans()"
-      [loading]="plansLoading()"
-      [error]="planError()"
-      (retry)="loadPlans()"
-      (chosen)="choosePlan($event)"
-    />
-  </section>
-  } @if (view() === 'join') {
-  <section class="application-layout">
-    <div>
-      <h1>{{ text('Tell us about your store', 'أخبرنا عن متجرك') }}</h1>
-      <p class="lede">
-        {{ text( 'Tell us who owns the business and what kind of store you’d
-        like to open. You’ll get a reference number to track your application
-        while we review it.', 'عرّفنا بصاحب النشاط ونوع المتجر الذي ترغب في
-        فتحه. بعد الإرسال تحصل على رقم تتابع به طلبك أثناء المراجعة.' ) }}
-      </p>
-      @if (!submitted()) {
-      <ol class="steps">
-        @for ( label of [ text('Business and contact', 'النشاط وبيانات
-        التواصل'), text('Store type and plan', 'نوع المتجر والباقة'),
-        text('Review and submit', 'المراجعة والإرسال'), ]; track $index ) {
-        <li [attr.aria-current]="step() === $index + 1 ? 'step' : null">
-          {{ label }}
-        </li>
-        }
-      </ol>
-      }
-    </div>
-    <form
-      class="application-card"
-      (ngSubmit)="advance()"
-      #applicationForm="ngForm"
+        width="36"
+        height="36"
+        src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+DQogIDxyZWN0IHdpZHRoPSI2NCIgaGVpZ2h0PSI2NCIgcng9IjE0IiBmaWxsPSIjMGIwYjBjIi8+DQogIDxwYXRoIGQ9Ik0xMyAxN2g3bDUgMjNoMjJsNS0xN0gyMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZDhiOTc4Ig0KICAgIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4NCiAgPHBhdGggZD0iTTI5IDMxaDZtMiAwaDgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2YyZWZlOSINCiAgICBzdHJva2Utd2lkdGg9IjMuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+DQogIDxjaXJjbGUgY3g9IjI5IiBjeT0iNDgiIHI9IjIuNSIgZmlsbD0iI2Q4Yjk3OCIvPg0KICA8Y2lyY2xlIGN4PSI0NCIgY3k9IjQ4IiByPSIyLjUiIGZpbGw9IiNkOGI5NzgiLz4NCjwvc3ZnPg0K"
+        alt=""
+      />CartJoin</a
     >
-      @if (submitted()) {
-      <div class="receipt" role="status">
-        <h2>{{ text('Application received', 'تم استلام الطلب') }}</h2>
+    <button
+      class="menu-toggle"
+      aria-controls="primary-nav"
+      [attr.aria-expanded]="menuOpen()"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      {{ text('Menu', 'القائمة') }}　☰
+    </button>
+    <nav
+      id="primary-nav"
+      [class.open]="menuOpen()"
+      [attr.aria-label]="text('Main navigation', 'التنقل الرئيسي')"
+    >
+      <a
+        [attr.aria-current]="view() === 'features' ? 'page' : null"
+        [href]="path('features')"
+        (click)="$event.preventDefault(); navigate('features')"
+        >{{ text('Features', 'المزايا') }}</a
+      >
+      <a
+        [attr.aria-current]="view() === 'plans' ? 'page' : null"
+        [href]="path('plans')"
+        (click)="$event.preventDefault(); navigate('plans')"
+        >{{ text('Pricing', 'الأسعار') }}</a
+      >
+      <a
+        [attr.aria-current]="view() === 'status' ? 'page' : null"
+        [href]="path('status')"
+        (click)="$event.preventDefault(); navigate('status')"
+        >{{ text('Application status', 'حالة الطلب') }}</a
+      >
+      <a
+        [attr.aria-current]="view() === 'discover' ? 'page' : null"
+        [href]="path('discover')"
+        (click)="$event.preventDefault(); navigate('discover')"
+        >{{ text('Explore stores', 'اكتشف المتاجر') }}</a
+      >
+      <a [href]="demo('guides')">{{ text('Product tours', 'جولات المنتج') }}</a>
+    </nav>
+    <div class="header-actions">
+      <button class="language" (click)="switchLanguage()">{{ text('العربية', 'English') }}</button>
+      <a [href]="path('account')" (click)="$event.preventDefault(); navigate('account')">{{
+        customer() ? text('My account', 'حسابي') : text('Customer sign-in', 'دخول العملاء')
+      }}</a>
+      <a
+        class="button small"
+        [href]="path('join')"
+        (click)="$event.preventDefault(); navigate('join')"
+        >{{ text('Open a store', 'افتح متجرك') }}</a
+      >
+    </div>
+  </header>
+  <main id="main" tabindex="-1">
+    @if (view() === 'home') {
+      <section class="cover tour-cover">
+        <div class="cover-copy">
+          <h1>
+            {{ text('Your own store.', 'متجر لمنتجاتك.') }}
+            <em>{{ text('Or a marketplace.', 'أو سوق لعدة بائعين.') }}</em>
+          </h1>
+          <p>
+            {{
+              text(
+                'Give customers a store with your name on it. Manage products and orders with your team, or invite other sellers to sell alongside you.',
+                'بِع منتجاتك في متجر يحمل اسمك وأدر طلباته مع فريقك، أو افتح سوقًا يبيع فيه آخرون إلى جانبك.'
+              )
+            }}
+          </p>
+          <div class="cover-actions">
+            <a class="button" [href]="demo('catalog')"
+              >{{ text('Try the merchant dashboard', 'جرّب لوحة التاجر') }}
+              <span aria-hidden="true">{{ arabic() ? '←' : '→' }}</span></a
+            ><a href="#home-pricing" (click)="$event.preventDefault(); pricing.scrollIntoView()">{{
+              text('Compare plans', 'قارن الباقات')
+            }}</a>
+          </div>
+        </div>
+        <cj-live-product [lang]="language()" />
+      </section>
+      <section class="home-spread">
+        <div>
+          <h2>{{ text('How will you run your store?', 'كيف تدير متجرك كل يوم؟') }}</h2>
+          <a [href]="demo('guides/tenant/features')" class="line-link"
+            >{{ text('Explore the merchant dashboard', 'اكتشف لوحة إدارة متجرك') }}　{{
+              arabic() ? '←' : '→'
+            }}</a
+          >
+        </div>
+        <div class="feature-folds">
+          @for (f of homeFeatures; track f.en) {
+            <details [open]="$first" name="capabilities">
+              <summary>{{ text(f.en, f.ar) }}</summary>
+              <p>{{ text(f.description, f.translation) }}</p>
+              <a class="line-link" [href]="demo(f.route)">{{ text(f.action, f.actionAr) }} ↗</a>
+            </details>
+          }
+        </div>
+      </section>
+      <section class="store-spread">
+        <a class="store-photo" [href]="demo('shop')"
+          ><img
+            loading="lazy"
+            width="1440"
+            height="900"
+            [src]="'/tour-screens/user-shop-native-' + language() + '.jpg'"
+            [alt]="text('Products in the sample store', 'منتجات المتجر التجريبي')"
+        /></a>
+        <div>
+          <h2>{{ text('Let customers shop in their language.', 'دع عملاءك يتسوّقون بلغتهم.') }}</h2>
+          <p>
+            {{
+              text(
+                'A shopper can pick a color or size, check the total and place an order in English or Arabic. After checkout, they can return to the same store to track the order or ask for a return.',
+                'يختار العميل اللون أو المقاس، ويراجع المبلغ، ثم يُتمّ طلبه بالعربية أو الإنجليزية. وبعد الشراء، يعود إلى متجرك لمتابعة الطلب أو طلب الإرجاع.'
+              )
+            }}
+          </p>
+          <a class="line-link" [href]="demo('shop')"
+            >{{ text('Browse the sample store', 'تصفّح المتجر التجريبي') }}　{{ arabic() ? '←' : '→' }}</a
+          >
+        </div>
+      </section>
+      <section class="home-price" id="home-pricing" #pricing>
+        <div class="price-heading">
+          <h2>{{ text('Plans for the way you sell', 'باقات تناسب طريقة بيعك') }}</h2>
+          <a class="line-link" [href]="path('plans')"
+            >{{ text('View pricing', 'عرض الأسعار') }} {{ arabic() ? '←' : '→' }}</a
+          >
+        </div>
+        <cj-plan-picker
+          [lang]="language()"
+          [plans]="plans()"
+          [loading]="plansLoading()"
+          [error]="planError()"
+          (retry)="loadPlans()"
+          (chosen)="choosePlan($event)"
+        />
+      </section>
+    }
+    @if (view() === 'plans') {
+      <section class="pricing-page">
+        <h1>{{ text('A plan for your store.', 'باقة تناسب متجرك.') }}</h1>
         <p>
-          {{ text( 'Save your application number. Use it with the phone number
-          you entered to check our decision.', 'احتفظ برقم الطلب. استخدمه مع رقم
-          الهاتف الذي سجّلته لمعرفة نتيجة المراجعة.' ) }}
+          {{
+            text(
+              'Choose a store for your own products or a marketplace where other sellers can join you. Compare the price, team size and product limit for each plan.',
+              'اختر متجرًا لمنتجاتك أو سوقًا ينضمّ إليه بائعون آخرون. قارن السعر وعدد المنتجات وأعضاء الفريق في كل باقة.'
+            )
+          }}
         </p>
-        <bdi>{{ receipt() }}</bdi>
-        <p>
-          <a
-            class="text-button"
-            [href]="path('status')"
-            (click)="
+        <cj-plan-picker
+          [standalone]="true"
+          [lang]="language()"
+          [plans]="plans()"
+          [loading]="plansLoading()"
+          [error]="planError()"
+          (retry)="loadPlans()"
+          (chosen)="choosePlan($event)"
+        />
+      </section>
+    }
+    @if (view() === 'join') {
+      <section class="application-layout">
+        <div>
+          <h1>{{ text('Apply to open a store', 'قدّم طلب فتح متجر') }}</h1>
+          <p class="lede">
+            {{
+              text(
+                'Choose how you want to sell and tell us who to contact. We’ll give you a number to track the review. Submitting an application won’t start a paid subscription.',
+                'اختر نوع متجرك وأدخل بيانات التواصل. ستحصل على رقم لمتابعة المراجعة. يُرسَل الطلب دون تفعيل اشتراك مدفوع.'
+              )
+            }}
+          </p>
+          @if (!submitted()) {
+            <ol class="steps">
+              @for (
+                label of [
+                  text('Business and contact', 'النشاط وبيانات التواصل'),
+                  text('Store type and plan', 'نوع المتجر والباقة'),
+                  text('Review and submit', 'المراجعة والإرسال'),
+                ];
+                track $index
+              ) {
+                <li [attr.aria-current]="step() === $index + 1 ? 'step' : null">{{ label }}</li>
+              }
+            </ol>
+          }
+        </div>
+        <form class="application-card" (ngSubmit)="advance()" #applicationForm="ngForm">
+          @if (submitted()) {
+            <div class="receipt" role="status">
+              <h2>{{ text('Application received', 'تم استلام الطلب') }}</h2>
+              <p>
+                {{
+                  text(
+                    'Save your application number. Use it with the phone number you entered to check our decision.',
+                    'احتفظ برقم الطلب. استخدمه مع رقم الهاتف الذي سجّلته لمعرفة نتيجة المراجعة.'
+                  )
+                }}
+              </p>
+              <bdi>{{ receipt() }}</bdi>
+              <p>
+                <a
+                  class="text-button"
+                  [href]="path('status')"
+                  (click)="
                     $event.preventDefault();
                     reference = receipt();
                     verificationPhone = phone;
                     statusResult.set(null);
                     navigate('status')
                   "
-            >{{ text('Check application status', 'تحقق من حالة الطلب') }} →</a
-          >
-        </p>
-      </div>
-      } @else { @if (step() === 1) {
-      <h2>{{ text('Business and contact', 'النشاط وبيانات التواصل') }}</h2>
-      <label
-        >{{ text('Business name', 'اسم النشاط') }}<input
-          [(ngModel)]="businessName"
-          name="business_name"
-          required
-          minlength="3"
-          maxlength="255"
-          autocomplete="organization"
-      /></label>
-      <label
-        >{{ text('Owner name', 'اسم المالك') }}<input
-          [(ngModel)]="ownerName"
-          name="owner_name"
-          required
-          minlength="3"
-          maxlength="255"
-          autocomplete="name"
-      /></label>
-      <label
-        >{{ text('Phone', 'الهاتف') }}<input
-          [(ngModel)]="phone"
-          name="phone"
-          required
-          pattern="[+]?[0-9]{10,15}"
-          type="tel"
-          dir="ltr"
-          autocomplete="tel"
-      /></label>
-      <label
-        >{{ text('Email (optional)', 'البريد الإلكتروني (اختياري)') }}<input
-          [(ngModel)]="email"
-          name="email"
-          email
-          type="email"
-          maxlength="255"
-          dir="ltr"
-          autocomplete="email"
-      /></label>
-      } @else if (step() === 2) {
-      <h2>{{ text('Store type and plan', 'نوع المتجر والباقة') }}</h2>
-      <label
-        >{{ text('Who will sell here?', 'من سيبيع في متجرك؟') }}<select
-          [(ngModel)]="mode"
-          name="requested_mode"
-          (ngModelChange)="selectedPlan = null"
+                  >{{ text('Check application status', 'تحقق من حالة الطلب') }} →</a
+                >
+              </p>
+            </div>
+          } @else {
+            @if (offerUnavailable()) {
+              <p role="status">{{ text('This plan is no longer available for your store type. Choose another plan in step two, or ask us to help.', 'لم تعد هذه الباقة متاحة لنوع متجرك. اختر باقة أخرى في الخطوة الثانية أو اطلب المساعدة في الاختيار.') }}</p>
+            }
+            @if (step() === 1) {
+              <h2>{{ text('Business and contact', 'النشاط وبيانات التواصل') }}</h2>
+              @if (selectedOffer(); as offer) {
+                <p class="plan-selection">{{ text('Your chosen plan', 'الباقة التي اخترتها') }}<br><strong>{{ planTerms(offer) }}</strong></p>
+              }
+              <label
+                >{{ text('Business name', 'اسم النشاط')
+                }}<input
+                  [(ngModel)]="businessName"
+                  name="business_name"
+                  required
+                  minlength="3"
+                  maxlength="255"
+                  autocomplete="organization"
+              /></label>
+              <label
+                >{{ text('Owner name', 'اسم المالك')
+                }}<input
+                  [(ngModel)]="ownerName"
+                  name="owner_name"
+                  required
+                  minlength="3"
+                  maxlength="255"
+                  autocomplete="name"
+              /></label>
+              <label
+                >{{ text('Phone', 'الهاتف')
+                }}<input
+                  [(ngModel)]="phone"
+                  name="phone"
+                  required
+                  pattern="[+]?[0-9]{10,15}"
+                  type="tel"
+                  dir="ltr"
+                  autocomplete="tel"
+              /></label>
+              <label
+                >{{ text('Email (optional)', 'البريد الإلكتروني (اختياري)')
+                }}<input
+                  [(ngModel)]="email"
+                  name="email"
+                  email
+                  type="email"
+                  maxlength="255"
+                  dir="ltr"
+                  autocomplete="email"
+              /></label>
+            } @else if (step() === 2) {
+              <h2>{{ text('Store type and plan', 'نوع المتجر والباقة') }}</h2>
+              <label
+                >{{ text('Who will sell here?', 'من سيبيع في متجرك؟')
+                }}<select [ngModel]="mode" name="requested_mode" (ngModelChange)="updateChoice($event, null)">
+                  <option [ngValue]="1">{{ text('Independent store', 'متجر مستقل') }}</option>
+                  <option [ngValue]="2">{{ text('Marketplace', 'سوق متعدد البائعين') }}</option>
+                </select></label
+              >
+              <label
+                >{{ text('Package (optional)', 'الباقة (اختياري)')
+                }}<select [ngModel]="selectedPlan" name="plan_id" (ngModelChange)="updateChoice(mode, $event)">
+                  <option [ngValue]="null">{{ text('Help me choose', 'ساعدني على الاختيار') }}</option>
+                  @for (plan of plans(); track plan.id) {
+                    @if (mode === 1 || plan.marketplace_enabled) {
+                      <option [ngValue]="plan.id">
+                        {{ planTerms(plan) }}
+                      </option>
+                    }
+                  }
+                </select></label
+              >
+              @if (planError()) {
+                <p role="alert">
+                  {{
+                    text(
+                      'Packages could not be loaded. You can apply without one.',
+                      'تعذر تحميل الباقات. يمكنك التقديم دون اختيار باقة.'
+                    )
+                  }}
+                </p>
+              }
+            } @else {
+              <h2>{{ text('Review your application', 'مراجعة طلبك') }}</h2>
+              <dl class="review">
+                <dt>{{ text('Business', 'النشاط') }}</dt>
+                <dd>{{ businessName }}</dd>
+                <dt>{{ text('Owner', 'المالك') }}</dt>
+                <dd>{{ ownerName }}</dd>
+                <dt>{{ text('Phone', 'الهاتف') }}</dt>
+                <dd>
+                  <bdi>{{ phone }}</bdi>
+                </dd>
+                @if (email) {
+                  <dt>{{ text('Email', 'البريد الإلكتروني') }}</dt>
+                  <dd>
+                    <bdi>{{ email }}</bdi>
+                  </dd>
+                }
+                <dt>{{ text('Store type', 'نوع المتجر') }}</dt>
+                <dd>
+                  {{ mode === 1 ? text('Independent store', 'متجر مستقل') : text('Marketplace', 'سوق متعدد البائعين') }}
+                </dd>
+                <dt>{{ text('Package', 'الباقة') }}</dt>
+                <dd>
+                  @if (selectedOffer(); as offer) {
+                    {{ planTerms(offer) }}
+                  } @else if (selectedPlan) {
+                    {{ text('Confirming your selected plan…', 'جارٍ التحقق من الباقة التي اخترتها…') }}
+                  } @else {
+                    {{ text('Help me choose', 'ساعدني على الاختيار') }}
+                  }
+                </dd>
+              </dl>
+            }
+            @if (planError() && selectedPlan) {
+              <p role="alert">{{ text('We couldn’t confirm the current terms for this plan.', 'تعذّر التحقق من السعر الحالي لهذه الباقة.') }}
+                <button type="button" class="text-button" (click)="loadPlans()">{{ text('Reload plans', 'أعد تحميل الباقات') }}</button>
+                <button type="button" class="text-button" (click)="updateChoice(mode, null)">{{ text('Apply without a plan', 'تابع دون اختيار باقة') }}</button>
+              </p>
+            }
+            @if (error()) {
+              <p class="form-error" role="alert">{{ error() }}</p>
+            }
+            <div class="form-actions">
+              @if (step() > 1) {
+                <button
+                  type="button"
+                  class="text-button"
+                  [disabled]="busy()"
+                  (click)="step.update(previousStep)"
+                >
+                  {{ text('Back', 'رجوع') }}
+                </button>
+              }
+              <button class="button" type="submit" [disabled]="applicationForm.invalid || busy() || (step() === 3 && selectedPlan && (planError() || plansLoading()))">
+                {{
+                  step() < 3
+                    ? text('Continue', 'متابعة')
+                    : busy()
+                      ? text('Submitting…', 'جارٍ الإرسال…')
+                      : text('Submit for review', 'إرسال للمراجعة')
+                }}
+              </button>
+            </div>
+          }
+        </form>
+      </section>
+    }
+    @if (view() === 'status') {
+      <section class="application-layout">
+        <div>
+          <h1>{{ text('Track your store application', 'تابع طلب فتح متجرك') }}</h1>
+          <p class="lede">
+            {{
+              text(
+                'Use the application number you received after applying and the phone number you entered.',
+                'أدخل رقم الطلب الذي حصلت عليه بعد التقديم ورقم الهاتف الذي سجّلته.'
+              )
+            }}
+          </p>
+        </div>
+        <form class="application-card" (ngSubmit)="lookup()" #lookupForm="ngForm">
+          <label
+            >{{ text('Application number', 'رقم الطلب')
+            }}<input
+              [(ngModel)]="reference"
+              (ngModelChange)="statusResult.set(null); lookupError.set('')"
+              name="reference"
+              required
+              maxlength="36"
+              minlength="36"
+              autocomplete="off"
+              dir="ltr"
+          /></label>
+          <label
+            >{{ text('Phone used to apply', 'رقم الهاتف المسجّل في الطلب')
+            }}<input
+              [(ngModel)]="verificationPhone"
+              (ngModelChange)="statusResult.set(null); lookupError.set('')"
+              name="phone"
+              type="tel"
+              autocomplete="tel"
+              required
+              pattern="[+]?[0-9]{10,15}"
+              dir="ltr"
+          /></label>
+          <button class="button" type="submit" [disabled]="lookupBusy() || lookupForm.invalid">
+            {{ lookupBusy() ? text('Checking…', 'جارٍ الاستعلام…') : text('Check status', 'استعلم عن الطلب') }}
+          </button>
+          @if (statusResult(); as state) {
+            <p class="result" role="status">{{ statusLabel(state) }}</p>
+          }
+          @if (lookupError()) {
+            <p class="form-error" role="alert">{{ lookupError() }}</p>
+          }
+        </form>
+      </section>
+    }
+    @if (view() === 'account') {
+      <section class="application-layout">
+        <div>
+          <h1>{{ text('Customer account', 'حساب العميل') }}</h1>
+          <p class="lede">{{ text('Looking for an order or a return? Open the store where you bought the item to see its details.', 'تبحث عن طلب سابق أو تريد إرجاع منتج؟ راجع تفاصيله في المتجر الذي اشتريت منه.') }}</p>
+          <a class="line-link" [href]="path('discover')">{{ text('Find your store', 'ابحث عن متجرك') }} <span aria-hidden="true">{{ arabic() ? '←' : '→' }}</span></a>
+        </div>
+        <form
+          class="application-card"
+          (ngSubmit)="customer() ? signOut() : signIn()"
+          #accountForm="ngForm"
         >
-          <option [ngValue]="1">{{ text('Store', 'متجر') }}</option>
-          <option [ngValue]="2">
-            {{ text('Marketplace', 'سوق متعدد البائعين') }}
-          </option>
-        </select></label
-      >
-      <label
-        >{{ text('Package (optional)', 'الباقة (اختياري)') }}<select
-          [(ngModel)]="selectedPlan"
-          name="plan_id"
-        >
-          <option [ngValue]="null">
-            {{ text('Help me choose', 'ساعدني على الاختيار') }}
-          </option>
-          @for (plan of plans(); track plan.id) { @if (mode === 1 ||
-          plan.marketplace_enabled) {
-          <option [ngValue]="plan.id">
-            {{ planName(plan) }} · {{ plan.price }} {{ plan.currency_code }} ·
-            {{ plan.billing_cycle === 1 ? text('Monthly', 'شهري') :
-            text('Yearly', 'سنوي') }}
-          </option>
-          } }
-        </select></label
-      >
-      @if (planError()) {
-      <p role="alert">
-        {{ text( 'Packages could not be loaded. You can apply without one.',
-        'تعذر تحميل الباقات. يمكنك التقديم دون اختيار باقة.' ) }}
-      </p>
-      } } @else {
-      <h2>{{ text('Review your application', 'مراجعة طلبك') }}</h2>
-      <dl class="review">
-        <dt>{{ text('Business', 'النشاط') }}</dt>
-        <dd>{{ businessName }}</dd>
-        <dt>{{ text('Owner', 'المالك') }}</dt>
-        <dd>{{ ownerName }}</dd>
-        <dt>{{ text('Phone', 'الهاتف') }}</dt>
-        <dd>
-          <bdi>{{ phone }}</bdi>
-        </dd>
-        @if (email) {
-        <dt>{{ text('Email', 'البريد الإلكتروني') }}</dt>
-        <dd>
-          <bdi>{{ email }}</bdi>
-        </dd>
-        }
-        <dt>{{ text('Store type', 'نوع المتجر') }}</dt>
-        <dd>
-          {{ mode === 1 ? text('Store', 'متجر') : text('Marketplace', 'سوق متعدد
-          البائعين') }}
-        </dd>
-        <dt>{{ text('Package', 'الباقة') }}</dt>
-        <dd>{{ selectedPlanName() }}</dd>
-      </dl>
-      } @if (error()) {
-      <p class="form-error" role="alert">{{ error() }}</p>
-      }
-      <div class="form-actions">
-        @if (step() > 1) {
-        <button
-          type="button"
-          class="text-button"
-          [disabled]="busy()"
-          (click)="step.update(previousStep)"
-        >
-          {{ text('Back', 'رجوع') }}
-        </button>
-        }
-        <button
-          class="button"
-          type="submit"
-          [disabled]="applicationForm.invalid || busy()"
-        >
-          {{ step() < 3 ? text('Continue', 'متابعة') : busy() ?
-          text('Submitting…', 'جارٍ الإرسال…') : text('Submit for review',
-          'إرسال للمراجعة') }}
-        </button>
-      </div>
-      }
-    </form>
-  </section>
-  } @if (view() === 'status') {
-  <section class="application-layout">
-    <div>
-      <h1>{{ text('Application status', 'حالة الطلب') }}</h1>
-      <p class="lede">
-        {{ text( 'Use the application number you received after applying and the
-        phone number you entered.', 'أدخل رقم الطلب الذي حصلت عليه بعد التقديم
-        ورقم الهاتف الذي سجّلته.' ) }}
-      </p>
-    </div>
-    <form class="application-card" (ngSubmit)="lookup()" #lookupForm="ngForm">
-      <label
-        >{{ text('Application number', 'رقم الطلب') }}<input
-          [(ngModel)]="reference"
-          (ngModelChange)="statusResult.set(null); lookupError.set('')"
-          name="reference"
-          required
-          maxlength="36"
-          minlength="36"
-          autocomplete="off"
-          dir="ltr"
-      /></label>
-      <label
-        >{{ text('Phone used to apply', 'رقم الهاتف المسجّل في الطلب') }}<input
-          [(ngModel)]="verificationPhone"
-          (ngModelChange)="statusResult.set(null); lookupError.set('')"
-          name="phone"
-          type="tel"
-          required
-          pattern="[+]?[0-9]{10,15}"
-          dir="ltr"
-      /></label>
-      <button
-        class="button"
-        type="submit"
-        [disabled]="lookupBusy() || lookupForm.invalid"
-      >
-        {{ text('Check status', 'تحقق من الحالة') }}
-      </button>
-      @if (statusResult(); as state) {
-      <p class="result" role="status">{{ statusLabel(state) }}</p>
-      } @if (lookupError()) {
-      <p class="form-error" role="alert">{{ lookupError() }}</p>
-      }
-    </form>
-  </section>
-  } @if (view() === 'account') {
-  <section class="application-layout">
-    <div>
-      <h1>{{ text('Customer account', 'حساب العميل') }}</h1>
-      <p class="lede">
-        {{ text( 'Sign in with your CartJoin shopping account. To track a
-        delivery or return an item, open the store where you placed the order.',
-        'سجّل الدخول بحساب التسوّق في كارت جوين. لمتابعة توصيل طلب أو إرجاع
-        منتج، افتح المتجر الذي اشتريت منه.' ) }}
-      </p>
-    </div>
-    <form
-      class="application-card"
-      (ngSubmit)="customer() ? signOut() : signIn()"
-      #accountForm="ngForm"
+          @if (customer()) {
+            <h2>{{ customer() }}</h2>
+            <p>
+              {{
+                text(
+                  'Your purchases are listed below. Visit the store where you placed an order to see its details, request a return or check your store credit.',
+                  'تجد مشترياتك أدناه. زُر المتجر الذي اشتريت منه للاطّلاع على تفاصيل الطلب أو طلب إرجاع أو مراجعة رصيدك فيه.'
+                )
+              }}
+            </p>
+          } @else {
+            <h2>{{ text('Sign in to your shopping account', 'ادخل إلى حساب التسوّق') }}</h2>
+            <label
+              >{{ text('Phone, username or email', 'الهاتف أو اسم المستخدم أو البريد الإلكتروني')
+              }}<input
+                name="identity"
+                [(ngModel)]="identity"
+                required
+                maxlength="255"
+                autocomplete="username"
+            /></label>
+            <label
+              >{{ text('Password', 'كلمة المرور')
+              }}<input
+                name="password"
+                type="password"
+                [(ngModel)]="password"
+                required
+                autocomplete="current-password"
+            /></label>
+          }
+          <button class="button" type="submit" [disabled]="authBusy() || accountForm.invalid">
+            {{ customer() ? text('Sign out', 'تسجيل الخروج') : text('Sign in', 'تسجيل الدخول') }}
+          </button>
+          @if (authError()) {
+            <p class="form-error" role="alert">{{ authError() }}</p>
+          }
+        </form>
+      </section>
+    }
+    @if (view() === 'account' && customer()) {
+      <cj-customer-purchases [lang]="language()" [token]="customerToken()" />
+    }
+    @if (view() === 'features') {
+      <cj-feature-story [lang]="language()" />
+    }
+    @if (view() === 'discover') {
+      <cj-discovery [lang]="language()" />
+    }
+  </main>
+  <footer>
+    <a class="wordmark" href="#" (click)="$event.preventDefault(); navigate('home')"
+      >CartJoin<span class="footer-dot">.</span></a
     >
-      @if (customer()) {
-      <h2>{{ customer() }}</h2>
-      <p>
-        {{ text( 'Your private summary is below. Open the owning store for
-        detailed orders, returns and store credit.', 'ملخصك الخاص أدناه. افتح
-        المتجر المالك لتفاصيل الطلبات والإرجاع ورصيد المتجر.' ) }}
-      </p>
-      } @else {
-      <p>
-        {{ text( 'Enter the details you use to shop with CartJoin.', 'أدخل
-        بيانات الحساب الذي تستخدمه للشراء في كارت جوين.' ) }}
-      </p>
-      <label
-        >{{ text('Phone, username or email', 'الهاتف أو اسم المستخدم أو البريد
-        الإلكتروني') }}<input
-          name="identity"
-          [(ngModel)]="identity"
-          required
-          maxlength="255"
-          autocomplete="username"
-      /></label>
-      <label
-        >{{ text('Password', 'كلمة المرور') }}<input
-          name="password"
-          type="password"
-          [(ngModel)]="password"
-          required
-          autocomplete="current-password"
-      /></label>
-      }
-      <button
-        class="button"
-        type="submit"
-        [disabled]="authBusy() || accountForm.invalid"
-      >
-        {{ customer() ? text('Sign out', 'تسجيل الخروج') : text('Sign in',
-        'تسجيل الدخول') }}
-      </button>
-      @if (authError()) {
-      <p class="form-error" role="alert">{{ authError() }}</p>
-      }
-    </form>
-  </section>
-  } @if (view() === 'account' && customer()) {
-  <cj-customer-purchases [lang]="language()" [token]="customerToken()" />
-  } @if (view() === 'features') {
-  <cj-feature-story [lang]="language()" />
-  } @if (view() === 'discover') {
-  <cj-discovery [lang]="language()" />
-  }
-</main>
-<footer>
-  <a
-    class="wordmark"
-    href="#"
-    (click)="$event.preventDefault(); navigate('home')"
-    >CartJoin<span class="footer-dot">.</span></a
-  >
-  <p>
-    {{ text('Store and marketplace platform', 'منصة المتاجر والأسواق متعددة
-    البائعين') }}
-  </p>
-  <span
-    >{{ text('Product tours use sample data', 'جولات المتجر تستخدم بيانات
-    تجريبية') }}</span
-  >
-</footer>
+    <p>{{ text('Store and marketplace platform', 'منصة المتاجر والأسواق متعددة البائعين') }}</p>
+    <span>{{ text('Product tours use sample data', 'جولات المتجر تستخدم بيانات تجريبية') }}</span>
+  </footer>
 }

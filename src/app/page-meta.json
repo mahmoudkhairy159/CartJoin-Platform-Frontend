@@ -22,51 +22,51 @@
   "plans": {
     "en": {
       "title": "Plans and pricing",
-      "description": "Compare plans for selling your own products or welcoming independent sellers. See the price, trial period and what each plan includes."
+      "description": "Compare published monthly and yearly plans for your store or marketplace. Check product, team and seller limits before choosing a plan for your application."
     },
     "ar": {
       "title": "الباقات والأسعار",
-      "description": "قارن بين باقات بيع منتجاتك وباقات ضمّ بائعين مستقلين إلى متجرك. اطّلع على السعر ومدة التجربة والمزايا المشمولة."
+      "description": "قارن الباقات الشهرية والسنوية المنشورة لمتجرك أو سوقك. راجع حدود المنتجات وأعضاء الفريق والبائعين قبل اختيار باقة لطلب فتح المتجر."
     }
   },
   "join": {
     "en": {
       "title": "Apply to open a store",
-      "description": "Tell CartJoin about your business, choose how you’ll sell, and review your store application."
+      "description": "Apply for a branded store or a marketplace. Review your plan and contact details, then track the application with your reference number."
     },
     "ar": {
       "title": "تقدّم لفتح متجر",
-      "description": "عرّف كارت جوين بنشاطك، واختر طريقة البيع المناسبة لك، ثم راجع طلب فتح متجرك."
+      "description": "قدّم طلبًا لفتح متجر باسمك أو سوق لعدة بائعين. راجع الباقة وبيانات التواصل، وتابع طلبك برقمه بعد الإرسال."
     }
   },
   "status": {
     "en": {
-      "title": "Application status",
-      "description": "Look up your application with its reference and phone number."
+      "title": "Track your store application",
+      "description": "Use the application number and phone number you submitted to check the status of your store or marketplace application."
     },
     "ar": {
-      "title": "حالة الطلب",
-      "description": "استعلم عن طلبك باستخدام المرجع ورقم الهاتف."
+      "title": "متابعة طلب فتح متجر",
+      "description": "استعلم عن حالة طلب فتح متجرك أو سوقك باستخدام رقم الطلب والهاتف المسجّل عند التقديم."
     }
   },
   "account": {
     "en": {
       "title": "Customer account",
-      "description": "Sign in to your existing CartJoin customer account."
+      "description": "Sign in to your CartJoin shopping account or find the store where you placed an order to check its delivery or request a return."
     },
     "ar": {
       "title": "حساب العميل",
-      "description": "سجّل الدخول إلى حسابك الحالي في كارت جوين."
+      "description": "ادخل إلى حساب التسوق في كارت جوين أو ابحث عن المتجر الذي اشتريت منه لمتابعة التوصيل أو طلب إرجاع منتج."
     }
   },
   "discover": {
     "en": {
-      "title": "Explore stores",
-      "description": "Find independent stores in the CartJoin directory and visit their storefronts."
+      "title": "Stores built with CartJoin",
+      "description": "Visit independent storefronts built with CartJoin or try the sample catalog before choosing a plan for your own store."
     },
     "ar": {
-      "title": "اكتشف المتاجر",
-      "description": "تعرّف على المتاجر المستقلة في دليل كارت جوين، وانتقل إلى واجهة المتجر الذي تختاره."
+      "title": "متاجر تعمل بكارت جوين",
+      "description": "زُر متاجر مستقلة تعمل بكارت جوين أو تصفّح الكتالوج التجريبي قبل اختيار باقة لمتجرك."
     }
   },
   "workspace": {

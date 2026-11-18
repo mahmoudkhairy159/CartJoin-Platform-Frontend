@@ -1,24 +1,20 @@
 <section class="directory">
   <div class="showcase-intro">
-    <h1>{{ t("Stores built with CartJoin", "متاجر تعمل بكارت جوين") }}</h1>
     <div class="intro-copy">
-      <p>
-        {{
-          t(
-            "See how merchants present their products and sell under their own name. Visit a store, or try the demo before choosing a plan for your business.",
-            "اكتشف كيف يعرض التجار منتجاتهم ويبيعون باسم متاجرهم. زُر أحد المتاجر أو جرّب الواجهة قبل اختيار باقة لمشروعك."
-          )
-        }}
-      </p>
-      <div class="intro-actions">
-        <a class="button" [href]="'/' + lang() + '/plans'">{{
-          t("Compare plans", "قارن الباقات")
-        }}</a>
-        <a class="text-link" [href]="'/' + lang() + '/workspace#shop'">{{
-          t("Try the demo storefront", "جرّب واجهة المتجر التجريبي")
-        }}</a>
-      </div>
+      <h1>{{ t("Stores built with CartJoin", "متاجر تعمل بكارت جوين") }}</h1>
+      <p>{{ t(
+        "Visit independent shops and see how each merchant presents their products. Thinking about your own store? Start with the sample catalog.",
+        "اكتشف المتاجر المستقلة وشاهد كيف يعرض كل تاجر منتجاته. تفكّر في فتح متجرك؟ تصفّح الكتالوج التجريبي لترى تجربة عميلك."
+      ) }}</p>
+      <a class="button" [href]="'/' + lang() + '/plans'">{{ t("Compare plans", "قارن الباقات") }}</a>
     </div>
+    <a class="sample-preview" [href]="'/' + lang() + '/workspace#shop'">
+      <img [src]="'/tour-screens/user-shop-native-' + lang() + '.jpg'" alt="" width="1440" height="900" />
+      <span class="sample-caption">
+        <span>{{ t("Try the demo storefront", "جرّب واجهة المتجر التجريبي") }}</span>
+        <span aria-hidden="true">{{ t("→", "←") }}</span>
+      </span>
+    </a>
   </div>
 
   <div
@@ -139,7 +135,7 @@
           <p class="section-note">
             {{
               t(
-                "These sellers appear in the shared products you’ve loaded. Visit their stores to explore their catalogs.",
+                "Visit a seller’s store to see more of their products.",
                 "هؤلاء البائعون يشاركون في المنتجات المعروضة هنا. زُر المتاجر التي يبيعون فيها لتصفّح منتجاتهم."
               )
             }}

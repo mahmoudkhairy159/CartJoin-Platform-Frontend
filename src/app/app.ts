@@ -1,135 +1,116 @@
-import { FeatureStory } from "./features/feature-story";
-import { Discovery } from "./discovery/discovery";
-import { CustomerPurchases } from "./discovery/customer-purchases";
-import { LiveProduct } from "./product-demo/live-product";
-import { PlanPicker } from "./pricing/plan-picker";
-import { Workspace } from "./guides/workspace";
+import { CustomerPurchases } from './discovery/customer-purchases';
+import { Discovery } from './discovery/discovery';
+import { FeatureStory } from './features/feature-story';
+import { LiveProduct } from './product-demo/live-product';
+import { PlanPicker } from './pricing/plan-picker';
+import { Workspace } from './guides/workspace';
 
-import {
-  Component,
-  computed,
-  signal,
-  inject,
-  HostListener,
-} from "@angular/core";
-import { HttpErrorResponse } from "@angular/common/http";
-import { FormsModule } from "@angular/forms";
-import pageMeta from "./page-meta.json";
-import { publicPageStructuredData } from "./page-structured-data.mjs";
-import { PlatformApi, Plan } from "./platform-api";
+import { Component, computed, signal, inject, HostListener } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { FormsModule } from '@angular/forms';
+import type { Subscription } from 'rxjs';
+import pageMeta from './page-meta.json';
+import { indexablePages, publicPageStructuredData } from './page-structured-data.mjs';
+import { PlatformApi, Plan } from './platform-api';
 
-type Page =
-  | "home"
-  | "plans"
-  | "join"
-  | "discover"
-  | "features"
-  | "status"
-  | "account"
-  | "workspace";
+type Page = 'home' | 'plans' | 'join' | 'discover' | 'features' | 'status' | 'account' | 'workspace';
 const pages: Page[] = [
-  "home",
-  "plans",
-  "join",
-  "discover",
-  "features",
-  "status",
-  "account",
-  "workspace",
+  'home',
+  'plans',
+  'join',
+  'discover',
+  'features',
+  'status',
+  'account',
+  'workspace',
 ];
 
 @Component({
-  selector: "app-root",
-  imports: [
-    FormsModule,
-    Workspace,
-    LiveProduct,
-    PlanPicker,
-    FeatureStory,
-    Discovery,
-    CustomerPurchases,
-  ],
-  templateUrl: "./app.html",
+  selector: 'app-root',
+  imports: [FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases],
+  templateUrl: './app.html',
 })
 export class App {
   demo(screen: string) {
-    return "/" + this.language() + "/workspace#" + screen;
+    return '/' + this.language() + '/workspace#' + screen;
   }
   readonly homeFeatures = [
     {
-      route: "tenant/products",
-      en: "Add a product in every size and color",
-      ar: "أضف منتجك بمقاساته وألوانه",
+      route: 'catalog',
+      en: 'Add a product in every size and color',
+      ar: 'أضف منتجك بمقاساته وألوانه',
       description:
-        "Set the price, add the sizes or colors you sell and enter the quantity you have for each. Shoppers can see what’s available before they order.",
+        'Set the price, add the sizes or colors you sell and enter the quantity you have for each. Shoppers can see what’s available before they order.',
       translation:
-        "حدّد السعر، وأضف المقاسات أو الألوان المتاحة لديك والكمية من كل خيار، ليرى العميل ما يمكنه طلبه.",
-      action: "See a product listing",
-      actionAr: "شاهد صفحة المنتج",
+        'حدّد السعر، وأضف المقاسات أو الألوان المتاحة لديك والكمية من كل خيار، ليرى العميل ما يمكنه طلبه.',
+      action: 'Open the sample catalog',
+      actionAr: 'افتح الكتالوج التجريبي',
     },
     {
-      route: "tenant/orders",
-      en: "See which orders need packing",
-      ar: "اعرف أيّ الطلبات ينتظر التجهيز",
+      route: 'orders',
+      en: 'See which orders need packing',
+      ar: 'اعرف أيّ الطلبات ينتظر التجهيز',
       description:
-        "Open an order to see what the customer bought, whether they’ve paid and what still needs to ship. Follow any return from the same order.",
+        'Open an order to see what the customer bought, whether they’ve paid and what still needs to ship. Follow any return from the same order.',
       translation:
-        "افتح الطلب لتعرف ماذا اشترى العميل، وهل دفع، وما الذي ينتظر الشحن. وإذا طلب إرجاع منتج، يمكنك متابعته من الطلب نفسه.",
-      action: "Open a sample order",
-      actionAr: "افتح طلبًا تجريبيًا",
+        'افتح الطلب لتعرف ماذا اشترى العميل، وهل دفع، وما الذي ينتظر الشحن. وإذا طلب إرجاع منتج، يمكنك متابعته من الطلب نفسه.',
+      action: 'Open a sample order',
+      actionAr: 'افتح طلبًا تجريبيًا',
     },
     {
-      route: "vendor/settlements",
-      en: "Show each seller what they’ve earned",
-      ar: "وضّح لكل بائع قيمة مستحقاته",
+      route: 'settlements',
+      en: 'Show each seller what they’ve earned',
+      ar: 'وضّح لكل بائع قيمة مستحقاته',
       description:
-        "When several sellers share your marketplace, each can check their sales, your commission and the amount due to them.",
+        'When several sellers share your marketplace, each can check their sales, your commission and the amount due to them.',
       translation:
-        "عندما تفتح سوقك لعدة بائعين، يستطيع كل بائع مراجعة مبيعاته وعمولة المتجر والمبلغ المستحق له.",
-      action: "See a seller statement",
-      actionAr: "اطّلع على كشف حساب بائع",
+        'عندما تفتح سوقك لعدة بائعين، يستطيع كل بائع مراجعة مبيعاته وعمولة المتجر والمبلغ المستحق له.',
+      action: 'See a seller statement',
+      actionAr: 'اطّلع على كشف حساب بائع',
     },
   ];
   readonly menuOpen = signal(false);
-  readonly language = signal<"en" | "ar">("en");
-  readonly arabic = computed(() => this.language() === "ar");
-  readonly view = signal<Page>("home");
+  readonly language = signal<'en' | 'ar'>('en');
+  readonly arabic = computed(() => this.language() === 'ar');
+  readonly view = signal<Page>('home');
   private readonly api = inject(PlatformApi);
   readonly plans = signal<Plan[]>([]);
   readonly plansLoading = signal(false);
+  private planRequest?: Subscription;
   readonly planError = signal(false);
-  readonly receipt = signal("");
+  readonly receipt = signal('');
   readonly submitted = signal(false);
   selectedPlan: number | null = null;
+  readonly offerUnavailable = signal(false);
   private applicationKey = crypto.randomUUID();
-  private lastApplicationPayload = "";
-  readonly error = signal("");
+  private lastApplicationPayload = '';
+  readonly error = signal('');
   readonly busy = signal(false);
-  businessName = "";
-  ownerName = "";
-  phone = "";
-  email = "";
+  businessName = '';
+  ownerName = '';
+  phone = '';
+  email = '';
   mode = 1;
   readonly step = signal(1);
   readonly statusResult = signal<number | null>(null);
-  readonly lookupError = signal("");
+  readonly lookupError = signal('');
   readonly lookupBusy = signal(false);
-  reference = "";
-  verificationPhone = "";
-  identity = "";
-  password = "";
-  readonly customer = signal("");
+  reference = '';
+  verificationPhone = '';
+  identity = '';
+  password = '';
+  readonly customer = signal('');
   readonly authBusy = signal(false);
-  readonly authError = signal("");
-  private readonly storageKey = "cartjoin.platform.customer";
-  private token = "";
+  readonly authError = signal('');
+  private readonly storageKey = 'cartjoin.platform.customer';
+  private token = '';
   customerToken() {
     return this.token;
   }
   constructor() {
     this.syncRoute();
     try {
-      this.token = sessionStorage.getItem(this.storageKey) ?? "";
+      this.token = sessionStorage.getItem(this.storageKey) ?? '';
     } catch {
       /* Storage may be disabled. */
     }
@@ -141,11 +122,28 @@ export class App {
     }
   }
   previousStep = (step: number) => Math.max(1, step - 1);
-  selectedPlanName(): string {
-    const plan = this.plans().find((item) => item.id === this.selectedPlan);
-    return plan
-      ? this.planName(plan)
-      : this.text("Help me choose", "ساعدني على الاختيار");
+  selectedOffer(): Plan | undefined {
+    return this.plans().find((item) => item.id === this.selectedPlan);
+  }
+  planTerms(plan: Plan): string {
+    const price = new Intl.NumberFormat(this.arabic() ? 'ar-EG' : 'en-GB', {
+      style: 'currency',
+      currency: plan.currency_code,
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2,
+    }).format(Number(plan.price));
+    const period = plan.billing_cycle === 1 ? this.text('monthly', 'شهريًا') : this.text('yearly', 'سنويًا');
+    return `${this.planName(plan)} · ${price} ${period}`;
+  }
+  updateChoice(mode: number, plan: number | null): void {
+    this.mode = mode;
+    this.selectedPlan = plan;
+    this.offerUnavailable.set(false);
+    const url = new URL(location.href);
+    url.searchParams.set('mode', String(mode));
+    if (plan === null) url.searchParams.delete('plan');
+    else url.searchParams.set('plan', String(plan));
+    history.replaceState(history.state, '', url);
   }
   advance(): void {
     if (this.step() < 3) this.step.update((step) => step + 1);
@@ -154,46 +152,44 @@ export class App {
   lookup(): void {
     if (this.lookupBusy()) return;
     this.statusResult.set(null);
-    this.lookupError.set("");
+    this.lookupError.set('');
     this.lookupBusy.set(true);
-    this.api
-      .applicationStatus(this.reference.trim(), this.verificationPhone.trim())
-      .subscribe({
-        next: (r) => {
-          this.statusResult.set(r.data.status);
-          this.lookupBusy.set(false);
-        },
-        error: (e: HttpErrorResponse) => {
-          this.lookupBusy.set(false);
-          this.lookupError.set(
-            e.status === 404
-              ? this.text(
-                  "Check your reference and the phone used to apply.",
-                  "راجع المرجع ورقم الهاتف المستخدم في الطلب.",
-                )
-              : this.text(
-                  "Unable to check the application. Try again shortly.",
-                  "تعذر التحقق من الطلب. أعد المحاولة بعد قليل.",
-                ),
-          );
-        },
-      });
+    this.api.applicationStatus(this.reference.trim(), this.verificationPhone.trim()).subscribe({
+      next: (r) => {
+        this.statusResult.set(r.data.status);
+        this.lookupBusy.set(false);
+      },
+      error: (e: HttpErrorResponse) => {
+        this.lookupBusy.set(false);
+        this.lookupError.set(
+          e.status === 404
+            ? this.text(
+                'Check your reference and the phone used to apply.',
+                'راجع المرجع ورقم الهاتف المستخدم في الطلب.',
+              )
+            : this.text(
+                'Unable to check the application. Try again shortly.',
+                'تعذر التحقق من الطلب. أعد المحاولة بعد قليل.',
+              ),
+        );
+      },
+    });
   }
   statusLabel(value: number): string {
     return (
       [
-        this.text("Submitted", "تم التقديم"),
-        this.text("Under review", "قيد المراجعة"),
-        this.text("Approved", "موافق عليه"),
-        this.text("Declined", "مرفوض"),
-        this.text("Store provisioned", "تم تجهيز المتجر"),
-      ][value - 1] ?? this.text("Contact support", "تواصل مع الدعم")
+        this.text('Submitted', 'تم التقديم'),
+        this.text('Under review', 'قيد المراجعة'),
+        this.text('Approved', 'موافق عليه'),
+        this.text('Declined', 'مرفوض'),
+        this.text('Store provisioned', 'تم تجهيز المتجر'),
+      ][value - 1] ?? this.text('Contact support', 'تواصل مع الدعم')
     );
   }
   signIn(): void {
     if (this.authBusy()) return;
     this.authBusy.set(true);
-    this.authError.set("");
+    this.authError.set('');
     this.api.login(this.identity.trim(), this.password).subscribe({
       next: (r) => {
         this.token = r.data.token;
@@ -203,22 +199,19 @@ export class App {
           /* Keep the session in memory. */
         }
         this.customer.set(r.data.name);
-        this.password = "";
-        this.identity = "";
+        this.password = '';
+        this.identity = '';
         this.authBusy.set(false);
       },
       error: (e: HttpErrorResponse) => {
         this.authBusy.set(false);
-        this.password = "";
+        this.password = '';
         this.authError.set(
           e.status === 429
-            ? this.text(
-                "Wait a moment before trying again.",
-                "انتظر قليلًا قبل المحاولة مجددًا.",
-              )
+            ? this.text('Wait a moment before trying again.', 'انتظر قليلًا قبل المحاولة مجددًا.')
             : this.text(
-                "Unable to sign in. Check your details or use account recovery in your store.",
-                "تعذر تسجيل الدخول. تحقق من بياناتك أو استخدم استعادة الحساب في متجرك.",
+                'Unable to sign in. Check your details or use account recovery in your store.',
+                'تعذر تسجيل الدخول. تحقق من بياناتك أو استخدم استعادة الحساب في متجرك.',
               ),
         );
       },
@@ -238,17 +231,17 @@ export class App {
         else
           this.authError.set(
             this.text(
-              "Sign-out did not finish. Please retry.",
-              "تعذر إكمال تسجيل الخروج. أعد المحاولة.",
+              'Sign-out did not finish. Please retry.',
+              'تعذر إكمال تسجيل الخروج. أعد المحاولة.',
             ),
           );
       },
     });
   }
   private clearSession(): void {
-    this.customer.set("");
-    this.token = "";
-    this.authError.set("");
+    this.customer.set('');
+    this.token = '';
+    this.authError.set('');
     try {
       sessionStorage.removeItem(this.storageKey);
     } catch {
@@ -258,16 +251,14 @@ export class App {
   private updateMetadata(): void {
     const page = this.view();
     const metadata = pageMeta[page][this.language()];
-    document.title = metadata.title + " | CartJoin";
-    const isPublic = ["home", "features", "plans"].includes(page);
-    let schema = document.head.querySelector<HTMLScriptElement>(
-      "#cartjoin-page-schema",
-    );
+    document.title = metadata.title + ' | CartJoin';
+    const isPublic = indexablePages.includes(page);
+    let schema = document.head.querySelector<HTMLScriptElement>('#cartjoin-page-schema');
     if (isPublic) {
       if (!schema) {
-        schema = document.createElement("script");
-        schema.type = "application/ld+json";
-        schema.id = "cartjoin-page-schema";
+        schema = document.createElement('script');
+        schema.type = 'application/ld+json';
+        schema.id = 'cartjoin-page-schema';
         document.head.append(schema);
       }
       schema.textContent = JSON.stringify(
@@ -283,73 +274,82 @@ export class App {
     }
     const values = {
       description: metadata.description,
-      robots: isPublic ? "index,follow" : "noindex,follow",
-      "og:title": document.title,
-      "og:description": metadata.description,
-      "og:url": location.origin + this.path(page),
-      "og:locale": this.arabic() ? "ar_EG" : "en_US",
+      robots: isPublic ? 'index,follow' : 'noindex,follow',
+      'og:title': document.title,
+      'og:description': metadata.description,
+      'og:url': location.origin + this.path(page),
+      'og:locale': this.arabic() ? 'ar_EG' : 'en_US',
     };
     for (const [key, value] of Object.entries(values)) {
-      const attr = key.startsWith("og:") ? "property" : "name";
-      let element = document.head.querySelector<HTMLMetaElement>(
-        `meta[${attr}="${key}"]`,
-      );
+      const attr = key.startsWith('og:') ? 'property' : 'name';
+      let element = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
       if (!element) {
-        element = document.createElement("meta");
+        element = document.createElement('meta');
         element.setAttribute(attr, key);
         document.head.append(element);
       }
       element.content = value;
     }
-    for (const locale of ["en", "ar", null]) {
+    for (const locale of ['en', 'ar', null]) {
       const selector = locale
         ? 'link[rel="alternate"][hreflang="' + locale + '"]'
         : 'link[rel="canonical"]';
       let el = document.head.querySelector<HTMLLinkElement>(selector);
       if (!el) {
-        el = document.createElement("link");
+        el = document.createElement('link');
         document.head.append(el);
       }
-      el.rel = locale ? "alternate" : "canonical";
+      el.rel = locale ? 'alternate' : 'canonical';
       if (locale) el.hreflang = locale;
       el.href =
-        location.origin +
-        "/" +
-        (locale ?? this.language()) +
-        (page === "home" ? "" : "/" + page);
+        location.origin + '/' + (locale ?? this.language()) + (page === 'home' ? '' : '/' + page);
     }
   }
-  @HostListener("window:popstate") syncRoute(): void {
-    const segments = location.pathname.split("/").filter(Boolean);
-    const docs = segments[0] === "docs";
+  @HostListener('window:popstate') syncRoute(): void {
+    const segments = location.pathname.split('/').filter(Boolean);
+    const docs = segments[0] === 'docs';
     if (docs) segments.shift();
     const locale = segments[0];
-    if (locale === "en" || locale === "ar")
-      this.language.set(segments.shift() as "en" | "ar");
+    if (locale === 'en' || locale === 'ar') this.language.set(segments.shift() as 'en' | 'ar');
     this.applyLanguage();
-    const path = docs ? "workspace" : (segments[0] ?? "home");
-    this.view.set(pages.includes(path as Page) ? (path as Page) : "home");
+    const path = docs ? 'workspace' : (segments[0] ?? 'home');
+    this.view.set(pages.includes(path as Page) ? (path as Page) : 'home');
+    if (this.view() === 'join') {
+      const params = new URLSearchParams(location.search);
+      const id = Number(params.get('plan'));
+      this.selectedPlan = Number.isSafeInteger(id) && id > 0 ? id : null;
+      this.mode = params.get('mode') === '2' ? 2 : 1;
+      this.offerUnavailable.set(false);
+    }
     this.updateMetadata();
-    if (["plans", "join", "home"].includes(this.view())) this.loadPlans();
+    if (['plans', 'join', 'home'].includes(this.view())) this.loadPlans();
   }
   private applyLanguage(): void {
     document.documentElement.lang = this.language();
-    document.documentElement.dir = this.arabic() ? "rtl" : "ltr";
+    document.documentElement.dir = this.arabic() ? 'rtl' : 'ltr';
     document.title = this.text(
-      "CartJoin — your store, your next chapter",
-      "CartJoin — متجرك وخطوتك القادمة",
+      'CartJoin — your store, your next chapter',
+      'CartJoin — متجرك وخطوتك القادمة',
     );
   }
   path(view: Page): string {
-    return "/" + this.language() + (view === "home" ? "" : "/" + view);
+    return '/' + this.language() + (view === 'home' ? '' : '/' + view);
   }
   loadPlans(): void {
+    this.planRequest?.unsubscribe();
     this.plansLoading.set(true);
     this.planError.set(false);
-    this.api.plans().subscribe({
+    this.planRequest = this.api.plans().subscribe({
       next: (r) => {
         this.plans.set(r.data);
         this.plansLoading.set(false);
+        if (this.view() === 'join' && this.selectedPlan !== null) {
+          const offer = this.selectedOffer();
+          if (!offer || (this.mode === 2 && !offer.marketplace_enabled)) {
+            this.updateChoice(this.mode, null);
+            this.offerUnavailable.set(true);
+          }
+        }
       },
       error: () => {
         this.planError.set(true);
@@ -361,14 +361,19 @@ export class App {
     return plan.translations[this.language()]?.name ?? plan.name;
   }
   choosePlan(plan: Plan): void {
-    this.selectedPlan = plan.id;
     this.mode = plan.marketplace_enabled ? 2 : 1;
-    this.navigate("join");
+    this.selectedPlan = plan.id;
+    this.offerUnavailable.set(false);
+    this.step.set(1);
+    this.submitted.set(false);
+    this.receipt.set('');
+    this.navigate('join');
   }
   submit(): void {
     if (this.busy() || this.submitted()) return;
+    if (this.selectedPlan && (this.plansLoading() || this.planError() || !this.selectedOffer())) return;
     this.busy.set(true);
-    this.error.set("");
+    this.error.set('');
     const payload = {
       business_name: this.businessName.trim(),
       owner_name: this.ownerName.trim(),
@@ -378,50 +383,42 @@ export class App {
       ...(this.selectedPlan ? { plan_id: this.selectedPlan } : {}),
     };
     const serialized = JSON.stringify(payload);
-    if (
-      this.lastApplicationPayload &&
-      this.lastApplicationPayload !== serialized
-    )
+    if (this.lastApplicationPayload && this.lastApplicationPayload !== serialized)
       this.applicationKey = crypto.randomUUID();
     this.lastApplicationPayload = serialized;
-    this.api
-      .apply({ ...payload, idempotency_key: this.applicationKey })
-      .subscribe({
-        next: (r) => {
-          this.receipt.set(r.data.reference);
-          this.submitted.set(true);
-          this.busy.set(false);
-        },
-        error: () => {
-          this.error.set(
-            this.text(
-              "We could not submit your application. Check your details and retry. Your retry uses the same request reference to prevent duplicates.",
-              "تعذر إرسال طلبك. راجع البيانات وأعد المحاولة. نستخدم مرجع الطلب نفسه لمنع تكرار التسجيل.",
-            ),
-          );
-          this.busy.set(false);
-        },
-      });
+    this.api.apply({ ...payload, idempotency_key: this.applicationKey }).subscribe({
+      next: (r) => {
+        this.receipt.set(r.data.reference);
+        this.submitted.set(true);
+        this.busy.set(false);
+      },
+      error: () => {
+        this.error.set(
+          this.text(
+            'Your application couldn’t be sent. Your details are still here. Try submitting again.',
+            'تعذّر إرسال طلبك. ما زالت بياناتك موجودة هنا، ويمكنك إعادة الإرسال.',
+          ),
+        );
+        this.busy.set(false);
+      },
+    });
   }
   text(en: string, ar: string): string {
     return this.arabic() ? ar : en;
   }
   switchLanguage(): void {
-    this.language.update((v) => (v === "en" ? "ar" : "en"));
+    this.language.update((v) => (v === 'en' ? 'ar' : 'en'));
     this.applyLanguage();
-    history.replaceState(
-      {},
-      "",
-      this.path(this.view()) + location.search + location.hash,
-    );
+    history.replaceState({}, '', this.path(this.view()) + location.search + location.hash);
     this.updateMetadata();
   }
   navigate(view: Page): void {
     this.menuOpen.set(false);
     this.view.set(view);
-    history.pushState({}, "", this.path(view));
+    history.pushState({}, '', this.path(view));
+    if (view === 'join') this.updateChoice(this.mode, this.selectedPlan);
     this.updateMetadata();
-    if (["plans", "join", "home"].includes(view)) this.loadPlans();
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    if (['plans', 'join', 'home'].includes(view)) this.loadPlans();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

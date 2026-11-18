@@ -1,3 +1,5 @@
+export const indexablePages = ['home', 'features', 'plans', 'discover'];
+
 export function publicPageStructuredData(title: string, description: string, language: string, url: string) {
   return {
     '@context': 'https://schema.org',
