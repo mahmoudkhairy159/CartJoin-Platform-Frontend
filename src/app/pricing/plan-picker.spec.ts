@@ -8,6 +8,41 @@ const monthly: Plan = {
   max_products: 20, max_vendors: 0, max_staff: 2, marketplace_enabled: false, is_test: false,
 };
 
+describe('empty package catalog', () => {
+  it.each(['en', 'ar'] as const)('offers the %s application without a billing switch', (lang) => {
+    const fixture = TestBed.createComponent(PlanPicker);
+    fixture.componentRef.setInput('lang', lang);
+    fixture.componentRef.setInput('plans', []);
+    fixture.detectChanges();
+    const el: HTMLElement = fixture.nativeElement;
+    expect(el.querySelector('.billing-switch')).toBeNull();
+    expect(el.querySelector('.request-pricing a')?.getAttribute('href')).toBe('/' + lang + '/join');
+    expect(el.querySelector('.request-pricing h3')?.textContent).toContain(
+      lang === 'en' ? 'Request pricing' : 'اطلب أسعار',
+    );
+  });
+
+  it('reserves the application prompt for a successful empty response', () => {
+    const fixture = TestBed.createComponent(PlanPicker);
+    const el: HTMLElement = fixture.nativeElement;
+    fixture.componentRef.setInput('loading', true);
+    fixture.detectChanges();
+    expect(el.querySelector('[role=status]')).not.toBeNull();
+    expect(el.querySelector('.request-pricing')).toBeNull();
+    fixture.componentRef.setInput('loading', false);
+    fixture.componentRef.setInput('error', true);
+    fixture.detectChanges();
+    expect(el.querySelector('[role=alert] button')).not.toBeNull();
+    expect(el.querySelector('.request-pricing')).toBeNull();
+    fixture.componentRef.setInput('error', false);
+    fixture.componentRef.setInput('plans', [monthly]);
+    fixture.detectChanges();
+    expect(el.querySelector('.offer')).not.toBeNull();
+    expect(el.querySelector('.billing-switch')).not.toBeNull();
+    expect(el.querySelector('.request-pricing')).toBeNull();
+  });
+});
+
 describe('annual pricing', () => {
   it('quotes twelve monthly payments and selects the actual monthly offer', () => {
     const fixture = TestBed.createComponent(PlanPicker);

@@ -1,32 +1,52 @@
 <div class="picker">
-  <div class="billing-tools">
-    <div class="billing-switch" role="group" [attr.aria-label]="t('Billing period', 'فترة الفوترة')">
-      <button [attr.aria-pressed]="cycle() === 1" (click)="cycle.set(1)">
-        {{ t('Monthly', 'شهري') }}</button
-      ><button [attr.aria-pressed]="cycle() === 2" (click)="cycle.set(2)">
-        {{ t('Yearly', 'سنوي') }}
-      </button>
+  @if (!loading() && !error() && plans().length) {
+    <div class="billing-tools">
+      <div class="billing-switch" role="group" [attr.aria-label]="t('Billing period', 'فترة الفوترة')">
+        <button [attr.aria-pressed]="cycle() === 1" (click)="cycle.set(1)">
+          {{ t('Monthly', 'شهري') }}</button
+        ><button [attr.aria-pressed]="cycle() === 2" (click)="cycle.set(2)">
+          {{ t('Yearly', 'سنوي') }}
+        </button>
+      </div>
+      @if (currencies().length > 1) {
+        <label
+          >{{ t('Currency', 'العملة') }}
+          <select [value]="activeCurrency()" (change)="currency.set($any($event.target).value)">
+            @for (c of currencies(); track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select></label
+        >
+      }
+      @if (allTest()) {
+        <span class="sample-note">{{ t('Test packages · no charge', 'باقات تجريبية · دون خصم') }}</span>
+      }
     </div>
-    @if (currencies().length > 1) {
-      <label
-        >{{ t('Currency', 'العملة') }}
-        <select [value]="activeCurrency()" (change)="currency.set($any($event.target).value)">
-          @for (c of currencies(); track c) {
-            <option [value]="c">{{ c }}</option>
-          }
-        </select></label
-      >
-    }
-    @if (allTest()) {
-      <span class="sample-note">{{ t('Test packages · no charge', 'باقات تجريبية · دون خصم') }}</span>
-    }
-  </div>
+  }
   @if (loading()) {
     <div class="empty" role="status">{{ t('Loading packages…', 'جارٍ تحميل الباقات…') }}</div>
   } @else if (error()) {
     <div class="empty" role="alert">
       <h3>{{ t('Pricing is temporarily unavailable', 'الأسعار غير متاحة مؤقتًا') }}</h3>
       <button (click)="retry.emit()">{{ t('Try again', 'حاول مجددًا') }}</button>
+    </div>
+  } @else if (!plans().length) {
+    <div class="empty request-pricing">
+      @if (standalone()) {
+        <h2>{{ t('Request pricing for your store', 'اطلب أسعار الباقات لمتجرك') }}</h2>
+      } @else {
+        <h3>{{ t('Request pricing for your store', 'اطلب أسعار الباقات لمتجرك') }}</h3>
+      }
+      <p>{{
+        t(
+          'We haven’t published package prices yet. Tell us about your business in the application and leave the package set to “Help me choose”.',
+          'لم تُنشر أسعار الباقات بعد. عرّفنا بنشاطك في طلب فتح المتجر، واترك خانة الباقة على «ساعدني على الاختيار».'
+        )
+      }}</p>
+      <a class="pick" [href]="'/' + lang() + '/join'">
+        {{ t('Start a store application', 'قدّم طلب فتح متجر') }}
+        <span aria-hidden="true">{{ t('→', '←') }}</span>
+      </a>
     </div>
   } @else if (!visible().length) {
     <div class="empty" role="status">
@@ -37,15 +57,13 @@
             : t('No monthly packages published yet', 'لم تُنشر باقات شهرية بعد')
         }}
       </h3>
-      @if (plans().length) {
-        <button (click)="cycle.set(cycle() === 2 ? 1 : 2)">
-          {{
-            cycle() === 2
-              ? t('See monthly packages', 'عرض الباقات الشهرية')
-              : t('See yearly packages', 'عرض الباقات السنوية')
-          }}
-        </button>
-      }
+      <button (click)="cycle.set(cycle() === 2 ? 1 : 2)">
+        {{
+          cycle() === 2
+            ? t('See monthly packages', 'عرض الباقات الشهرية')
+            : t('See yearly packages', 'عرض الباقات السنوية')
+        }}
+      </button>
     </div>
   } @else {
     <div class="offers">

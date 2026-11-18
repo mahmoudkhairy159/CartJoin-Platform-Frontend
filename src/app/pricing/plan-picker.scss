@@ -174,12 +174,24 @@
   border-radius: 8px;
   background: #fffdfa;
 }
-.empty h3 {
+.empty :is(h2, h3) {
   margin: 0;
   font-size: 21px;
 }
 .empty button {
   margin-bottom: 0;
+}
+.request-pricing {
+  margin-block: 24px;
+}
+.request-pricing p {
+  max-width: 62ch;
+  line-height: 1.65;
+}
+.request-pricing .pick {
+  display: inline-flex;
+  margin: 4px 0 0;
+  text-decoration: none;
 }
 :host-context([dir='rtl']) .offer :is(h2, h3),
 :host-context([dir='rtl']) .amount strong {
