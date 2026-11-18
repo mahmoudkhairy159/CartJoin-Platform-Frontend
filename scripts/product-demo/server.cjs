@@ -163,7 +163,8 @@ async function frame(s) {
       const label = (
         el.getAttribute('aria-label') ||
         (el.matches('input,textarea,select,[contenteditable]') && fieldName(el)) ||
-        el.innerText ||
+        el.innerText?.trim() ||
+        (el.matches('a[href],button') && el.querySelector('img[alt]')?.alt.trim()) ||
         el.getAttribute('placeholder') ||
         el.getAttribute('title') ||
         el.getAttribute('name') ||
