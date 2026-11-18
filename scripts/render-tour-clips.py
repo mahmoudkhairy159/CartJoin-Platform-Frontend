@@ -58,12 +58,19 @@ def sequences():
         for f in read(SOURCES / "tour-inventory.json"):
             role = "customer" if f["role"] == "user" else f["role"]
             exact = images.get(f["role"] + ":" + f["path"], {}).get(lang) or f.get("image" + lang.title())
+            headline = f[lang] + ". " + f["descriptionAr" if lang == "ar" else "description"]
+            if "clipDetail" in f:
+                detail = f["clipDetail"][lang]
+                yield lang, "f-" + f["id"], [
+                    (asset(exact), None, headline),
+                    (asset(detail["image"]), tuple(detail["focus"]), detail["caption"]),
+                ]
+                continue
             area = f.get("area", "")
             match = next((guides[k] for k in ["feature-" + area, area, "feature-merchant-onboarding" if area == "subscriptions" else ""] if k in guides and role in guides[k][0]["roles"]), None)
             steps = match[1] if match else []
             own_steps = [s for s in steps if screen_role(s["image"]) == role]
             relevant = own_steps or steps
-            headline = f[lang] + ". " + f["descriptionAr" if lang == "ar" else "description"]
             shots = [(asset(exact), None, headline)] if exact else []
             for index, s in enumerate(relevant[:2 if exact else 3]):
                 path, focus, caption = from_step(s, lang)

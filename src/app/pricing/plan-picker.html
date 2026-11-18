@@ -126,15 +126,15 @@
           }
           <div class="workflow-links">
             <a [href]="tour('catalog')"
-              >{{ t('Try publishing a product', 'جرّب نشر منتج') }} <span aria-hidden="true">↗</span></a
+              >{{ t('Explore the product catalog', 'استكشف كتالوج المنتجات') }} <span aria-hidden="true">↗</span></a
             >
             <a [href]="tour('orders')"
-              >{{ t('Try shipping a paid order', 'جرّب شحن طلب مدفوع') }}
+              >{{ t('Review a sample order', 'راجع طلبًا تجريبيًا') }}
               <span aria-hidden="true">↗</span></a
             >
             @if (p.marketplace_enabled) {
               <a [href]="tour('settlements')"
-                >{{ t('Check a seller’s statement', 'راجع كشف حساب بائع') }}
+                >{{ t('View a seller’s settlement', 'اطّلع على تسوية بائع') }}
                 <span aria-hidden="true">↗</span></a
               >
             }

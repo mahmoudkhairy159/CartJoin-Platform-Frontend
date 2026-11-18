@@ -1,9 +1,12 @@
+import views from '../../../scripts/product-demo/views.json';
+
 /** The public tour shares the platform origin. Only its server can open a sample workspace. */
 const sessionsUrl = '/product-demo/sessions';
 
 export type LiveRole = 'tenant' | 'vendor' | 'user';
 export type Locale = 'en' | 'ar';
-export type ProductView = 'shop' | 'orders' | 'settlements';
+export type ProductView = keyof typeof views;
+export const productViews = views;
 export interface Viewport {
   width: number;
   height: number;
@@ -64,16 +67,40 @@ async function post(url: string, body: object): Promise<Frame> {
   }
   return frame;
 }
+function release(id: string) {
+  void fetch(sessionUrl(id), { method: 'DELETE', credentials: 'omit', keepalive: true }).catch(() => {});
+}
+function action(id: string, command: Command) {
+  return post(sessionUrl(id) + '/action', command);
+}
+async function open(role: LiveRole, lang: Locale, viewport: Viewport, view?: ProductView): Promise<Frame> {
+  if (view && views[view].role !== role) throw new Error('Unknown workspace destination');
+  let frame = await post(sessionsUrl, { role, lang, ...viewport, view });
+  if (!view || frame.path === views[view].path) return frame;
+
+  // Older renderers open the role's home first. Use the same shortcuts a visitor can choose there.
+  const id = frame.id;
+  try {
+    if (view === 'catalog') {
+      const products = frame.actions.find(a => a.kind === 'a' && a.label === (lang === 'ar' ? 'كل المنتجات' : 'All products'));
+      if (!products) throw new Error('The products link is unavailable');
+      frame = await action(id, { type: 'activate', id: products.id });
+    } else {
+      frame = await action(id, { type: 'view', view });
+    }
+    for (let attempt = 0; frame.path !== views[view].path && attempt < 3; attempt++) {
+      // A legacy renderer can return the dashboard while Angular loads its lazy route.
+      frame = await action(id, { type: 'resize', ...viewport });
+    }
+    if (frame.path !== views[view].path) throw new Error('The requested screen is unavailable');
+    return frame;
+  } catch (error) {
+    release(id);
+    throw error;
+  }
+}
 export const guestDemo = {
-  open(role: LiveRole, lang: Locale, viewport: Viewport) {
-    return post(sessionsUrl, { role, lang, ...viewport });
-  },
-  action(id: string, command: Command) {
-    return post(sessionUrl(id) + '/action', command);
-  },
-  release(id: string) {
-    void fetch(sessionUrl(id), { method: 'DELETE', credentials: 'omit', keepalive: true }).catch(
-      () => {},
-    );
-  },
+  open,
+  action,
+  release,
 };

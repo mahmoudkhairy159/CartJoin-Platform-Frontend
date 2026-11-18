@@ -42,7 +42,8 @@
             [height]="f.height"
           />
         } @else {
-          <img class="poster" [src]="poster()" draggable="false" alt="" />
+          <img class="poster" [src]="poster()" draggable="false"
+            [alt]="entry() ? t('Screenshot of ', 'لقطة شاشة من ') + entry()![lang()] : ''" />
         }
         @if (busy() && frame()) {
           <div class="updating" role="status">
@@ -86,7 +87,13 @@
       }
       @if (!frame()) {
         <div class="cover-state" [class.failed]="error()">
-          @if (error()) {
+          @if (error() && entry(); as screenEntry) {
+            <div role="alert">{{ t('Screenshot · Live screen unavailable', 'لقطة شاشة · تعذّر الاتصال بالشاشة التفاعلية') }}</div>
+            <button type="button" (click)="retry()">{{ t('Try again', 'حاول مجددًا') }}</button>
+            <a [href]="'/' + lang() + '/workspace#guides/' + role() + '/screen/' + screenEntry.feature">{{
+              t('Open screen guide', 'افتح دليل الشاشة')
+            }}</a>
+          } @else if (error()) {
             <div role="alert">
               {{ t('The live screen is unavailable.', 'تعذّر فتح الشاشة التفاعلية.') }}
             </div>

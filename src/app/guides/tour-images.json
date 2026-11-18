@@ -251,6 +251,10 @@
     "ar": "/tour-screens/vendor-products-id-guide-ar.webp",
     "en": "/tour-screens/vendor-products-id-guide-en.webp"
   },
+  "vendor:/settlements": {
+    "en": "/tour-screens/vendor-settlements-en.webp",
+    "ar": "/tour-screens/vendor-settlements-ar.webp"
+  },
   "vendor:/reports/products": {
     "en": "/tour-screens/vendor-reports-products-en.jpg",
     "ar": "/tour-screens/vendor-reports-products-ar.jpg"

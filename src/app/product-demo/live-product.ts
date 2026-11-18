@@ -18,6 +18,7 @@ import { ScreenActions } from './screen-actions';
 
 import {
   guestDemo,
+  productViews,
   type Command,
   type Frame,
   type Locale,
@@ -47,6 +48,11 @@ async function decodeFrame(frame: Frame) {
 export class LiveProduct implements OnDestroy {
   readonly lang = input<Locale>('en');
   readonly role = model<LiveRole>('tenant');
+  readonly startView = input<ProductView>();
+  readonly entry = computed(() => {
+    const view = this.startView();
+    return view && productViews[view].role === this.role() ? productViews[view] : undefined;
+  });
   readonly showSwitcher = input(true);
   readonly workspaces = workspaces;
   readonly current = computed(() => workspaces.find((item) => item.id === this.role()) ?? workspaces[0]);
@@ -61,13 +67,16 @@ export class LiveProduct implements OnDestroy {
   readonly canType = computed(() => typeof this.frame()?.textField === 'string');
   readonly activeField = computed(() => this.frame()?.textField ?? '');
   readonly poster = computed(
-    () =>
-      '/' +
+    () => {
+      const entry = this.entry();
+      if (entry) return '/tour-screens/' + entry.poster.replace('{lang}', this.lang());
+      return '/' +
       ((this.viewport()?.width ?? window.innerWidth) < 640 ? 'compact-' : 'role-') +
       this.current().id +
       '-' +
       this.lang() +
-      '.png',
+      '.png';
+    },
   );
   readonly options = computed(
     () => this.frame()?.actions.filter((action) => action.label?.trim()) ?? [],
@@ -143,14 +152,15 @@ export class LiveProduct implements OnDestroy {
     effect(() => {
       const role = this.role(),
         lang = this.lang(),
-        key = [role, lang, this.attempts()].join('/');
+        view = this.startView(),
+        key = [role, lang, view, this.attempts()].join('/');
       const size = this.viewport(),
         current = this.frame(),
         busy = this.busy();
       if (!size) return;
       if (activeKey !== key) {
         activeKey = key;
-        untracked(() => void this.newSession(role, lang, size));
+        untracked(() => void this.newSession(role, lang, size, view));
       } else if (current && !busy && (size.width !== current.width || size.height !== current.height)) {
         untracked(() => void this.send({ type: 'resize', ...size }));
       }
@@ -204,7 +214,7 @@ export class LiveProduct implements OnDestroy {
       this.session = null;
     }
   }
-  private async newSession(role: LiveRole, lang: Locale, viewport: { width: number; height: number }) {
+  private async newSession(role: LiveRole, lang: Locale, viewport: Viewport, view?: ProductView) {
     this.invalidate();
     const revision = this.revision;
     this.frame.set(null);
@@ -212,7 +222,7 @@ export class LiveProduct implements OnDestroy {
     this.error.set(false);
     this.inputText.set('');
     try {
-      const frame = await guestDemo.open(role, lang, viewport);
+      const frame = await guestDemo.open(role, lang, viewport, view);
       if (revision !== this.revision) {
         guestDemo.release(frame.id);
         return;

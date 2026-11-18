@@ -3,6 +3,7 @@ const { existsSync } = require('node:fs');
 const { randomUUID } = require('node:crypto');
 const { chromium } = require('playwright');
 const { prepareGuest, targets } = require('./guest-fixtures.cjs');
+const views = require('./views.json');
 
 const sessions = new Map();
 const roles = new Set(['tenant', 'vendor', 'user']);
@@ -43,6 +44,11 @@ function browser() {
 function accountHome(role, lang) {
   const route = role === 'user' ? '/' : '/dashboard';
   return targets[role] + route + '?lang=' + lang;
+}
+function destination(role, view) {
+  if (typeof view !== 'string' || !Object.hasOwn(views, view) || views[view].role !== role)
+    fail('Unknown workspace destination');
+  return views[view];
 }
 async function closeSession(id) {
   const s = sessions.get(id);
@@ -100,8 +106,8 @@ function pointFor(page, x, y) {
   return { x: clamp(x * width, 0, width - 1), y: clamp(y * height, 0, height - 1) };
 }
 // The compact dashboard places its toolbar in normal flow below the reserved desktop header space.
-async function alignDashboardStart(page, role) {
-  if (role === 'user' || page.viewportSize().width >= 1200 || new URL(page.url()).pathname !== '/dashboard') return;
+async function alignDashboardStart(page, role, startingPath = '/dashboard') {
+  if (role === 'user' || page.viewportSize().width >= 1200 || new URL(page.url()).pathname !== startingPath) return;
   await page.evaluate(() => {
     const header = document.querySelector('app-header .header-area');
     if (!header || window.scrollY || getComputedStyle(header).position === 'fixed') return;
@@ -222,6 +228,7 @@ async function frame(s) {
 }
 async function openSession(body) {
   if (!roles.has(body.role) || !['en', 'ar'].includes(body.lang)) fail('Unknown workspace');
+  const view = body.view === undefined ? null : destination(body.role, body.view);
   const viewport = viewportFor(body, true);
   if (sessions.size + opening >= 12) fail('All local preview sessions are busy', 429);
   opening++;
@@ -254,7 +261,7 @@ async function openSession(body) {
     context.on('page', (popup) => {
       if (popup !== page) popup.close().catch(() => {});
     });
-    const start = accountHome(body.role, body.lang);
+    const start = view ? targets[body.role] + view.path + '?lang=' + body.lang : accountHome(body.role, body.lang);
     const now = Date.now();
     const s = {
       id: randomUUID(),
@@ -271,11 +278,11 @@ async function openSession(body) {
     };
     await page.goto(start, { waitUntil: 'domcontentloaded', timeout: 15000 });
     await page
-      .locator(body.role === 'user' ? 'h1' : '#dashboard-title')
+      .locator(view ? view.component : body.role === 'user' ? 'h1' : '#dashboard-title')
       .first()
-      .waitFor({ state: 'visible', timeout: 14000 });
+      .waitFor({ state: view ? 'attached' : 'visible', timeout: 14000 });
     await page.evaluate(() => document.fonts.ready);
-    await alignDashboardStart(page, s.role);
+    await alignDashboardStart(page, s.role, view?.path);
     const initial = await frame(s);
     sessions.set(s.id, s);
     return initial;
@@ -373,14 +380,9 @@ async function interact(s, body) {
       break;
     }
     case 'view': {
-      const destinations = {
-        tenant: { orders: '/orders' },
-        user: { shop: '/shop' },
-        vendor: { settlements: '/settlements' }
-      };
-      const path = destinations[s.role]?.[body.view];
-      if (typeof path !== 'string') fail('Unknown workspace destination');
-      await p.goto(targets[s.role] + path + '?lang=' + s.lang, { waitUntil: 'domcontentloaded' });
+      const view = destination(s.role, body.view);
+      await p.goto(targets[s.role] + view.path + '?lang=' + s.lang, { waitUntil: 'domcontentloaded' });
+      await p.locator(view.component).waitFor({ state: 'attached' });
       break;
     }
     case 'home':

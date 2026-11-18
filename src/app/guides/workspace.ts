@@ -1,10 +1,12 @@
 import { TourLibrary } from './tour-library';
 import { Component, computed, HostListener, input, signal } from '@angular/core';
-import { chapters, Chapter, chapterFromHash, ProductTour } from './product-tour';
+import { chapters, chapterFromHash } from './workspace-chapters';
+import { LiveProduct, type LiveRole } from '../product-demo/live-product';
+import { productViews } from '../product-demo/product-demo-client';
 
 @Component({
   selector: 'cj-workspace',
-  imports: [ProductTour, TourLibrary],
+  imports: [LiveProduct, TourLibrary],
   templateUrl: './workspace.html',
   styleUrl: './workspace.scss',
 })
@@ -16,7 +18,13 @@ export class Workspace {
   );
   readonly chapter = computed(() => chapterFromHash(this.hash()));
   readonly chapters = chapters;
+  readonly stepNumber = computed(() => new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en'));
   readonly current = computed(() => chapters.find((c) => c.id === this.chapter())!);
+  readonly position = computed(() => chapters.indexOf(this.current()));
+  readonly screenGuide = computed(() =>
+    this.route('guides/' + this.current().role + '/screen/' + productViews[this.chapter()].feature),
+  );
+  readonly next = computed(() => chapters[this.position() + 1]);
   t(en: string, ar: string) {
     return this.lang() === 'ar' ? ar : en;
   }
@@ -38,7 +46,8 @@ export class Workspace {
       );
     }
   }
-  move(chapter: Chapter) {
-    if (this.chapter() !== chapter) location.hash = chapter;
+  switchWorkspace(role: LiveRole) {
+    const entry = chapters.find((c) => c.role === role);
+    if (entry && role !== this.current().role) location.hash = entry.id;
   }
 }

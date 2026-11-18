@@ -2,34 +2,72 @@
   <nav class="guide-toolbar" [attr.aria-label]="t('Guide navigation', 'التنقّل في الدليل')">
     <a [href]="'/' + lang()" class="brand"
       ><img src="/cartjoin-mark.svg" alt="" width="32" height="32" />CartJoin</a
-    ><a [href]="route('guides')">{{ t('CartJoin guides', 'أدلة كارت جوين') }}</a
+    ><span class="toolbar-divider" aria-hidden="true"></span
+    ><a [href]="route('guides')"
+      >{{ guides() ? t('CartJoin guides', 'أدلة كارت جوين') : t('All guides', 'كل الأدلة') }}</a
     ><a
       class="locale"
       [href]="route(guides() ? hash() || 'guides' : chapter(), lang() === 'en' ? 'ar' : 'en')"
       >{{ t('العربية', 'English') }}</a
     >
   </nav>
-  @if (guides()) {
-    @defer (when guides()) {
-      <cj-tour-library [lang]="lang()" [hash]="hash()" />
-    } @placeholder {
-      <main class="loading-tour" role="status">{{ t('Opening guides…', 'جارٍ فتح الأدلة…') }}</main>
-    }
-  } @else {
-    <main class="tour-layout">
-      <aside>
-        <a [href]="route('guides')" class="back">{{ t('← All guides', 'كل الأدلة ←') }}</a>
-        <h1>{{ t(current().action, current().actionAr) }}</h1>
-        <p>{{ t(current().cue, current().cueAr) }}</p>
-        <nav class="chapter-list">
-          @for (c of chapters; track c.id) {
-            <a [href]="route(c.id)" [attr.aria-current]="c.id === chapter() ? 'step' : null"
-              >{{ t(c.action, c.actionAr) }}<span aria-hidden="true">{{ t('→', '←') }}</span></a
+  @if (guides()) { @defer (when guides()) {
+  <cj-tour-library [lang]="lang()" [hash]="hash()" />
+  } @placeholder {
+  <main class="loading-tour" role="status">{{ t('Opening guides…', 'جارٍ فتح الأدلة…') }}</main>
+  } } @else {
+  <main class="tour-layout">
+    <div class="tour-guide">
+      <p class="tour-context">{{ t('Product tour · Sample data', 'جولة في النظام · بيانات تجريبية') }}</p>
+      <h1>{{ t(current().action, current().actionAr) }}</h1>
+      <p class="guide-cue">{{ t(current().cue, current().cueAr) }}</p>
+      <a class="screen-guide-link" [href]="screenGuide()"
+        >{{ t('Open the screen guide', 'افتح دليل هذه الشاشة') }}
+        <span aria-hidden="true">{{ t('→', '←') }}</span></a
+      >
+      <nav class="chapter-list" aria-labelledby="tour-steps-label">
+        <h2 id="tour-steps-label">{{ t('Tour steps', 'خطوات الجولة') }}</h2>
+        <ol>
+          @for (c of chapters; track c.id; let i = $index) {
+          <li>
+            <a
+              [href]="route(c.id)"
+              [attr.aria-current]="c.id === chapter() ? 'step' : null"
+              [attr.aria-label]="t(c.en, c.ar) + ' · ' + t(c.action, c.actionAr)"
             >
+              <span class="step-number" aria-hidden="true">{{ stepNumber().format(i + 1) }}</span>
+              <span class="step-action">{{ t(c.action, c.actionAr) }}</span>
+              <span class="step-short">{{ t(c.en, c.ar) }}</span>
+            </a>
+          </li>
           }
-        </nav>
-      </aside>
-      <cj-tour [lang]="lang()" [start]="chapter()" [expanded]="true" (changed)="move($event)" />
-    </main>
+        </ol>
+      </nav>
+    </div>
+    <div class="workspace-screen">
+      <cj-live-product
+        [lang]="lang()"
+        [role]="current().role"
+        [startView]="chapter()"
+        (roleChange)="switchWorkspace($event)"
+      />
+      <div class="tour-pagination">
+        <span
+          >{{ t('Step', 'الخطوة') }} {{ stepNumber().format(position() + 1) }} {{ t('of', 'من') }} {{
+          stepNumber().format(chapters.length) }}</span
+        >
+        @if (next(); as following) {
+        <a [href]="route(following.id)"
+          >{{ t('Next', 'التالي') }} · {{ t(following.en, following.ar) }}
+          <span aria-hidden="true">{{ t('→', '←') }}</span></a
+        >
+        } @else {
+        <a [href]="route('guides')"
+          >{{ t('All guides', 'كل الأدلة') }} <span aria-hidden="true">{{ t('→', '←') }}</span></a
+        >
+        }
+      </div>
+    </div>
+  </main>
   }
 </div>

@@ -22,8 +22,30 @@
     "groupAr": "الكتالوج",
     "path": "/products",
     "area": "products",
-    "description": "Find a product and check its options and whether shoppers can see it.",
-    "descriptionAr": "ابحث عن المنتج وراجع خياراته وتحقّق مما إذا كان ظاهرًا للعملاء."
+    "description": "Find CDR-018 in the product list and open the stoneware tea bowl.",
+    "descriptionAr": "ابحث عن CDR-018 في قائمة المنتجات، ثم افتح وعاء الشاي الخزفي.",
+    "clipDetail": {
+      "en": {
+        "image": "/tour-media/en/tenant-products-detail.webp",
+        "caption": "In Overview, check the seller and SKU beside the product photo.",
+        "focus": [
+          21,
+          50,
+          34,
+          22
+        ]
+      },
+      "ar": {
+        "image": "/tour-media/ar/tenant-products-detail.webp",
+        "caption": "في «نظرة عامة»، راجع اسم البائع ورمز المنتج بجوار صورة الوعاء.",
+        "focus": [
+          2,
+          52,
+          77,
+          23
+        ]
+      }
+    }
   },
   {
     "id": "tenant-categories",
@@ -154,8 +176,30 @@
     "groupAr": "المبيعات",
     "path": "/orders",
     "area": "orders",
-    "description": "Open an order to see what was bought and what still needs to ship.",
-    "descriptionAr": "افتح الطلب لترى ما اشتراه العميل وما ينتظر الشحن."
+    "description": "Open order CJ-DEMO-0042 to see what the customer bought and whether it has shipped.",
+    "descriptionAr": "افتح الطلب CJ-DEMO-0042 للاطّلاع على مشتريات العميل وحالة الشحن.",
+    "clipDetail": {
+      "en": {
+        "image": "/tour-media/en/tenant-orders-detail.webp",
+        "caption": "The customer paid for one tea bowl. The order still shows “Not shipped”.",
+        "focus": [
+          20,
+          17,
+          23,
+          10
+        ]
+      },
+      "ar": {
+        "image": "/tour-media/ar/tenant-orders-detail.webp",
+        "caption": "دفع العميل ثمن وعاء شاي واحد. تُظهر حالة الشحن أن الطلب لم يُشحن بعد.",
+        "focus": [
+          53,
+          17,
+          27,
+          13
+        ]
+      }
+    }
   },
   {
     "id": "tenant-returns",
@@ -1250,8 +1294,30 @@
     "groupAr": "الأرباح",
     "path": "/settlements",
     "area": "settlements",
-    "description": "See the sales total, the commission deducted and what the seller takes home.",
-    "descriptionAr": "راجع إجمالي المبيعات والعمولة المخصومة وصافي مستحقات البائع."
+    "description": "Choose View beside STL-0041 to open the seller’s settlement statement.",
+    "descriptionAr": "اضغط على «عرض» بجوار STL-0041 لفتح كشف تسوية البائع.",
+    "clipDetail": {
+      "en": {
+        "image": "/tour-media/en/vendor-settlements-detail.webp",
+        "caption": "Sales came to EGP 250. After the EGP 25 commission, the seller’s net amount is EGP 225.",
+        "focus": [
+          21,
+          45,
+          28,
+          40
+        ]
+      },
+      "ar": {
+        "image": "/tour-media/ar/vendor-settlements-detail.webp",
+        "caption": "بلغت المبيعات ٢٥٠ جنيهًا والعمولة ٢٥ جنيهًا، فكان صافي مستحقات البائع ٢٢٥ جنيهًا.",
+        "focus": [
+          57,
+          46,
+          23,
+          42
+        ]
+      }
+    }
   },
   {
     "id": "vendor-payouts",
@@ -2670,8 +2736,30 @@
     "groupAr": "التسوق",
     "path": "/shop",
     "area": "search",
-    "description": "Looking for something specific? Narrow the catalog with filters, then open a product for a closer look.",
-    "descriptionAr": "هل تبحث عن منتج معيّن؟ استخدم الفلاتر لتضييق النتائج، ثم افتح المنتج للاطّلاع على تفاصيله."
+    "description": "Open the stoneware tea bowl in the catalog to see its price and choose a quantity.",
+    "descriptionAr": "افتح وعاء الشاي الخزفي في الكتالوج لمعرفة سعره واختيار الكمية.",
+    "clipDetail": {
+      "en": {
+        "image": "/tour-screens/user-product-slug-native-en.jpg",
+        "caption": "One bowl costs EGP 250. Choose the quantity, then select Add to cart.",
+        "focus": [
+          54,
+          34,
+          43,
+          24
+        ]
+      },
+      "ar": {
+        "image": "/tour-screens/user-product-slug-native-ar.jpg",
+        "caption": "سعر الوعاء ٢٥٠ جنيهًا. اختر الكمية، ثم اضغط على «أضف إلى السلة».",
+        "focus": [
+          3,
+          34,
+          43,
+          24
+        ]
+      }
+    }
   },
   {
     "id": "user-product-slug",
