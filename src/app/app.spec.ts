@@ -73,6 +73,17 @@ describe('CartJoin public application',()=>{
   expect(app.statusResult()).toBeNull();
   expect(app.lookupError()).toContain('Check your reference');
  });
+ it('accepts Arabic phone digits and translates an existing lookup error when switching language', () => {
+  const app = TestBed.createComponent(App).componentInstance;
+  app.reference = '9939373e-e5c3-4261-b92c-ca86a695f47f';
+  app.verificationPhone = '+٢٠١٢٣٤٥٦٧٨٩٠';
+  api.applicationStatus.mockReturnValueOnce(throwError(() => ({status: 429})));
+  app.lookup();
+  expect(api.applicationStatus).toHaveBeenCalledWith(app.reference, '+201234567890');
+  expect(app.lookupError()).toContain('wait');
+  app.switchLanguage();
+  expect(app.lookupError()).toContain('انتظر');
+ });
  it('restores a tab session and removes its token when the customer signs out', () => {
   const app = TestBed.createComponent(App).componentInstance;
   app.identity = 'demo';

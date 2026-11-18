@@ -40,7 +40,7 @@
         [attr.aria-current]="view() === 'status' ? 'page' : null"
         [href]="path('status')"
         (click)="$event.preventDefault(); navigate('status')"
-        >{{ text('Application status', 'حالة الطلب') }}</a
+        >{{ text('Track application', 'متابعة طلب فتح متجر') }}</a
       >
       <a
         [attr.aria-current]="view() === 'discover' ? 'page' : null"
@@ -220,7 +220,7 @@
                     $event.preventDefault();
                     reference = receipt();
                     verificationPhone = phone;
-                    statusResult.set(null);
+                    clearLookup();
                     navigate('status')
                   "
                   >{{ text('Check application status', 'تحقق من حالة الطلب') }} →</a
@@ -378,53 +378,53 @@
       </section>
     }
     @if (view() === 'status') {
-      <section class="application-layout">
-        <div>
-          <h1>{{ text('Track your store application', 'تابع طلب فتح متجرك') }}</h1>
-          <p class="lede">
-            {{
-              text(
-                'Use the application number you received after applying and the phone number you entered.',
-                'أدخل رقم الطلب الذي حصلت عليه بعد التقديم ورقم الهاتف الذي سجّلته.'
-              )
-            }}
-          </p>
-        </div>
-        <form class="application-card" (ngSubmit)="lookup()" #lookupForm="ngForm">
-          <label
-            >{{ text('Application number', 'رقم الطلب')
-            }}<input
-              [(ngModel)]="reference"
-              (ngModelChange)="statusResult.set(null); lookupError.set('')"
-              name="reference"
-              required
-              maxlength="36"
-              minlength="36"
-              autocomplete="off"
-              dir="ltr"
-          /></label>
-          <label
-            >{{ text('Phone used to apply', 'رقم الهاتف المسجّل في الطلب')
-            }}<input
-              [(ngModel)]="verificationPhone"
-              (ngModelChange)="statusResult.set(null); lookupError.set('')"
-              name="phone"
-              type="tel"
-              autocomplete="tel"
-              required
-              pattern="[+]?[0-9]{10,15}"
-              dir="ltr"
-          /></label>
-          <button class="button" type="submit" [disabled]="lookupBusy() || lookupForm.invalid">
-            {{ lookupBusy() ? text('Checking…', 'جارٍ الاستعلام…') : text('Check status', 'استعلم عن الطلب') }}
-          </button>
+      <section class="merchant-status" aria-labelledby="status-title">
+        <h1 id="status-title">{{ text('Track your store application', 'تابع طلب فتح متجرك') }}</h1>
+        <p class="status-intro">{{ text('Already applied to open a store? See where your application stands with the CartJoin team.', 'سبق أن تقدّمت لفتح متجر؟ يمكنك هنا معرفة ما وصل إليه طلبك لدى فريق كارت جوين.') }}</p>
+
+        <form (ngSubmit)="lookupForm.valid ? lookup() : (refField.invalid ? refInput : phoneInput).focus()" #lookupForm="ngForm">
+          <div class="status-field">
+            <label for="status-reference">{{ text('Application reference', 'الرقم المرجعي لطلب فتح المتجر') }}</label>
+            <p id="status-reference-hint">{{ text('Copy the reference from the confirmation you saw after applying.', 'انسخ الرقم من شاشة التأكيد التي ظهرت بعد تقديم الطلب.') }}</p>
+            <input id="status-reference" #refInput #refField="ngModel" name="reference" type="text"
+              [(ngModel)]="reference" (ngModelChange)="clearLookup()" required
+              pattern="\s*[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}\s*" autocomplete="off" autocapitalize="none" spellcheck="false"
+              dir="ltr" [readOnly]="lookupBusy()"
+              [attr.aria-invalid]="refField.invalid && (refField.touched || lookupForm.submitted) ? 'true' : null"
+              [attr.aria-describedby]="refField.invalid && (refField.touched || lookupForm.submitted) ? 'status-reference-hint status-reference-error' : 'status-reference-hint'">
+            @if (refField.invalid && (refField.touched || lookupForm.submitted)) {
+              <p id="status-reference-error" class="field-error">{{ text('Enter the full 36-character reference, including its hyphens.', 'أدخل الرقم المرجعي كاملًا بأحرفه وأرقامه وشرطاته (٣٦ خانة).') }}</p>
+            }
+          </div>
+          <div class="status-field">
+            <label for="status-phone">{{ text('Phone number on your application', 'رقم الهاتف في طلب فتح المتجر') }}</label>
+            <input id="status-phone" #phoneInput #phoneField="ngModel" name="phone" type="tel"
+              [(ngModel)]="verificationPhone" (ngModelChange)="clearLookup()" required
+              pattern="[+]?[0-9٠-٩۰-۹]{10,15}" autocomplete="tel" dir="ltr" [readOnly]="lookupBusy()"
+              [attr.aria-invalid]="phoneField.invalid && (phoneField.touched || lookupForm.submitted) ? 'true' : null"
+              [attr.aria-describedby]="phoneField.invalid && (phoneField.touched || lookupForm.submitted) ? 'status-phone-error' : null">
+            @if (phoneField.invalid && (phoneField.touched || lookupForm.submitted)) {
+              <p id="status-phone-error" class="field-error">{{ text('Enter 10 to 15 digits. You can include a leading + for the country code.', 'أدخل من ١٠ إلى ١٥ رقمًا. يمكنك وضع علامة + قبل رمز الدولة.') }}</p>
+            }
+          </div>
+          <button class="button" type="submit" [disabled]="lookupBusy()">{{ lookupBusy() ? text('Checking…', 'جارٍ الاستعلام…') : text('Check application status', 'اعرض حالة طلب فتح المتجر') }}</button>
           @if (statusResult(); as state) {
-            <p class="result" role="status">{{ statusLabel(state) }}</p>
+            <div class="status-response" role="status">
+              <strong>{{ statusLabel(state) }}</strong>
+              <p>{{ statusExplanation(state) }}</p>
+            </div>
           }
           @if (lookupError()) {
-            <p class="form-error" role="alert">{{ lookupError() }}</p>
+            <p class="status-issue" role="alert">{{ lookupError() }}</p>
           }
         </form>
+
+        <div class="status-help">
+          @if (!submitted()) {
+            <p>{{ text('Haven’t applied yet?', 'لم تقدّم طلبًا بعد؟') }} <a [href]="path('join')" (click)="$event.preventDefault(); navigate('join')">{{ text('Apply to open a store', 'قدّم طلب فتح متجر') }}</a></p>
+          }
+          <p>{{ text('Tracking a purchase? Check your order at the store where you bought it.', 'تريد تتبّع مشترياتك؟ راجع طلب الشراء في المتجر الذي اشتريت منه.') }}</p>
+        </div>
       </section>
     }
     @if (view() === 'account') {

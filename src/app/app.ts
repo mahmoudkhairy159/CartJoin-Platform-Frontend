@@ -94,7 +94,20 @@ export class App {
   mode = 1;
   readonly step = signal(1);
   readonly statusResult = signal<number | null>(null);
-  readonly lookupError = signal('');
+  private readonly lookupHttpStatus = signal<number | null>(null);
+  readonly lookupError = computed(() => {
+    switch (this.lookupHttpStatus()) {
+      case null:
+        return '';
+      case 404:
+      case 422:
+        return this.text('Check your reference and the phone number on your application, then try again.', 'راجع الرقم المرجعي ورقم الهاتف المسجّل في طلبك ثم أعد المحاولة.');
+      case 429:
+        return this.text('Please wait a moment before checking again.', 'انتظر قليلًا ثم أعد الاستعلام.');
+      default:
+        return this.text('We couldn’t check your application. Your details are still here. Please try again.', 'تعذّر الاستعلام عن طلبك. بياناتك ما زالت هنا. أعد المحاولة.');
+    }
+  });
   readonly lookupBusy = signal(false);
   reference = '';
   verificationPhone = '';
@@ -150,29 +163,25 @@ export class App {
     if (this.step() < 3) this.step.update((step) => step + 1);
     else this.submit();
   }
+  clearLookup(): void {
+    this.statusResult.set(null);
+    this.lookupHttpStatus.set(null);
+  }
   lookup(): void {
     if (this.lookupBusy()) return;
-    this.statusResult.set(null);
-    this.lookupError.set('');
+    this.clearLookup();
     this.lookupBusy.set(true);
-    this.api.applicationStatus(this.reference.trim(), this.verificationPhone.trim()).subscribe({
+    const phone = this.verificationPhone.trim()
+      .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+      .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));
+    this.api.applicationStatus(this.reference.trim(), phone).subscribe({
       next: (r) => {
         this.statusResult.set(r.data.status);
         this.lookupBusy.set(false);
       },
       error: (e: HttpErrorResponse) => {
         this.lookupBusy.set(false);
-        this.lookupError.set(
-          e.status === 404
-            ? this.text(
-                'Check your reference and the phone used to apply.',
-                'راجع المرجع ورقم الهاتف المستخدم في الطلب.',
-              )
-            : this.text(
-                'Unable to check the application. Try again shortly.',
-                'تعذر التحقق من الطلب. أعد المحاولة بعد قليل.',
-              ),
-        );
+        this.lookupHttpStatus.set(e.status ?? 0);
       },
     });
   }
@@ -183,9 +192,18 @@ export class App {
         this.text('Under review', 'قيد المراجعة'),
         this.text('Approved', 'موافق عليه'),
         this.text('Declined', 'مرفوض'),
-        this.text('Store provisioned', 'تم تجهيز المتجر'),
+        this.text('Store created', 'تم إنشاء المتجر'),
       ][value - 1] ?? this.text('Contact support', 'تواصل مع الدعم')
     );
+  }
+  statusExplanation(value: number): string {
+    return [
+      this.text('We received your application to open a store.', 'استلمنا طلب فتح متجرك.'),
+      this.text('Our team is reviewing the business details you submitted.', 'يراجع فريقنا بيانات النشاط التي أرسلتها.'),
+      this.text('Your application has been approved. You can come back here to check when your store is created.', 'وافق الفريق على طلبك. يمكنك العودة هنا لمعرفة متى يتم إنشاء متجرك.'),
+      this.text('Our team reviewed your application and declined the request to open a store.', 'راجع فريقنا طلبك وقرّر عدم الموافقة على فتح المتجر.'),
+      this.text('Your store and store owner account have been created.', 'تم إنشاء متجرك وحسابك بصفتك مالك المتجر.'),
+    ][value - 1] ?? '';
   }
   signIn(): void {
     if (this.authBusy()) return;

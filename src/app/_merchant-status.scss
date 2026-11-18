@@ -1,0 +1,108 @@
+.merchant-status {
+  width: min(100% - 2.5rem, 38rem);
+  margin: clamp(2.25rem, 5vw, 4.75rem) auto clamp(3.5rem, 7vw, 6rem);
+  color: var(--ink);
+
+  h1 {
+    margin: 0;
+    font: 400 clamp(2.8rem, 5.4vw, 4rem)/1.05 'Instrument Serif', Georgia, serif;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .status-intro {
+    max-inline-size: 51ch;
+    margin: 0.85rem 0 1.75rem;
+    color: var(--muted);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  form {
+    display: grid;
+    gap: 1.35rem;
+    padding-block: 1.65rem;
+    border-block: 1px solid var(--line);
+  }
+
+  .status-field {
+    display: grid;
+    gap: 0.4rem;
+    min-inline-size: 0;
+  }
+
+  label, strong {
+    font-weight: 600;
+  }
+
+  .status-field p, .status-help p, .status-response p, .status-issue {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.925rem;
+    line-height: 1.6;
+  }
+
+  input {
+    width: 100%;
+    min-inline-size: 0;
+    min-block-size: 3rem;
+    padding: 0.65rem 0.8rem;
+    border: 1px solid #bdb3a6;
+    border-radius: 6px;
+    background: #fffdfa;
+    color: var(--ink);
+    font-size: 1rem;
+  }
+
+  input[aria-invalid='true'] {
+  }
+
+  .status-field .field-error, .status-issue {
+    color: #90302a;
+  }
+
+  button {
+    justify-self: start;
+    min-block-size: 3rem;
+    padding: 0.65rem 1.2rem;
+  }
+
+  .status-response, .status-issue {
+    padding: 0.85rem 1rem;
+    background: #f3eee5;
+  }
+
+  .status-issue {
+    background: #f8efeb;
+  }
+
+  .status-help {
+    display: grid;
+    gap: 0.4rem;
+    margin-block-start: 1.2rem;
+  }
+
+  .status-help a {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: #9b7f48;
+    text-underline-offset: 0.2em;
+  }
+
+  &:dir(rtl) h1 {
+    font-family: 'IBM Plex Sans Arabic', sans-serif;
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    letter-spacing: 0;
+    line-height: 1.4;
+  }
+
+  &:dir(rtl) input {
+    text-align: end;
+  }
+}
+
+@media (max-width: 36rem) {
+  .merchant-status button {
+    justify-self: stretch;
+  }
+}
