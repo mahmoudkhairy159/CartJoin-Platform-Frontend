@@ -1,10 +1,30 @@
 import { TestBed } from "@angular/core/testing";
 import { of, Subject, throwError } from "rxjs";
-import { Discovery } from "./discovery";
+import { Discovery, discoveryDestination } from "./discovery";
 import { CustomerPurchases } from "./customer-purchases";
 import { PlatformApi, PublicOffer } from "../platform-api";
 
 describe("Opt-in discovery and private purchase summaries", () => {
+  it("permits exact loopback store handoff only in a local development browser", () => {
+    for (const host of ["localhost", "127.0.0.1", "[::1]"]) {
+      expect(discoveryDestination(`http://${host}:4300`, "/product/selected", "ar", true, host)?.href)
+        .toBe(`http://${host}:4300/product/selected?lang=ar`);
+      expect(discoveryDestination(`https://${host}:4300`, "/", "en", false, host)).toBeNull();
+      expect(discoveryDestination(`http://${host}:4300`, "/", "en", true, "cartjoin.example")).toBeNull();
+    }
+    expect(discoveryDestination("https://shop.example.test", "/product/selected", "en", false, "cartjoin.example")?.href)
+      .toBe("https://shop.example.test/product/selected?lang=en");
+  });
+  it("rejects unsafe origins and destinations even during local development", () => {
+    for (const origin of [
+      "http://shop.example.test", "http://127.1:4300", "http://2130706433:4300", "http://0x7f000001:4300",
+      "https://127.1:4300", "https://shop.localhost", "https://user:secret@shop.example.test",
+      "https://shop.example.test/path", "https://shop.example.test?redirect=local", "https://shop.example.test#local",
+      "javascript:alert(1)", "http://localhost.evil.example:4300", "http://localhost:4300/../",
+    ]) expect(discoveryDestination(origin, "/", "en", true, "localhost")).toBeNull();
+    for (const path of ["//evil.example/product", "https://evil.example/product", "/\\evil.example/product"])
+      expect(discoveryDestination("https://shop.example.test", path, "en", true, "localhost")).toBeNull();
+  });
   const offer: PublicOffer = {
     reference: "1",
     name: { en: "Selected product", ar: "منتج مختار" },
