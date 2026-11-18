@@ -16,7 +16,9 @@ The service listens on loopback port 4315. Proxy `/product-demo` to it without s
 | `PRODUCT_DEMO_PUBLIC_ORIGINS` | Comma-separated list of exact public platform origins |
 | `PRODUCT_DEMO_BROWSER_CHANNEL` | An installed Playwright Chromium channel |
 | `PRODUCT_DEMO_TENANT_BUNDLE`, `PRODUCT_DEMO_VENDOR_BUNDLE`, `PRODUCT_DEMO_USER_BUNDLE` | Compile-output directory for a role, overriding sibling discovery |
-| `PRODUCT_DEMO_TENANT_ORIGIN`, `PRODUCT_DEMO_VENDOR_ORIGIN`, `PRODUCT_DEMO_USER_ORIGIN` | Optional server-configured origins for compiled static bundles. An origin overrides local directory lookup for that role. Use the production build with same-origin API paths. |
+| `PRODUCT_DEMO_TENANT_ORIGIN`, `PRODUCT_DEMO_VENDOR_ORIGIN`, `PRODUCT_DEMO_USER_ORIGIN` | Optional server-configured origins for compiled static bundles. An origin overrides local directory lookup for that role. The renderer also answers a bundle’s absolute API requests for its own role from local sample data. |
+
+With Chromium and the merchant bundle available, run `bun run test:tour` to check the catalog’s shared action styling and import link in English and Arabic.
 
 ## Visitor requests
 
@@ -26,7 +28,7 @@ The service listens on loopback port 4315. Proxy `/product-demo` to it without s
 | `POST /product-demo/sessions/:id/action` | One action such as `{"type":"click","x":0.4,"y":0.5}` or `{"type":"resize","width":1440,"height":900}` | Updated frame from the same open page |
 | `DELETE /product-demo/sessions/:id` | Empty | Closes the context and discards its state |
 
-An optional starting view opens the corresponding page in the compiled app. The merchant workspace accepts `catalog` and `orders`, the storefront accepts `shop`, and the vendor workspace accepts `settlements`. Omitting `view` opens the role's home as usual. The same view names work with the `view` action. Use production builds that request data from their own origin so the guest fixtures can supply the sample catalog and orders.
+An optional starting view opens the corresponding page in the compiled app. The merchant workspace accepts `catalog` and `orders`, the storefront accepts `shop`, and the vendor workspace accepts `settlements`. Omitting `view` opens the role's home as usual. The same view names work with the `view` action.
 
 Frames include PNG image data, native viewport dimensions, the current path and a list of visible controls that keyboard users can activate. Pointer coordinates are normalized from 0 to 1. The service serializes actions per session. Limits include 12 simultaneous sessions, 12 minutes idle time, 45 minutes total, 30 session-start requests per minute, 90 actions per session per minute, and a 4 KiB JSON request body. Viewports range from 320 to 2560 pixels per side with a maximum area of 4,096,000 pixels.
 

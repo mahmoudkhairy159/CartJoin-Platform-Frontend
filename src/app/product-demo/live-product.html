@@ -13,7 +13,7 @@
   </ng-template>
 
   <ng-template #screen let-large="large">
-    <div class="viewport" [class.enlarged]="large" [class.inline-screen]="!large">
+    <div class="viewport" [class.enlarged]="large" [class.inline-screen]="!large" [class.recorded-screen]="error()">
       <div
         class="frame"
         [class.interactive]="ready() && !selectMenu()"
@@ -21,7 +21,7 @@
         role="group"
         [attr.aria-busy]="busy()"
         [attr.aria-label]="
-          t(
+          error() ? recording().title : t(
             'Try the screen directly, or use Find an action.',
             'جرّب الشاشة مباشرة أو استخدم «ابحث عن إجراء».'
           )
@@ -42,6 +42,8 @@
             [width]="f.width"
             [height]="f.height"
           />
+        } @else if (error()) {
+          <img class="saved-image" [src]="recording().image" [alt]="recording().title" draggable="false" />
         } @else {
           <img class="poster" [src]="poster()" draggable="false"
             [alt]="entry() ? t('Screenshot of ', 'لقطة شاشة من ') + entry()![lang()] : ''" />
@@ -86,78 +88,84 @@
           </div>
         </div>
       }
-      @if (!frame()) {
-        <div class="cover-state" [class.failed]="error()">
-          @if (error() && entry(); as screenEntry) {
-            <div role="alert">{{ t('Screenshot · Live screen unavailable', 'لقطة شاشة · تعذّر الاتصال بالشاشة التفاعلية') }}</div>
-            <button type="button" (click)="retry()">{{ t('Try again', 'حاول مجددًا') }}</button>
-            <a [href]="'/' + lang() + '/workspace#guides/' + role() + '/screen/' + screenEntry.feature">{{
-              t('Open screen guide', 'افتح دليل الشاشة')
-            }}</a>
-          } @else if (error()) {
-            <div role="alert">
-              {{ t('The live screen is unavailable.', 'تعذّر فتح الشاشة التفاعلية.') }}
-            </div>
-            <button type="button" (click)="retry()">{{ t('Try again', 'حاول مجددًا') }}</button
-            ><a [href]="'/' + lang() + '/workspace#guides/' + role() + '/tours'">{{
-              t('Open guided tours', 'افتح الجولات المشروحة')
-            }}</a>
-          } @else {
-            <div role="status">
-              <span class="dot"></span>{{ t('Opening live screen…', 'جارٍ فتح الشاشة التفاعلية…') }}
-            </div>
-          }
-        </div>
-      }
     </div>
   </ng-template>
 
   <ng-template #controls>
-    @if (canType() && !selectMenu()) {
-      <div class="field-composer" role="group" [attr.aria-label]="t('Type in the demo', 'الكتابة في الشاشة التجريبية')">
-        <label>
-          <span><bdi>{{ activeField() || t('Selected field', 'الحقل المحدد') }}</bdi></span>
-          <input
-            type="text" dir="auto" autocomplete="off" maxlength="240"
-            [placeholder]="t('Type or paste text', 'اكتب النص أو الصقه')"
-            [value]="inputText()" (input)="inputText.set($any($event.target).value)"
-            (keydown.enter)="submitText($event)"
-          />
-        </label>
-        <button type="button" [attr.aria-disabled]="!ready() || null" (click)="submitText()">
-          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M16 5v6H4m4-4-4 4 4 4" /></svg>
-          {{ inputText() ? t('Insert text', 'أدرج النص') : t('Press Enter', 'اضغط إدخال') }}
-        </button>
+    @if (error()) {
+      <div class="recorded-controls">
+        <div class="recorded-heading">
+          <span role="status">{{ t('Live demo offline · Saved screens', 'العرض المباشر غير متاح · لقطات محفوظة') }}</span>
+          <button type="button" class="reconnect" (click)="retry()">{{ t('Retry live demo', 'أعد الاتصال') }}</button>
+        </div>
+        <div class="recorded-navigation">
+          <span class="recorded-title" aria-live="polite">
+            <a [href]="'/' + lang() + '/workspace#guides/' + role() + '/screen/' + recording().feature"
+              [attr.aria-label]="t('Open screen guide for ', 'افتح دليل ') + recording().title">
+              {{ recording().title }} <span aria-hidden="true">↗</span>
+            </a>
+          </span>
+          <button type="button" class="page-arrow" [disabled]="recordedIndex() === 0" (click)="recordedIndex.set(recordedIndex() - 1)"
+            [attr.aria-label]="t('Previous screen', 'الشاشة السابقة')">{{ t('←', '→') }}</button>
+          <bdi dir="ltr">{{ recordedPosition() }}</bdi>
+          <button type="button" class="page-arrow" [disabled]="recordedIndex() + 1 === recordings().length"
+            (click)="recordedIndex.set(recordedIndex() + 1)" [attr.aria-label]="t('Next screen', 'الشاشة التالية')">{{ t('→', '←') }}</button>
+        </div>
+      </div>
+    } @else if (!frame()) {
+      <div class="connecting">
+        <span role="status">{{ t('Opening live demo…', 'جارٍ فتح العرض المباشر…') }}</span>
+        <a [href]="'/' + lang() + '/workspace#guides/' + role() + (entry() ? '/screen/' + entry()!.feature : '/tours')">
+          {{ t('Browse the screen guide', 'تصفّح دليل الشاشة') }}
+        </a>
+      </div>
+    } @else {
+      @if (canType() && !selectMenu()) {
+        <div class="field-composer" role="group" [attr.aria-label]="t('Type in the demo', 'الكتابة في الشاشة التجريبية')">
+          <label>
+            <span><bdi>{{ activeField() || t('Selected field', 'الحقل المحدد') }}</bdi></span>
+            <input
+              type="text" dir="auto" autocomplete="off" maxlength="240"
+              [placeholder]="t('Type or paste text', 'اكتب النص أو الصقه')"
+              [value]="inputText()" (input)="inputText.set($any($event.target).value)"
+              (keydown.enter)="submitText($event)"
+            />
+          </label>
+          <button type="button" [attr.aria-disabled]="!ready() || null" (click)="submitText()">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M16 5v6H4m4-4-4 4 4 4" /></svg>
+            {{ inputText() ? t('Insert text', 'أدرج النص') : t('Press Enter', 'اضغط إدخال') }}
+          </button>
+        </div>
+      }
+      <div class="controls">
+        <div class="navigation" role="group" [attr.aria-label]="t('Screen navigation', 'التنقل في الشاشة')">
+          <button type="button" [disabled]="!frame()?.canBack" [attr.aria-disabled]="!ready() || !frame()?.canBack || null" (click)="send({ type: 'back' })"
+            [attr.aria-label]="t('Back', 'رجوع')" [title]="t('Back', 'رجوع')">
+            <svg class="directional" aria-hidden="true" viewBox="0 0 20 20"><path d="M16 10H4m5-5-5 5 5 5" /></svg>
+            <span>{{ t('Back', 'رجوع') }}</span>
+          </button>
+          <button type="button" [disabled]="!frame()" [attr.aria-disabled]="!ready() || null" (click)="send({ type: 'home' })"
+            [attr.aria-label]="t('Home', 'الرئيسية')" [title]="t('Home', 'الرئيسية')">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m2.5 9 7.5-6 7.5 6M5 8v8.5h10V8m-7 8.5V12h4v4.5" /></svg>
+            <span>{{ t('Home', 'الرئيسية') }}</span>
+          </button>
+        </div>
+        <div class="scroll-tools" role="group" [attr.aria-label]="t('Scroll the demo', 'تمرير الشاشة التجريبية')">
+          <button type="button" [disabled]="!frame() || !!selectMenu()" [attr.aria-disabled]="!ready() || !!selectMenu() || null" (click)="scrollScreen(-1)"
+            [attr.aria-label]="t('Scroll up', 'تمرير لأعلى')" [title]="t('Scroll up', 'تمرير لأعلى')">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 16V4m-5 5 5-5 5 5" /></svg>
+          </button>
+          <button type="button" [disabled]="!frame() || !!selectMenu()" [attr.aria-disabled]="!ready() || !!selectMenu() || null" (click)="scrollScreen(1)"
+            [attr.aria-label]="t('Scroll down', 'تمرير لأسفل')" [title]="t('Scroll down', 'تمرير لأسفل')">
+            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 4v12m-5-5 5 5 5-5" /></svg>
+          </button>
+        </div>
+        <cj-screen-actions
+          [actions]="options()" [lang]="lang()" [disabled]="!ready() || !options().length"
+          (picked)="pickAction($event)"
+        />
       </div>
     }
-    <div class="controls">
-      <div class="navigation" role="group" [attr.aria-label]="t('Screen navigation', 'التنقل في الشاشة')">
-        <button type="button" [disabled]="!frame()?.canBack" [attr.aria-disabled]="!ready() || !frame()?.canBack || null" (click)="send({ type: 'back' })"
-          [attr.aria-label]="t('Back', 'رجوع')" [title]="t('Back', 'رجوع')">
-          <svg class="directional" aria-hidden="true" viewBox="0 0 20 20"><path d="M16 10H4m5-5-5 5 5 5" /></svg>
-          <span>{{ t('Back', 'رجوع') }}</span>
-        </button>
-        <button type="button" [disabled]="!frame()" [attr.aria-disabled]="!ready() || null" (click)="send({ type: 'home' })"
-          [attr.aria-label]="t('Home', 'الرئيسية')" [title]="t('Home', 'الرئيسية')">
-          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m2.5 9 7.5-6 7.5 6M5 8v8.5h10V8m-7 8.5V12h4v4.5" /></svg>
-          <span>{{ t('Home', 'الرئيسية') }}</span>
-        </button>
-      </div>
-      <div class="scroll-tools" role="group" [attr.aria-label]="t('Scroll the demo', 'تمرير الشاشة التجريبية')">
-        <button type="button" [disabled]="!frame() || !!selectMenu()" [attr.aria-disabled]="!ready() || !!selectMenu() || null" (click)="scrollScreen(-1)"
-          [attr.aria-label]="t('Scroll up', 'تمرير لأعلى')" [title]="t('Scroll up', 'تمرير لأعلى')">
-          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 16V4m-5 5 5-5 5 5" /></svg>
-        </button>
-        <button type="button" [disabled]="!frame() || !!selectMenu()" [attr.aria-disabled]="!ready() || !!selectMenu() || null" (click)="scrollScreen(1)"
-          [attr.aria-label]="t('Scroll down', 'تمرير لأسفل')" [title]="t('Scroll down', 'تمرير لأسفل')">
-          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 4v12m-5-5 5 5 5-5" /></svg>
-        </button>
-      </div>
-      <cj-screen-actions
-        [actions]="options()" [lang]="lang()" [disabled]="!ready() || !options().length"
-        (picked)="pickAction($event)"
-      />
-    </div>
   </ng-template>
 
   <div class="product-bar">

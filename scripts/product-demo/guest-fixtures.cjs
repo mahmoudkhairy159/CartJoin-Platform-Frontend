@@ -1010,6 +1010,21 @@ async function prepareGuest(context, role, lang = 'en') {
   await context.addInitScript(
     ({ origin, role, lang }) => {
       if (location.origin !== origin) return;
+      if (role !== 'user') {
+        // Older dashboard themes reset routed Material actions to inline-block. Use the
+        // admin dashboard's shared action layout on every document in the guest tour.
+        document.addEventListener('DOMContentLoaded', () => {
+          const style = document.createElement('style');
+          style.textContent = `
+            .action-button.mat-mdc-unelevated-button {
+              display: inline-flex !important;
+              align-items: center;
+              justify-content: center;
+            }
+          `;
+          document.head.append(style);
+        }, { once: true });
+      }
       // Deliberately untrusted fixture text. Only the local interceptor recognizes this session.
       const token = 'eyJhbGciOiJERU1PIn0.eyJzdWIiOiJjYXJ0am9pbi1wcmV2aWV3In0.fixture';
       const expiresAt = Date.now() + 86400000;
@@ -1036,7 +1051,13 @@ async function prepareGuest(context, role, lang = 'en') {
   await context.route('**/*', async (route) => {
     const request = route.request(),
       url = new URL(request.url());
-    if (url.origin !== origin) return route.abort('blockedbyclient');
+    // Development dashboard builds can embed an absolute API origin. Handle only this role's
+    // API requests in memory, without contacting that origin or serving any of its other paths.
+    const remoteApi = url.origin !== origin &&
+      ['http:', 'https:'].includes(url.protocol) &&
+      ['fetch', 'xhr'].includes(request.resourceType()) &&
+      url.pathname.startsWith('/api/' + role + '/v1/');
+    if (url.origin !== origin && !remoteApi) return route.abort('blockedbyclient');
     if (url.pathname === '/guest-media/wooden-spoon.svg')
       return route.fulfill({
         body: spoonTile(path.join(__dirname, 'fixtures', 'wooden-spoon.jpg')),
@@ -1052,7 +1073,7 @@ async function prepareGuest(context, role, lang = 'en') {
       return route.fulfill({
         status: result.status,
         contentType: 'application/json',
-        headers: { 'cache-control': 'no-store' },
+        headers: { 'cache-control': 'no-store', 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' },
         body: JSON.stringify({
           data: result.data ?? null,
           success: result.status === 200,

@@ -45,16 +45,22 @@ export type Command =
 function sessionUrl(id: string) {
   return sessionsUrl + '/' + encodeURIComponent(id);
 }
-async function post(url: string, body: object): Promise<Frame> {
+export class GuestResponseError extends Error {
+  constructor(readonly status: number) {
+    super('Guest workspace unavailable');
+  }
+}
+async function post(url: string, body: object, signal?: AbortSignal): Promise<Frame> {
+  const timeout = AbortSignal.timeout(75000);
   const response = await fetch(url, {
     method: 'POST',
     credentials: 'omit',
     cache: 'no-store',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
-    signal: AbortSignal.timeout(75000),
+    signal: signal ? AbortSignal.any([timeout, signal]) : timeout,
   });
-  if (!response.ok) throw new Error('Guest workspace unavailable');
+  if (!response.ok) throw new GuestResponseError(response.status);
   const frame: Frame = await response.json();
   if (
     !frame.id ||
@@ -70,27 +76,43 @@ async function post(url: string, body: object): Promise<Frame> {
 function release(id: string) {
   void fetch(sessionUrl(id), { method: 'DELETE', credentials: 'omit', keepalive: true }).catch(() => {});
 }
-function action(id: string, command: Command) {
-  return post(sessionUrl(id) + '/action', command);
+function action(id: string, command: Command, signal?: AbortSignal) {
+  return post(sessionUrl(id) + '/action', command, signal);
 }
-async function open(role: LiveRole, lang: Locale, viewport: Viewport, view?: ProductView): Promise<Frame> {
+async function open(role: LiveRole, lang: Locale, viewport: Viewport, view?: ProductView, signal?: AbortSignal): Promise<Frame> {
   if (view && views[view].role !== role) throw new Error('Unknown workspace destination');
-  let frame = await post(sessionsUrl, { role, lang, ...viewport, view });
+  const request = { role, lang, ...viewport, view };
+  signal?.throwIfAborted();
+  // Finish reading the creating response so a workspace switch can release its allocated ID.
+  let frame: Frame;
+  try {
+    frame = await post(sessionsUrl, request);
+  } catch (error) {
+    // The local reverse proxy can be ready a moment before the renderer at startup.
+    signal?.throwIfAborted();
+    if (!(error instanceof GuestResponseError) || ![502, 503, 504].includes(error.status)) throw error;
+    await new Promise(resolve => setTimeout(resolve, 900));
+    signal?.throwIfAborted();
+    frame = await post(sessionsUrl, request);
+  }
+  if (signal?.aborted) {
+    release(frame.id);
+    signal.throwIfAborted();
+  }
   if (!view || frame.path === views[view].path) return frame;
 
   // Older renderers open the role's home first. Use the same shortcuts a visitor can choose there.
   const id = frame.id;
   try {
-    if (view === 'catalog') {
-      const products = frame.actions.find(a => a.kind === 'a' && a.label === (lang === 'ar' ? 'كل المنتجات' : 'All products'));
-      if (!products) throw new Error('The products link is unavailable');
-      frame = await action(id, { type: 'activate', id: products.id });
-    } else {
-      frame = await action(id, { type: 'view', view });
-    }
+    const anchorLabel = view === 'shop' ? views.shop[lang] :
+      view === 'catalog' ? (lang === 'ar' ? 'كل المنتجات' : 'All products') : undefined;
+    const link = anchorLabel && frame.actions.find(item => item.kind === 'a' && item.label === anchorLabel);
+    frame = link
+      ? await action(id, { type: 'activate', id: link.id }, signal)
+      : await action(id, { type: 'view', view }, signal);
     for (let attempt = 0; frame.path !== views[view].path && attempt < 3; attempt++) {
       // A legacy renderer can return the dashboard while Angular loads its lazy route.
-      frame = await action(id, { type: 'resize', ...viewport });
+      frame = await action(id, { type: 'resize', ...viewport }, signal);
     }
     if (frame.path !== views[view].path) throw new Error('The requested screen is unavailable');
     return frame;

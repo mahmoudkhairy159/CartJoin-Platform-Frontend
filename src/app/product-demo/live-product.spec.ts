@@ -1,6 +1,6 @@
 import { type ComponentFixture, TestBed } from '@angular/core/testing';
 import { LiveProduct } from './live-product';
-import { guestDemo, type Frame } from './product-demo-client';
+import { guestDemo, GuestResponseError, type Frame } from './product-demo-client';
 
 describe('Guest tour input', () => {
   let fixture: ComponentFixture<LiveProduct>;
@@ -51,6 +51,40 @@ describe('Guest tour input', () => {
     await viewer.send({ type: 'home' });
     fixture.detectChanges();
     expect(composer()).toBeNull();
+  });
+
+  it('lets visitors browse saved screens in their language and retry a failed live tour', async () => {
+    fixture.componentRef.setInput('lang', 'ar');
+    fixture.componentRef.setInput('role', 'user');
+    fixture.componentRef.setInput('startView', 'shop');
+    vi.mocked(guestDemo.open).mockRejectedValueOnce(new Error('Renderer unavailable'));
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(viewer.error()).toBe(true));
+    fixture.detectChanges();
+
+    const root: HTMLElement = fixture.nativeElement;
+    const recordedImage = () => root.querySelector('img.saved-image')?.getAttribute('src');
+    expect(recordedImage()).toBe('/tour-screens/user-shop-native-ar.jpg');
+    expect(root.querySelector('cj-screen-actions')).toBeNull();
+    root.querySelector<HTMLButtonElement>('button[aria-label="الشاشة التالية"]')!.click();
+    fixture.detectChanges();
+    expect(recordedImage()).toBe('/tour-screens/user-product-slug-native-ar.jpg');
+    root.querySelector<HTMLButtonElement>('.reconnect')!.click();
+    await vi.waitFor(() => expect(viewer.ready()).toBe(true));
+    fixture.detectChanges();
+    expect(root.querySelector('.recorded-controls')).toBeNull();
+    expect(root.querySelector('cj-screen-actions')).not.toBeNull();
+  });
+
+  it('reopens an expired session without repeating its last command', async () => {
+    const action = vi.spyOn(guestDemo, 'action').mockRejectedValue(new GuestResponseError(404));
+    const opens = vi.mocked(guestDemo.open);
+    opens.mockClear();
+    await viewer.send({ type: 'click', x: 0.2, y: 0.3 });
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(opens).toHaveBeenCalledTimes(1));
+    await vi.waitFor(() => expect(viewer.ready()).toBe(true));
+    expect(action).toHaveBeenCalledTimes(1);
   });
 
   it('lets the IME finish before inserting text, then forwards a deliberate Enter', async () => {

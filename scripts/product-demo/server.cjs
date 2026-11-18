@@ -330,6 +330,7 @@ const keys = new Set([
 ]);
 async function interact(s, body) {
   const p = s.page;
+  let link;
   if (body.type !== 'resize') s.openSelect = false;
   switch (body.type) {
     case 'resize': {
@@ -348,15 +349,17 @@ async function interact(s, body) {
     }
     case 'click': {
       const { x, y } = pointFor(p, body.x, body.y);
-      s.openSelect = await p.evaluate(
+      const control = await p.evaluate(
         ({ x, y }) => {
-          const select = document.elementFromPoint(x, y)?.closest('select:not(:disabled)');
-          if (!select) return false;
-          select.focus();
-          return true;
+          const element = document.elementFromPoint(x, y)?.closest('a[href],button,input,select,textarea,[role=button]');
+          const select = element?.matches('select:not(:disabled)') ?? false;
+          if (select) element.focus();
+          return { select, href: element instanceof HTMLAnchorElement ? element.href : null };
         },
         { x, y }
       );
+      s.openSelect = control.select;
+      link = control.href;
       if (!s.openSelect) await p.mouse.click(x, y);
       break;
     }
@@ -371,10 +374,14 @@ async function interact(s, body) {
       }
       if (!/^\d{1,3}$/.test(body.id)) fail('Invalid control');
       const target = p.locator('[data-cj-action="' + body.id + '"]').first();
-      const tag = await target.evaluate(el => el.localName);
-      s.openSelect = tag === 'select';
+      const control = await target.evaluate(el => ({
+        tag: el.localName,
+        href: el instanceof HTMLAnchorElement ? el.href : null
+      }));
+      s.openSelect = control.tag === 'select';
+      link = control.href;
       if (s.openSelect) await target.focus();
-      else if (tag === 'a') await target.press('Enter');
+      else if (control.tag === 'a') await target.press('Enter');
       else await target.click({ timeout: 2200 });
       break;
     }
@@ -400,7 +407,7 @@ async function interact(s, body) {
     case 'view': {
       const view = destination(s.role, body.view);
       await p.goto(targets[s.role] + view.path + '?lang=' + s.lang, { waitUntil: 'domcontentloaded' });
-      await p.locator(view.component).waitFor({ state: 'attached' });
+      await p.locator(view.component).first().waitFor({ state: 'attached' });
       break;
     }
     case 'home':
@@ -415,6 +422,16 @@ async function interact(s, body) {
       break;
     default:
       fail('Unknown action');
+  }
+  // A lazy Angular route may still show the previous screen when the native click returns.
+  if (link) {
+    const destination = new URL(link);
+    if (destination.origin === targets[s.role] && destination.pathname !== new URL(p.url()).pathname) {
+      await p.waitForURL(url => url.pathname === destination.pathname, {
+        waitUntil: 'commit',
+        timeout: 3000
+      }).catch(() => {});
+    }
   }
   const response = await frame(s);
   if (p.url() !== s.trail.at(-1)) {

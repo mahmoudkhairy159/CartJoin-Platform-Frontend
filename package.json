@@ -7,7 +7,8 @@
     "start": "node scripts/dev.mjs",
     "start:demo": "node scripts/product-demo/server.cjs",
     "build": "ng build && node scripts/render-public-pages.mjs",
-    "test": "ng test --watch=false",
+    "test": "node --test scripts/product-demo/guest-fixtures.test.cjs && ng test --watch=false",
+    "test:tour": "node --test scripts/product-demo/catalog-actions.test.cjs",
     "typecheck": "tsc --noEmit -p tsconfig.app.json"
   },
   "dependencies": {

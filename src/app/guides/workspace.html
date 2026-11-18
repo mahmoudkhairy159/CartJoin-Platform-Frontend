@@ -24,7 +24,9 @@
     <div class="tour-guide">
       <p class="tour-context">{{ t('Product tour · Sample data', 'جولة في النظام · بيانات تجريبية') }}</p>
       <h1>{{ t(current().action, current().actionAr) }}</h1>
-      <p class="guide-cue">{{ t(current().cue, current().cueAr) }}</p>
+      <p class="guide-cue">{{ demo.error()
+        ? t('Use the arrows below the saved screens to follow this tour.', 'استخدم الأسهم أسفل اللقطات المحفوظة لمتابعة الجولة.')
+        : t(current().cue, current().cueAr) }}</p>
       <a class="screen-guide-link" [href]="screenGuide()"
         >{{ t('Open the screen guide', 'افتح دليل هذه الشاشة') }}
         <span aria-hidden="true">{{ t('→', '←') }}</span></a
@@ -50,6 +52,7 @@
     </div>
     <div class="workspace-screen">
       <cj-live-product
+        #demo
         [lang]="lang()"
         [role]="current().role"
         [startView]="chapter()"

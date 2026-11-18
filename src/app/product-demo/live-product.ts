@@ -15,9 +15,11 @@ import {
 } from '@angular/core';
 import { WorkspacePicker } from './workspace-picker';
 import { ScreenActions } from './screen-actions';
+import { recordedTour } from './recorded-tour';
 
 import {
   guestDemo,
+  GuestResponseError,
   productViews,
   type Command,
   type Frame,
@@ -60,6 +62,13 @@ export class LiveProduct implements OnDestroy {
   readonly busy = signal(true);
   readonly error = signal(false);
   readonly attempts = signal(0);
+  readonly recordedIndex = signal(0);
+  readonly recordings = computed(() => recordedTour(this.entry() ? this.startView()! : this.role(), this.lang()));
+  readonly recording = computed(() => this.recordings()[this.recordedIndex()] ?? this.recordings()[0]);
+  readonly recordedPosition = computed(() => {
+    const number = new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en');
+    return number.format(this.recordedIndex() + 1) + ' / ' + number.format(this.recordings().length);
+  });
   readonly inputText = signal('');
   readonly expanded = signal(false);
   private readonly viewport = signal<Viewport | null>(null);
@@ -87,6 +96,7 @@ export class LiveProduct implements OnDestroy {
   private readonly requestedView = signal<{ role: LiveRole; view: ProductView } | null>(null);
   private session: string | null = null;
   private revision = 0;
+  private opening?: AbortController;
   private wheelTimer: ReturnType<typeof setTimeout> | undefined;
   private wheelDelta = { dx: 0, dy: 0, x: 0.5, y: 0.5 };
   private touchStart: { x: number; y: number } | null = null;
@@ -118,6 +128,7 @@ export class LiveProduct implements OnDestroy {
     afterRenderEffect((onCleanup) => {
       const expanded = this.expanded();
       const dashboard = this.role() !== 'user';
+      if (this.error()) return;
       const selector = expanded ? '.expanded-panel[open] .viewport' : '.inline-screen';
       const surface = this.host.nativeElement.querySelector<HTMLElement>(selector);
       if (!surface) return;
@@ -152,7 +163,7 @@ export class LiveProduct implements OnDestroy {
     effect(() => {
       const role = this.role(),
         lang = this.lang(),
-        view = this.startView(),
+        view = this.entry() ? this.startView() : undefined,
         key = [role, lang, view, this.attempts()].join('/');
       const size = this.viewport(),
         current = this.frame(),
@@ -204,6 +215,7 @@ export class LiveProduct implements OnDestroy {
   }
   private invalidate() {
     this.revision++;
+    this.opening?.abort();
     this.clearWheel();
     clearTimeout(this.typingTimer);
     this.pendingInput.length = 0;
@@ -216,12 +228,14 @@ export class LiveProduct implements OnDestroy {
   private async newSession(role: LiveRole, lang: Locale, viewport: Viewport, view?: ProductView) {
     this.invalidate();
     const revision = this.revision;
+    this.opening = new AbortController();
+    this.recordedIndex.set(0);
     this.frame.set(null);
     this.busy.set(true);
     this.error.set(false);
     this.inputText.set('');
     try {
-      const frame = await guestDemo.open(role, lang, viewport, view);
+      const frame = await guestDemo.open(role, lang, viewport, view, this.opening.signal);
       if (revision !== this.revision) {
         guestDemo.release(frame.id);
         return;
@@ -268,8 +282,12 @@ export class LiveProduct implements OnDestroy {
       }
       this.frame.set(result);
       return true;
-    } catch {
-      if (revision === this.revision) this.fail();
+    } catch (error) {
+      if (revision === this.revision) {
+        // A dormant tab can outlive its guest workspace. Start fresh without replaying the last action.
+        if (error instanceof GuestResponseError && error.status === 404) this.retry();
+        else this.fail();
+      }
       return false;
     } finally {
       if (revision === this.revision) this.busy.set(false);
