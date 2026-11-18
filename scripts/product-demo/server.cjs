@@ -283,6 +283,23 @@ async function openSession(body) {
       .waitFor({ state: view ? 'attached' : 'visible', timeout: 14000 });
     await page.evaluate(() => document.fonts.ready);
     await alignDashboardStart(page, s.role, view?.path);
+    // Frame the item named in the tour cue when the native filters push it below the fold.
+    if (body.view === 'shop') {
+      await page.evaluate(() => {
+        const card = document.querySelector('app-shop app-product-card');
+        if (!card) return;
+        const bounds = card.getBoundingClientRect();
+        if (bounds.bottom <= window.innerHeight) return;
+        if (window.innerWidth < 600) {
+          const photo = card.querySelector('img');
+          if (photo && bounds.top > window.innerHeight * 0.6) {
+            photo.scrollIntoView({ block: 'center', behavior: 'instant' });
+          }
+        } else if (bounds.height <= window.innerHeight * 0.85) {
+          card.scrollIntoView({ block: 'end', behavior: 'instant' });
+        }
+      });
+    }
     const initial = await frame(s);
     sessions.set(s.id, s);
     return initial;

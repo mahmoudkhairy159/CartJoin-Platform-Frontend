@@ -2,6 +2,7 @@
   #trigger
   type="button"
   class="actions-trigger"
+  [title]="t('Find an action', 'ابحث عن إجراء')"
   aria-haspopup="dialog"
   [attr.aria-controls]="id + '-dialog'"
   [attr.aria-expanded]="opened()"
@@ -12,7 +13,7 @@
     <circle cx="8.5" cy="8.5" r="5.5" />
     <path d="m13 13 4 4" />
   </svg>
-  {{ t('Find an action', 'ابحث عن إجراء') }}
+  <span class="trigger-label">{{ t('Find an action', 'ابحث عن إجراء') }}</span>
 </button>
 <dialog
   #dialog

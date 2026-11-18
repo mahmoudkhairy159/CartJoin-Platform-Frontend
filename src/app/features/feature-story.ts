@@ -1,80 +1,131 @@
 import { Component, input, signal } from '@angular/core';
 import { LiveProduct } from '../product-demo/live-product';
+import type { LiveRole, ProductView } from '../product-demo/product-demo-client';
 
-const experiences = [
+type Copy = readonly [english: string, arabic: string];
+interface Workspace {
+  role: LiveRole;
+  view: ProductView;
+  name: Copy;
+  shortName: Copy;
+  task: Copy;
+  cue: Copy;
+  headline: Copy;
+  guides: ReadonlyArray<{ screen: string; title: Copy; detail: Copy }>;
+}
+const workspaces: readonly Workspace[] = [
   {
-    id: 'user',
+    role: 'user',
+    view: 'shop',
     name: ['Customer storefront', 'واجهة المتجر'],
-    title: ['Find a product and place an order.', 'من اختيار المنتج إلى تأكيد الطلب.'],
-    body: [
-      'Customers shop under your store’s name. They can choose a size or color, check delivery options and place an order in Arabic or English.',
-      'يتسوّق عميلك في متجر يحمل اسمك. يختار المقاس أو اللون، ويراجع خيارات التوصيل، ثم يُتمّ طلبه بالعربية أو الإنجليزية.',
+    shortName: ['Storefront', 'المتجر'],
+    task: ['Browse the catalog', 'تصفّح المنتجات'],
+    cue: [
+      'Open the tea bowl to see its price and add it to the bag.',
+      'افتح وعاء الشاي لترى سعره وتضيفه إلى السلة.',
     ],
-    points: [
-      [
-        'Save a favorite and find it again on the next visit.',
-        'يحفظ العميل المنتج في المفضّلة ليعود إليه لاحقًا.',
-      ],
-      [
-        'Open a past order to check its status or request a return.',
-        'يفتح طلبًا سابقًا لمتابعة حالته أو طلب إرجاعه.',
-      ],
+    headline: ['How customers shop', 'كيف يتسوّق عملاؤك'],
+    guides: [
+      {
+        screen: 'user-shop',
+        title: ['Find a product', 'البحث عن منتج'],
+        detail: [
+          'Browse the catalog and narrow it by category.',
+          'تصفّح الكتالوج واعرض المنتجات حسب الفئة.',
+        ],
+      },
+      {
+        screen: 'user-cart',
+        title: ['Review the shopping bag', 'مراجعة سلة التسوّق'],
+        detail: [
+          'Change a quantity and check the total before checkout.',
+          'عدّل الكمية وراجع الإجمالي قبل إتمام الشراء.',
+        ],
+      },
+      {
+        screen: 'user-track',
+        title: ['Track a guest order', 'تتبّع طلب زائر'],
+        detail: [
+          'Look up an order with its reference and phone number.',
+          'استعلم عن الطلب برقمه ورقم الهاتف المرتبط به.',
+        ],
+      },
     ],
-    chapter: 'shop',
-    cta: ['Try the sample storefront', 'جرّب التسوّق من المتجر'],
-    alt: ['Customer view of the Noor Market storefront', 'واجهة سوق نور كما يراها العميل'],
   },
   {
-    id: 'tenant',
+    role: 'tenant',
+    view: 'orders',
     name: ['Merchant dashboard', 'لوحة التاجر'],
-    title: ['See which paid orders still need shipping.', 'اعرف أيّ الطلبات المدفوعة ينتظر الشحن.'],
-    body: [
-      'Open an order to see what the customer bought, how much they paid and whether the shipment has left your store.',
-      'افتح الطلب لترى ما اشتراه العميل، والمبلغ الذي دفعه، وهل خرجت الشحنة من متجرك.',
+    shortName: ['Merchant', 'التاجر'],
+    task: ['Review customer orders', 'راجِع طلبات العملاء'],
+    cue: [
+      'Open an order and check whether it has been paid and shipped.',
+      'افتح أحد الطلبات وراجع حالتي الدفع والشحن.',
     ],
-    points: [
-      [
-        'Check stock for each size or color before you publish.',
-        'راجع مخزون كل مقاس أو لون قبل نشر المنتج.',
-      ],
-      [
-        'Match a return or refund to the original order.',
-        'ارجع إلى الطلب الأصلي عند مراجعة المرتجعات والمبالغ المستردّة.',
-      ],
-    ],
-    chapter: 'orders',
-    cta: ['Try the order list', 'جرّب متابعة الطلبات'],
-    alt: [
-      'The CartJoin merchant dashboard showing the store overview',
-      'لوحة التاجر في كارت جوين تعرض ملخص المتجر',
+    headline: ['How your team runs the store', 'كيف يدير فريقك المتجر'],
+    guides: [
+      {
+        screen: 'tenant-products',
+        title: ['Manage the catalog', 'إدارة الكتالوج'],
+        detail: [
+          'Find a product by name or SKU and review its listing.',
+          'ابحث عن المنتج باسمه أو رمزه وراجع بياناته.',
+        ],
+      },
+      {
+        screen: 'tenant-orders',
+        title: ['Prepare an order', 'تجهيز الطلبات'],
+        detail: [
+          'See what the customer ordered and what still needs to ship.',
+          'راجع ما طلبه العميل وما ينتظر الشحن.',
+        ],
+      },
+      {
+        screen: 'tenant-returns',
+        title: ['Follow a return', 'متابعة المرتجعات'],
+        detail: [
+          'Review a return request alongside its original order.',
+          'راجع طلب الإرجاع وتفاصيل الطلب الأصلي.',
+        ],
+      },
     ],
   },
   {
-    id: 'vendor',
+    role: 'vendor',
+    view: 'settlements',
     name: ['Vendor portal', 'بوابة البائع'],
-    title: ['Know what each seller is owed.', 'اعرف مستحقات كل بائع.'],
-    body: [
-      'Choose which sellers can trade in your marketplace. Each approved seller can prepare their orders and check what they earned after commission.',
-      'استضف بائعين مستقلين في سوقك. يستطيع البائع بعد اعتماده تجهيز طلباته ومراجعة صافي مستحقاته بعد احتساب العمولة.',
+    shortName: ['Vendor', 'البائع'],
+    task: ['Check seller earnings', 'راجِع مستحقات البائع'],
+    cue: [
+      'Open a settlement to compare gross sales, commission and net earnings.',
+      'افتح إحدى التسويات وراجع المبيعات والعمولة وصافي المستحقات.',
     ],
-    points: [
-      [
-        'Sellers see their own orders in the store they select.',
-        'يتابع البائع طلباته الخاصة داخل المتجر الذي يختاره.',
-      ],
-      [
-        'Open a statement to trace a settlement back to a sale.',
-        'يفتح كشف الحساب لمعرفة البيع الذي جاءت منه التسوية.',
-      ],
-    ],
-    chapter: 'settlements',
-    cta: ['Inspect a sample settlement', 'جرّب مراجعة تسوية'],
-    alt: [
-      'The vendor portal showing the selected store workspace',
-      'بوابة البائع تعرض مساحة العمل للمتجر المختار',
+    headline: ['How sellers work with you', 'كيف يعمل البائعون معك'],
+    guides: [
+      {
+        screen: 'vendor-products',
+        title: ['List products for sale', 'عرض المنتجات للبيع'],
+        detail: [
+          'See the products a seller offers through your marketplace.',
+          'اطّلع على المنتجات التي يعرضها البائع في سوقك.',
+        ],
+      },
+      {
+        screen: 'vendor-orders',
+        title: ['Fulfill the seller’s orders', 'تجهيز طلبات البائع'],
+        detail: ['Review the items that belong to that seller.', 'راجع الأصناف المطلوبة من هذا البائع.'],
+      },
+      {
+        screen: 'vendor-settlements',
+        title: ['Read a settlement', 'قراءة كشف التسوية'],
+        detail: [
+          'See how commission affects the amount the seller receives.',
+          'تعرّف على أثر العمولة في المبلغ المستحق للبائع.',
+        ],
+      },
     ],
   },
-] as const;
+];
 
 @Component({
   selector: 'cj-feature-story',
@@ -84,10 +135,14 @@ const experiences = [
 })
 export class FeatureStory {
   readonly lang = input<'en' | 'ar'>('en');
-  readonly experiences = experiences;
-  readonly selected = signal<(typeof experiences)[number]>(experiences[0]);
+  readonly workspaces = workspaces;
+  readonly selected = signal(workspaces[0]);
 
-  t(words: readonly [string, string]): string {
+  t(words: Copy): string {
     return words[this.lang() === 'ar' ? 1 : 0];
+  }
+  guide(screen?: string): string {
+    const base = '/' + this.lang() + '/workspace#guides/' + this.selected().role;
+    return base + (screen ? '/screen/' + screen : '/features');
   }
 }

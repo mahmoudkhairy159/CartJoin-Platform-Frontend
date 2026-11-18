@@ -28,6 +28,7 @@
         "
         (click)="tap($event)"
         (keydown)="key($event)"
+        (paste)="paste($event)"
         (wheel)="wheel($event)"
         (touchstart)="startSwipe($event)"
         (touchend)="endSwipe($event)"
@@ -112,72 +113,50 @@
   </ng-template>
 
   <ng-template #controls>
+    @if (canType() && !selectMenu()) {
+      <div class="field-composer" role="group" [attr.aria-label]="t('Type in the demo', 'الكتابة في الشاشة التجريبية')">
+        <label>
+          <span><bdi>{{ activeField() || t('Selected field', 'الحقل المحدد') }}</bdi></span>
+          <input
+            type="text" dir="auto" autocomplete="off" maxlength="240"
+            [placeholder]="t('Type or paste text', 'اكتب النص أو الصقه')"
+            [value]="inputText()" (input)="inputText.set($any($event.target).value)"
+            (keydown.enter)="submitText($event)"
+          />
+        </label>
+        <button type="button" [attr.aria-disabled]="!ready() || null" (click)="submitText()">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M16 5v6H4m4-4-4 4 4 4" /></svg>
+          {{ inputText() ? t('Insert text', 'أدرج النص') : t('Press Enter', 'اضغط إدخال') }}
+        </button>
+      </div>
+    }
     <div class="controls">
       <div class="navigation" role="group" [attr.aria-label]="t('Screen navigation', 'التنقل في الشاشة')">
-        <button
-          type="button"
-          [disabled]="!ready() || !frame()?.canBack"
-          (click)="send({ type: 'back' })"
-        >
-          <span aria-hidden="true">{{ t('←', '→') }}</span> {{ t('Back', 'رجوع') }}
+        <button type="button" [disabled]="!frame()?.canBack" [attr.aria-disabled]="!ready() || !frame()?.canBack || null" (click)="send({ type: 'back' })"
+          [attr.aria-label]="t('Back', 'رجوع')" [title]="t('Back', 'رجوع')">
+          <svg class="directional" aria-hidden="true" viewBox="0 0 20 20"><path d="M16 10H4m5-5-5 5 5 5" /></svg>
+          <span>{{ t('Back', 'رجوع') }}</span>
         </button>
-        <button type="button" [disabled]="!ready()" (click)="send({ type: 'home' })">
-          {{ t('Home', 'الرئيسية') }}
+        <button type="button" [disabled]="!frame()" [attr.aria-disabled]="!ready() || null" (click)="send({ type: 'home' })"
+          [attr.aria-label]="t('Home', 'الرئيسية')" [title]="t('Home', 'الرئيسية')">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m2.5 9 7.5-6 7.5 6M5 8v8.5h10V8m-7 8.5V12h4v4.5" /></svg>
+          <span>{{ t('Home', 'الرئيسية') }}</span>
+        </button>
+      </div>
+      <div class="scroll-tools" role="group" [attr.aria-label]="t('Scroll the demo', 'تمرير الشاشة التجريبية')">
+        <button type="button" [disabled]="!frame() || !!selectMenu()" [attr.aria-disabled]="!ready() || !!selectMenu() || null" (click)="scrollScreen(-1)"
+          [attr.aria-label]="t('Scroll up', 'تمرير لأعلى')" [title]="t('Scroll up', 'تمرير لأعلى')">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 16V4m-5 5 5-5 5 5" /></svg>
+        </button>
+        <button type="button" [disabled]="!frame() || !!selectMenu()" [attr.aria-disabled]="!ready() || !!selectMenu() || null" (click)="scrollScreen(1)"
+          [attr.aria-label]="t('Scroll down', 'تمرير لأسفل')" [title]="t('Scroll down', 'تمرير لأسفل')">
+          <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 4v12m-5-5 5 5 5-5" /></svg>
         </button>
       </div>
       <cj-screen-actions
-        [actions]="options()"
-        [lang]="lang()"
-        [disabled]="!ready() || !options().length"
+        [actions]="options()" [lang]="lang()" [disabled]="!ready() || !options().length"
         (picked)="pickAction($event)"
       />
-      <details class="keyboard">
-        <summary>
-          <svg aria-hidden="true" viewBox="0 0 20 20">
-            <rect x="2" y="4" width="16" height="12" rx="2" />
-            <path d="M5 8h1m2 0h1m2 0h1m2 0h1M6 12h8" />
-          </svg>
-          {{ t('Typing and scrolling', 'الكتابة والتمرير') }}
-        </summary>
-        <div class="keyboard-panel">
-          <form (submit)="submitText($event)">
-            <label>
-              <span>{{ activeField() || t('Text entry', 'إدخال النص') }}</span>
-              <input
-                type="text"
-                autocomplete="off"
-                maxlength="240"
-                [value]="inputText()"
-                (input)="inputText.set($any($event.target).value)"
-                [disabled]="!ready() || !canType()"
-              />
-            </label>
-            <button type="submit" [disabled]="!ready() || !canType() || !inputText()">
-              {{ t('Send', 'إرسال') }}
-            </button>
-          </form>
-          @if (!canType()) {
-            <p class="field-hint">
-              {{ t('Select a text field in the demo to type.', 'اختر حقلًا نصيًا في الشاشة التجريبية للكتابة فيه.') }}
-            </p>
-          }
-          <div
-            class="key-tools"
-            role="group"
-            [attr.aria-label]="t('Keyboard and scroll controls', 'التحكم في لوحة المفاتيح والتمرير')"
-          >
-            <button type="button" [disabled]="!ready()" (click)="send({ type: 'key', key: 'Enter' })">
-              <span aria-hidden="true">↵</span>{{ t('Enter', 'إدخال') }}
-            </button>
-            <button type="button" [disabled]="!ready()" (click)="send({ type: 'scroll', dy: -550 })">
-              <span aria-hidden="true">↑</span>{{ t('Scroll up', 'تمرير لأعلى') }}
-            </button>
-            <button type="button" [disabled]="!ready()" (click)="send({ type: 'scroll', dy: 550 })">
-              <span aria-hidden="true">↓</span>{{ t('Scroll down', 'تمرير لأسفل') }}
-            </button>
-          </div>
-        </div>
-      </details>
     </div>
   </ng-template>
 

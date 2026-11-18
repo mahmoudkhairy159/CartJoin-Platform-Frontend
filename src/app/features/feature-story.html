@@ -1,80 +1,143 @@
-<section class="feature-story">
-  <div class="intro">
-    <h1>{{ t(['Inside a CartJoin store.', 'من داخل متجر كارت جوين.']) }}</h1>
-    <p>
-      {{
-        t([
-          'Shop as a customer, open an order as the merchant, or check a seller’s statement.',
-          'تسوّق كعميل، أو افتح طلبًا من لوحة التاجر، أو راجع كشف حساب بائع.',
-        ])
-      }}
-    </p>
-  </div>
-
-  <div class="switcher" role="group" [attr.aria-label]="t(['Choose a workspace', 'اختر واجهة للتجربة'])">
-    @for (experience of experiences; track experience.id) {
-      <button
-        type="button"
-        [attr.aria-pressed]="experience.id === selected().id"
-        (click)="selected.set(experience)"
+<section class="demo-band" aria-labelledby="features-title">
+  <div class="demo-spread">
+    <div class="introduction">
+      <h1 id="features-title">
+        {{ t(['One store.', 'متجر واحد،']) }}
+        <span>{{ t(['Three views.', 'بثلاث واجهات.']) }}</span>
+      </h1>
+      <p>
+        {{
+          t([
+            'Shop as a customer, manage orders as a merchant, or check a seller’s earnings. Try each with sample data. No login needed.',
+            'تسوّق كعميل، أو أدر الطلبات كتاجر، أو راجع مستحقاتك كبائع. جرّب كل واجهة ببيانات تجريبية دون تسجيل دخول.',
+          ])
+        }}
+      </p>
+      <div
+        class="workspaces"
+        role="group"
+        [attr.aria-label]="t(['Choose a workspace', 'اختر واجهة للتجربة'])"
       >
-        {{ t(experience.name) }}
-      </button>
-    }
-  </div>
-
-  <div class="showcase" aria-live="polite">
-    <div class="narrative">
-      <h2>{{ t(selected().title) }}</h2>
-      <p>{{ t(selected().body) }}</p>
-      <ul>
-        @for (point of selected().points; track point[0]) {
-          <li>{{ t(point) }}</li>
+        @for (workspace of workspaces; track workspace.role) {
+          <button
+            type="button"
+            class="workspace-choice"
+            aria-controls="feature-demo"
+            [attr.aria-label]="t(workspace.name)"
+            [attr.aria-pressed]="selected() === workspace"
+            (click)="selected.set(workspace)"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              @switch (workspace.role) {
+                @case ('user') {
+                  <path
+                    d="M3 9l2-5h14l2 5m-18 0h18M5 12v8h14v-8M9 20v-6h5v6M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"
+                  />
+                }
+                @case ('tenant') {
+                  <rect x="3" y="4" width="18" height="16" rx="2" />
+                  <path d="M3 9h18M9 9v11" />
+                }
+                @case ('vendor') {
+                  <path d="M5 4h14v17l-3-2-4 2-4-2-3 2V4Zm4 5h6m-6 4h4" />
+                }
+              }
+            </svg>
+            <span class="choice-text">
+              <strong class="long-name">{{ t(workspace.name) }}</strong
+              ><strong class="short-name">{{ t(workspace.shortName) }}</strong>
+              <span class="choice-task">{{ t(workspace.task) }}</span>
+            </span>
+            <span class="choice-arrow" aria-hidden="true">{{ t(['→', '←']) }}</span>
+          </button>
         }
-      </ul>
-      <button
-        type="button"
-        class="tour-link open-view"
-        [disabled]="!live.ready()"
-        (click)="live.openView(selected().chapter)"
-      >
-        {{ t(selected().cta) }} <span aria-hidden="true">{{ t(['→', '←']) }}</span></button
-      ><a class="library-link" [href]="'/' + lang() + '/workspace#guides/' + selected().id + '/features'"
-        >{{ t(['See all workspace features', 'عرض مزايا هذه الواجهة']) }} {{ t(['→', '←']) }}</a
-      >
+      </div>
     </div>
-    <cj-live-product #live [lang]="lang()" [role]="selected().id" [showSwitcher]="false" />
+    <div id="feature-demo" class="demo-stage">
+      <cj-live-product
+        [lang]="lang()"
+        [role]="selected().role"
+        [startView]="selected().view"
+        [showSwitcher]="false"
+      />
+      <p class="demo-cue" aria-live="polite">
+        <span>{{ t(['Try it', 'جرّب بنفسك']) }}</span> {{ t(selected().cue) }}
+      </p>
+    </div>
   </div>
+</section>
 
-  <div class="selling-modes">
-    <h2>{{ t(['Who supplies your products?', 'من يوفّر منتجات متجرك؟']) }}</h2>
-    <div>
-      <h3>{{ t(['I sell my own stock', 'أبيع من مخزوني']) }}</h3>
-      <p>
-        {{
-          t([
-            'An independent store gives your team one catalog to maintain and one order list to fulfill.',
-            'في المتجر المستقل، يدير فريقك كتالوج المنتجات ويتولى تجهيز طلبات العملاء.',
-          ])
-        }}
-      </p>
-      <a class="library-link" [href]="'/' + lang() + '/join?mode=1'">{{ t(['Apply for an independent store', 'اطلب فتح متجر مستقل']) }} {{ t(['→', '←']) }}</a>
-    </div>
-    <div>
-      <h3>{{ t(['I also host other sellers', 'أستضيف بائعين آخرين أيضًا']) }}</h3>
-      <p>
-        {{
-          t([
-            'A marketplace adds seller approval, commissions and separate order and settlement records for each seller.',
-            'تتيح باقة السوق اعتماد البائعين واحتساب العمولات وتخصيص سجل للطلبات والتسويات لكل بائع.',
-          ])
-        }}
-      </p>
-      <a class="library-link" [href]="'/' + lang() + '/join?mode=2'">{{ t(['Apply for a marketplace', 'اطلب فتح سوق متعدد البائعين']) }} {{ t(['→', '←']) }}</a>
-    </div>
-    <a [href]="'/' + lang() + '/plans'"
-      >{{ t(['Compare packages', 'قارن الباقات']) }}
+<section class="field-guide feature-wrap" aria-labelledby="guide-heading">
+  <div class="guide-intro">
+    <h2 id="guide-heading">{{ t(selected().headline) }}</h2>
+    <a class="text-link" [href]="guide()"
+      >{{ t(['All features in this workspace', 'كل مزايا هذه الواجهة']) }}
       <span aria-hidden="true">{{ t(['→', '←']) }}</span></a
     >
+  </div>
+  <ul class="guide-list">
+    @for (item of selected().guides; track item.screen) {
+      <li>
+        <a [href]="guide(item.screen)">
+          <span
+            ><strong>{{ t(item.title) }}</strong
+            ><small>{{ t(item.detail) }}</small></span
+          >
+          <span class="guide-arrow" aria-hidden="true">{{ t(['→', '←']) }}</span>
+        </a>
+      </li>
+    }
+  </ul>
+</section>
+
+<section class="selling-section" aria-labelledby="selling-heading">
+  <div class="selling-spread feature-wrap">
+    <figure class="catalog-plate">
+      <img src="/tour-teabowl.jpg" width="820" height="556" alt="" loading="lazy" />
+      <figcaption>
+        <span
+          >{{ t(['Stoneware tea bowl', 'وعاء شاي خزفي'])
+          }}<small>{{ t(['From the sample catalog', 'من الكتالوج التجريبي']) }}</small></span
+        >
+        <bdi dir="ltr">CDR-018</bdi>
+      </figcaption>
+    </figure>
+    <div class="selling-copy">
+      <h2 id="selling-heading">{{ t(['Who sells in your store?', 'من سيبيع في متجرك؟']) }}</h2>
+      <div class="store-model">
+        <h3>{{ t(['Your team', 'فريقك']) }}</h3>
+        <p>
+          {{
+            t([
+              'Sell your own products under your name. Your team manages the catalog, stock and customer orders.',
+              'بِع منتجاتك باسمك. يدير فريقك الكتالوج والمخزون وطلبات العملاء.',
+            ])
+          }}
+        </p>
+        <a class="text-link" [href]="'/' + lang() + '/join?mode=1'"
+          >{{ t(['Apply for a store', 'اطلب فتح متجر']) }}
+          <span aria-hidden="true">{{ t(['→', '←']) }}</span></a
+        >
+      </div>
+      <div class="store-model">
+        <h3>{{ t(['Your team and independent sellers', 'فريقك وبائعون مستقلون']) }}</h3>
+        <p>
+          {{
+            t([
+              'Invite other sellers into your marketplace. Each handles their own orders and can see their earnings after commission.',
+              'ادعُ بائعين للانضمام إلى سوقك. يتابع كل بائع طلباته ويراجع صافي مستحقاته بعد خصم العمولة.',
+            ])
+          }}
+        </p>
+        <a class="text-link" [href]="'/' + lang() + '/join?mode=2'"
+          >{{ t(['Apply for a marketplace', 'اطلب فتح سوق']) }}
+          <span aria-hidden="true">{{ t(['→', '←']) }}</span></a
+        >
+      </div>
+      <a class="price-link" [href]="'/' + lang() + '/plans'"
+        >{{ t(['Compare plans', 'قارن الباقات']) }}
+        <span aria-hidden="true">{{ t(['→', '←']) }}</span></a
+      >
+    </div>
   </div>
 </section>

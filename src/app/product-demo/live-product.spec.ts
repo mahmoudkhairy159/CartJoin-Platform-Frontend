@@ -1,0 +1,101 @@
+import { type ComponentFixture, TestBed } from '@angular/core/testing';
+import { LiveProduct } from './live-product';
+import { guestDemo, type Frame } from './product-demo-client';
+
+describe('Guest tour input', () => {
+  let fixture: ComponentFixture<LiveProduct>;
+  let viewer: LiveProduct;
+  let frame: Frame;
+
+  beforeEach(async () => {
+    frame = {
+      id: 'demo', title: 'Products', path: '/products', width: 720, height: 460,
+      image: 'data:image/png;base64,AA==', actions: [], canBack: true, textField: null,
+    };
+    vi.stubGlobal('Image', class { src = ''; decode() { return Promise.resolve(); } });
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(frame.width);
+    vi.spyOn(Element.prototype, 'clientHeight', 'get').mockReturnValue(frame.height);
+    vi.spyOn(guestDemo, 'open').mockResolvedValue(frame);
+    vi.spyOn(guestDemo, 'release').mockImplementation(() => {});
+    fixture = TestBed.createComponent(LiveProduct);
+    viewer = fixture.componentInstance;
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(viewer.ready()).toBe(true));
+  });
+
+  afterEach(() => {
+    fixture.destroy();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  it('shows the composer only for a remote text field, including an unnamed field', async () => {
+    const action = vi.spyOn(guestDemo, 'action');
+    const composer = () => fixture.nativeElement.querySelector('.field-composer');
+    expect(composer()).toBeNull();
+
+    action.mockResolvedValueOnce({ ...frame, textField: '' });
+    await viewer.send({ type: 'activate', id: '1' });
+    fixture.detectChanges();
+    expect(composer()?.querySelector('label')?.textContent).toContain('Selected field');
+    viewer.inputText.set('draft');
+
+    action.mockResolvedValueOnce({ ...frame, textField: 'Product name' });
+    await viewer.send({ type: 'click', x: .4, y: .5 });
+    fixture.detectChanges();
+    expect(composer()?.querySelector('label')?.textContent).toContain('Product name');
+    expect(viewer.inputText()).toBe('');
+
+    action.mockResolvedValueOnce(frame);
+    await viewer.send({ type: 'home' });
+    fixture.detectChanges();
+    expect(composer()).toBeNull();
+  });
+
+  it('lets the IME finish before inserting text, then forwards a deliberate Enter', async () => {
+    frame = { ...frame, textField: 'بحث' };
+    const action = vi.spyOn(guestDemo, 'action').mockResolvedValue(frame);
+    await viewer.send({ type: 'activate', id: '1' });
+    action.mockClear();
+    viewer.inputText.set('وعاء');
+
+    const composing = new KeyboardEvent('keydown', { key: 'Enter', isComposing: true, cancelable: true });
+    await viewer.submitText(composing);
+    expect(composing.defaultPrevented).toBe(false);
+    expect(action).not.toHaveBeenCalled();
+    expect(viewer.inputText()).toBe('وعاء');
+
+    await viewer.submitText();
+    expect(viewer.inputText()).toBe('');
+    await viewer.submitText();
+    expect(action.mock.calls.map(([, command]) => command)).toEqual([
+      { type: 'text', text: 'وعاء' },
+      { type: 'key', key: 'Enter' },
+    ]);
+  });
+
+  it('finishes buffered characters and editing keys in order before leaving the field', async () => {
+    frame = { ...frame, textField: 'Search' };
+    const action = vi.spyOn(guestDemo, 'action').mockResolvedValue(frame);
+    await viewer.send({ type: 'activate', id: '1' });
+    action.mockClear();
+
+    let releaseText!: (updated: Frame) => void;
+    action.mockImplementationOnce(() => new Promise<Frame>((resolve) => { releaseText = resolve; }));
+    for (const key of ['a', 'b', 'Backspace', 'Enter']) {
+      viewer.key(new KeyboardEvent('keydown', { key, cancelable: true }));
+    }
+    const leaving = viewer.send({ type: 'back' });
+    expect(action.mock.calls.map(([, command]) => command)).toEqual([{ type: 'text', text: 'ab' }]);
+
+    releaseText(frame);
+    await leaving;
+    expect(action.mock.calls.map(([, command]) => command)).toEqual([
+      { type: 'text', text: 'ab' },
+      { type: 'key', key: 'Backspace' },
+      { type: 'key', key: 'Enter' },
+      { type: 'back' },
+    ]);
+  });
+});

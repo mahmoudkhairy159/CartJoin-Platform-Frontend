@@ -90,10 +90,9 @@ export class LiveProduct implements OnDestroy {
   private wheelTimer: ReturnType<typeof setTimeout> | undefined;
   private wheelDelta = { dx: 0, dy: 0, x: 0.5, y: 0.5 };
   private touchStart: { x: number; y: number } | null = null;
-  private typed = '';
+  private readonly pendingInput: Extract<Command, { type: 'text' | 'key' }>[] = [];
   private typingTimer: ReturnType<typeof setTimeout> | undefined;
-  private typingInFlight = false;
-  private afterTyping = '';
+  private sendingInput: Promise<void> | null = null;
 
   constructor() {
     effect(() => {
@@ -127,8 +126,9 @@ export class LiveProduct implements OnDestroy {
         const w = surface.clientWidth,
           h = surface.clientHeight;
         if (!w || !h) return;
-        const overviewWidth = Number(getComputedStyle(surface).getPropertyValue('--demo-overview-width'));
-        const targetWidth = !expanded && dashboard && w >= 600 ? Math.max(w, overviewWidth) : w;
+        const property = dashboard ? '--demo-overview-width' : '--demo-storefront-overview-width';
+        const overviewWidth = Number(getComputedStyle(surface).getPropertyValue(property));
+        const targetWidth = !expanded && w >= 600 ? Math.max(w, overviewWidth) : w;
         const targetHeight = Math.round(h * targetWidth / w);
         const scale = Math.min(1, 2560 / targetWidth, 2560 / targetHeight, Math.sqrt(4096000 / (targetWidth * targetHeight)));
         const width = Math.max(320, Math.floor(targetWidth * scale)),
@@ -206,9 +206,8 @@ export class LiveProduct implements OnDestroy {
     this.revision++;
     this.clearWheel();
     clearTimeout(this.typingTimer);
-    this.typed = '';
-    this.afterTyping = '';
-    this.typingInFlight = false;
+    this.pendingInput.length = 0;
+    this.sendingInput = null;
     if (this.session) {
       guestDemo.release(this.session);
       this.session = null;
@@ -246,6 +245,12 @@ export class LiveProduct implements OnDestroy {
     this.clearWheel();
   }
   async send(command: Command) {
+    const revision = this.revision;
+    // Finish text for the current field before a click or shortcut moves the remote focus.
+    if (this.pendingInput.length || this.sendingInput) await this.flushInput();
+    return revision === this.revision && this.dispatch(command);
+  }
+  private async dispatch(command: Command) {
     const session = this.session,
       revision = this.revision;
     if (!session || !this.ready()) return false;
@@ -256,6 +261,11 @@ export class LiveProduct implements OnDestroy {
       if (revision !== this.revision) return false;
       await decodeFrame(result);
       if (revision !== this.revision) return false;
+      const previous = this.frame();
+      if (previous?.path !== result.path || previous?.textField !== result.textField ||
+          command.type === 'click' || command.type === 'activate') {
+        this.inputText.set('');
+      }
       this.frame.set(result);
       return true;
     } catch {
@@ -265,7 +275,7 @@ export class LiveProduct implements OnDestroy {
       if (revision === this.revision) this.busy.set(false);
     }
   }
-  tap(event: MouseEvent) {
+  async tap(event: MouseEvent) {
     if (!this.ready() || this.selectMenu()) return;
     const surface = event.currentTarget as HTMLElement;
     const image = surface.querySelector('img');
@@ -275,12 +285,15 @@ export class LiveProduct implements OnDestroy {
       y = (event.clientY - r.top) / r.height;
     if (x < 0 || x > 1 || y < 0 || y > 1) return;
     surface.focus({ preventScroll: true });
-    void this.send({ type: 'click', x, y });
+    const touch = 'pointerType' in event && event.pointerType === 'touch';
+    if (await this.send({ type: 'click', x, y }) && touch && this.canType()) {
+      this.focusEditorOrScreen();
+    }
   }
   key(event: KeyboardEvent) {
     if (
       this.selectMenu() ||
-      (!this.ready() && !this.typingInFlight) ||
+      (!this.ready() && !this.sendingInput) ||
       event.defaultPrevented ||
       event.isComposing ||
       event.altKey ||
@@ -290,9 +303,7 @@ export class LiveProduct implements OnDestroy {
       return;
     if (event.key.length === 1 && this.canType()) {
       event.preventDefault();
-      this.typed = (this.typed + event.key).slice(0, 240);
-      clearTimeout(this.typingTimer);
-      this.typingTimer = setTimeout(() => void this.flushTyping(), 120);
+      this.queueText(event.key);
       return;
     }
     if (
@@ -313,31 +324,41 @@ export class LiveProduct implements OnDestroy {
       ].includes(event.key)
     ) {
       event.preventDefault();
-      if (this.typed || this.typingInFlight) {
-        this.afterTyping = event.key;
-        void this.flushTyping();
-      } else void this.send({ type: 'key', key: event.key === ' ' ? 'Space' : event.key });
+      this.pendingInput.push({ type: 'key', key: event.key === ' ' ? 'Space' : event.key });
+      void this.flushInput();
     }
   }
-  private async flushTyping() {
-    if (!this.ready() || this.typingInFlight) return;
+  paste(event: ClipboardEvent) {
+    const text = event.clipboardData?.getData('text/plain');
+    if (!text || !this.canType() || (!this.ready() && !this.sendingInput)) return;
+    event.preventDefault();
+    this.queueText(text.slice(0, 240));
+  }
+  private queueText(text: string) {
+    const last = this.pendingInput.at(-1);
+    if (last?.type === 'text' && last.text.length + text.length <= 240) last.text += text;
+    else this.pendingInput.push({ type: 'text', text });
     clearTimeout(this.typingTimer);
-    const text = this.typed,
-      revision = this.revision;
-    this.typed = '';
-    if (text) {
-      this.typingInFlight = true;
-      await this.send({ type: 'text', text });
-      if (revision !== this.revision) return;
-      this.typingInFlight = false;
-    }
-    if (this.typed) {
-      void this.flushTyping();
-      return;
-    }
-    const key = this.afterTyping;
-    this.afterTyping = '';
-    if (key) void this.send({ type: 'key', key });
+    this.typingTimer = setTimeout(() => void this.flushInput(), 120);
+  }
+  private flushInput(): Promise<void> {
+    clearTimeout(this.typingTimer);
+    if (this.sendingInput) return this.sendingInput;
+    const revision = this.revision;
+    const drain = async () => {
+      while (this.pendingInput.length && this.ready() && this.revision === revision) {
+        const command = this.pendingInput.shift()!;
+        if (!await this.dispatch(command)) break;
+      }
+    };
+    this.sendingInput = drain().finally(() => {
+      if (revision === this.revision) this.sendingInput = null;
+    });
+    return this.sendingInput;
+  }
+  scrollScreen(direction: -1 | 1) {
+    const distance = Math.round((this.frame()?.height ?? 600) * 0.75);
+    return this.send({ type: 'scroll', dy: direction * Math.min(1100, distance) });
   }
   wheel(event: WheelEvent) {
     if (!this.ready() || event.ctrlKey || event.metaKey || (!event.deltaY && !event.deltaX)) return;
@@ -384,11 +405,16 @@ export class LiveProduct implements OnDestroy {
     });
   }
   async pickAction(id: string) {
-    await this.send({ type: 'activate', id });
-    if (this.ready() && !this.selectMenu()) {
-      const selector = this.expanded() ? '.expanded-panel .frame' : '.inline-screen .frame';
-      this.host.nativeElement.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
-    }
+    if (await this.send({ type: 'activate', id }) && !this.selectMenu()) this.focusEditorOrScreen();
+  }
+  private focusEditorOrScreen() {
+    requestAnimationFrame(() => {
+      const container = this.host.nativeElement;
+      const panel = this.expanded() ? container.querySelector('.expanded-panel[open]') : container;
+      const editor = panel?.querySelector<HTMLInputElement>('.field-composer input');
+      if (editor && this.canType()) editor.focus();
+      else panel?.querySelector<HTMLElement>('.frame')?.focus({ preventScroll: true });
+    });
   }
   chooseOption(id: string) {
     if (!this.selectMenu()?.items.some((item) => item.id === id && !item.disabled)) return;
@@ -399,13 +425,14 @@ export class LiveProduct implements OnDestroy {
     event.stopPropagation();
     void this.send({ type: 'key', key: 'Escape' });
   }
-  async submitText(event: Event) {
-    event.preventDefault();
+  async submitText(event?: Event) {
+    // The IME owns Enter until the visitor has confirmed the composition.
+    if (event instanceof KeyboardEvent && (event.isComposing || event.keyCode === 229)) return;
+    event?.preventDefault();
+    if (!this.ready() || !this.canType() || this.selectMenu()) return;
     const text = this.inputText();
-    if (!this.ready() || !this.canType() || !text) return;
-    if (await this.send({ type: 'text', text }) && this.inputText() === text) {
-      this.inputText.set('');
-    }
+    const sent = await this.send(text ? { type: 'text', text } : { type: 'key', key: 'Enter' });
+    if (sent && this.inputText() === text) this.inputText.set('');
   }
   enlarge(dialog: HTMLDialogElement) {
     dialog.showModal();

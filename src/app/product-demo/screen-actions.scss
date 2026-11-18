@@ -43,6 +43,22 @@ button {
   font-weight: 550;
   white-space: nowrap;
 }
+@container product-viewer (max-width: 335px) {
+  .actions-trigger {
+    position: relative;
+    inline-size: 44px;
+    min-block-size: 44px;
+    padding: 0;
+  }
+  .actions-trigger .trigger-label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 .actions-trigger svg {
   color: #786448;
 }
