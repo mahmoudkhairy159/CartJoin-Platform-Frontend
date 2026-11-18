@@ -1,0 +1,11 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+Narrow the list first. Use tenant, filter and search controls to locate the intended record. Confirm the context before opening it.
+
+00:00:07.000 --> 00:00:16.000
+Distinguish order and invoice. The order number identifies fulfillment; the invoice identifies the purchase document. One invoice can link several orders.
+
+00:00:16.000 --> 00:00:25.000
+Check who owns the order. Tenant and vendor columns explain where the order belongs. Tenant-owned goods may show Tenant / platform-owned instead of a vendor.
+

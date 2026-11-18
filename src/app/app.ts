@@ -1,3 +1,8 @@
+import { FeatureStory } from './features/feature-story';
+import { LiveProduct } from './product-demo/live-product';
+import { PlanPicker } from './pricing/plan-picker';
+import { Workspace } from './guides/workspace';
+
 import { Component, computed, signal, inject, HostListener } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -5,26 +10,82 @@ import pageMeta from './page-meta.json';
 import { publicPageStructuredData } from './page-structured-data.mjs';
 import { PlatformApi, Plan } from './platform-api';
 
-type Page = 'home' | 'plans' | 'join' | 'discover' | 'features' | 'status' | 'account';
-const pages: Page[] = ['home', 'plans', 'join', 'discover', 'features', 'status', 'account'];
+type Page = 'home' | 'plans' | 'join' | 'discover' | 'features' | 'status' | 'account' | 'workspace';
+const pages: Page[] = [
+  'home',
+  'plans',
+  'join',
+  'discover',
+  'features',
+  'status',
+  'account',
+  'workspace',
+];
 
-@Component({selector:'app-root', imports:[FormsModule], templateUrl:'./app.html'})
+@Component({
+  selector: 'app-root',
+  imports: [FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory],
+  templateUrl: './app.html',
+})
 export class App {
-  readonly language = signal<'en'|'ar'>('en');
+  demo(screen: string) {
+    return '/' + this.language() + '/workspace#' + screen;
+  }
+  readonly homeFeatures = [
+    {
+      route: 'tenant/products',
+      en: 'Add a product in every size and color',
+      ar: 'أضف منتجك بمقاساته وألوانه',
+      description:
+        'Set the price, add the sizes or colors you sell and enter the quantity you have for each. Shoppers can see what’s available before they order.',
+      translation:
+        'حدّد السعر، وأضف المقاسات أو الألوان المتاحة لديك والكمية من كل خيار، ليرى العميل ما يمكنه طلبه.',
+      action: 'See a product listing',
+      actionAr: 'شاهد صفحة المنتج',
+    },
+    {
+      route: 'tenant/orders',
+      en: 'See which orders need packing',
+      ar: 'اعرف أيّ الطلبات ينتظر التجهيز',
+      description:
+        'Open an order to see what the customer bought, whether they’ve paid and what still needs to ship. Follow any return from the same order.',
+      translation:
+        'افتح الطلب لتعرف ماذا اشترى العميل، وهل دفع، وما الذي ينتظر الشحن. وإذا طلب إرجاع منتج، يمكنك متابعته من الطلب نفسه.',
+      action: 'Open a sample order',
+      actionAr: 'افتح طلبًا تجريبيًا',
+    },
+    {
+      route: 'vendor/settlements',
+      en: 'Show each seller what they’ve earned',
+      ar: 'وضّح لكل بائع قيمة مستحقاته',
+      description:
+        'When several sellers share your marketplace, each can check their sales, your commission and the amount due to them.',
+      translation:
+        'عندما تفتح سوقك لعدة بائعين، يستطيع كل بائع مراجعة مبيعاته وعمولة المتجر والمبلغ المستحق له.',
+      action: 'See a seller statement',
+      actionAr: 'اطّلع على كشف حساب بائع',
+    },
+  ];
+  readonly menuOpen = signal(false);
+  readonly language = signal<'en' | 'ar'>('en');
   readonly arabic = computed(() => this.language() === 'ar');
   readonly view = signal<Page>('home');
-  private readonly api=inject(PlatformApi);
-  readonly plans=signal<Plan[]>([]);
-  readonly plansLoading=signal(false);
-  readonly planError=signal(false);
-  readonly receipt=signal('');
+  private readonly api = inject(PlatformApi);
+  readonly plans = signal<Plan[]>([]);
+  readonly plansLoading = signal(false);
+  readonly planError = signal(false);
+  readonly receipt = signal('');
   readonly submitted = signal(false);
-  selectedPlan:number|null=null;
-  private applicationKey=crypto.randomUUID();
-  private lastApplicationPayload='';
+  selectedPlan: number | null = null;
+  private applicationKey = crypto.randomUUID();
+  private lastApplicationPayload = '';
   readonly error = signal('');
   readonly busy = signal(false);
-  businessName = ''; ownerName = ''; phone = ''; email = ''; mode = 1;
+  businessName = '';
+  ownerName = '';
+  phone = '';
+  email = '';
+  mode = 1;
   readonly step = signal(1);
   readonly statusResult = signal<number | null>(null);
   readonly lookupError = signal('');
@@ -40,21 +101,25 @@ export class App {
   private token = '';
   constructor() {
     this.syncRoute();
-    try { this.token = sessionStorage.getItem(this.storageKey) ?? ''; } catch { /* Storage may be disabled. */ }
+    try {
+      this.token = sessionStorage.getItem(this.storageKey) ?? '';
+    } catch {
+      /* Storage may be disabled. */
+    }
     if (this.token) {
       this.api.session(this.token).subscribe({
-        next: r => this.customer.set(r.data.name),
+        next: (r) => this.customer.set(r.data.name),
         error: () => this.clearSession(),
       });
     }
   }
-  previousStep = (step: number) => Math.max(1, step-1);
+  previousStep = (step: number) => Math.max(1, step - 1);
   selectedPlanName(): string {
-    const plan = this.plans().find(item => item.id === this.selectedPlan);
+    const plan = this.plans().find((item) => item.id === this.selectedPlan);
     return plan ? this.planName(plan) : this.text('Help me choose', 'ساعدني على الاختيار');
   }
   advance(): void {
-    if (this.step() < 3) this.step.update(step => step + 1);
+    if (this.step() < 3) this.step.update((step) => step + 1);
     else this.submit();
   }
   lookup(): void {
@@ -63,33 +128,65 @@ export class App {
     this.lookupError.set('');
     this.lookupBusy.set(true);
     this.api.applicationStatus(this.reference.trim(), this.verificationPhone.trim()).subscribe({
-      next: r => { this.statusResult.set(r.data.status); this.lookupBusy.set(false); },
+      next: (r) => {
+        this.statusResult.set(r.data.status);
+        this.lookupBusy.set(false);
+      },
       error: (e: HttpErrorResponse) => {
         this.lookupBusy.set(false);
-        this.lookupError.set(e.status === 404
-          ? this.text('Check your reference and the phone used to apply.', 'راجع المرجع ورقم الهاتف المستخدم في الطلب.')
-          : this.text('Unable to check the application. Try again shortly.', 'تعذر التحقق من الطلب. أعد المحاولة بعد قليل.'));
+        this.lookupError.set(
+          e.status === 404
+            ? this.text(
+                'Check your reference and the phone used to apply.',
+                'راجع المرجع ورقم الهاتف المستخدم في الطلب.',
+              )
+            : this.text(
+                'Unable to check the application. Try again shortly.',
+                'تعذر التحقق من الطلب. أعد المحاولة بعد قليل.',
+              ),
+        );
       },
     });
   }
   statusLabel(value: number): string {
-    return [this.text('Submitted','تم التقديم'),this.text('Under review','قيد المراجعة'),
-      this.text('Approved','موافق عليه'),this.text('Declined','مرفوض'),this.text('Store provisioned','تم تجهيز المتجر')][value-1] ?? this.text('Contact support','تواصل مع الدعم');
+    return (
+      [
+        this.text('Submitted', 'تم التقديم'),
+        this.text('Under review', 'قيد المراجعة'),
+        this.text('Approved', 'موافق عليه'),
+        this.text('Declined', 'مرفوض'),
+        this.text('Store provisioned', 'تم تجهيز المتجر'),
+      ][value - 1] ?? this.text('Contact support', 'تواصل مع الدعم')
+    );
   }
   signIn(): void {
     if (this.authBusy()) return;
     this.authBusy.set(true);
     this.authError.set('');
     this.api.login(this.identity.trim(), this.password).subscribe({
-      next: r => {
+      next: (r) => {
         this.token = r.data.token;
-        try { sessionStorage.setItem(this.storageKey, this.token); } catch { /* Keep the session in memory. */ }
-        this.customer.set(r.data.name); this.password=''; this.identity=''; this.authBusy.set(false);
+        try {
+          sessionStorage.setItem(this.storageKey, this.token);
+        } catch {
+          /* Keep the session in memory. */
+        }
+        this.customer.set(r.data.name);
+        this.password = '';
+        this.identity = '';
+        this.authBusy.set(false);
       },
       error: (e: HttpErrorResponse) => {
-        this.authBusy.set(false); this.password='';
-        this.authError.set(e.status === 429 ? this.text('Wait a moment before trying again.','انتظر قليلًا قبل المحاولة مجددًا.')
-          : this.text('Unable to sign in. Check your details or use account recovery in your store.','تعذر تسجيل الدخول. تحقق من بياناتك أو استخدم استعادة الحساب في متجرك.'));
+        this.authBusy.set(false);
+        this.password = '';
+        this.authError.set(
+          e.status === 429
+            ? this.text('Wait a moment before trying again.', 'انتظر قليلًا قبل المحاولة مجددًا.')
+            : this.text(
+                'Unable to sign in. Check your details or use account recovery in your store.',
+                'تعذر تسجيل الدخول. تحقق من بياناتك أو استخدم استعادة الحساب في متجرك.',
+              ),
+        );
       },
     });
   }
@@ -97,17 +194,32 @@ export class App {
     if (this.authBusy()) return;
     this.authBusy.set(true);
     this.api.logout(this.token).subscribe({
-      next: () => { this.clearSession(); this.authBusy.set(false); },
+      next: () => {
+        this.clearSession();
+        this.authBusy.set(false);
+      },
       error: (e: HttpErrorResponse) => {
         this.authBusy.set(false);
         if (e.status === 401) this.clearSession();
-        else this.authError.set(this.text('Sign-out did not finish. Please retry.', 'تعذر إكمال تسجيل الخروج. أعد المحاولة.'));
+        else
+          this.authError.set(
+            this.text(
+              'Sign-out did not finish. Please retry.',
+              'تعذر إكمال تسجيل الخروج. أعد المحاولة.',
+            ),
+          );
       },
     });
   }
   private clearSession(): void {
-    this.customer.set(''); this.token=''; this.authError.set('');
-    try { sessionStorage.removeItem(this.storageKey); } catch { /* Storage may be disabled. */ }
+    this.customer.set('');
+    this.token = '';
+    this.authError.set('');
+    try {
+      sessionStorage.removeItem(this.storageKey);
+    } catch {
+      /* Storage may be disabled. */
+    }
   }
   private updateMetadata(): void {
     const page = this.view();
@@ -122,49 +234,143 @@ export class App {
         schema.id = 'cartjoin-page-schema';
         document.head.append(schema);
       }
-      schema.textContent = JSON.stringify(publicPageStructuredData(metadata.title, metadata.description, this.language(), location.origin + this.path(page)));
+      schema.textContent = JSON.stringify(
+        publicPageStructuredData(
+          metadata.title,
+          metadata.description,
+          this.language(),
+          location.origin + this.path(page),
+        ),
+      );
     } else {
       schema?.remove();
     }
-    const values = {description:metadata.description, robots:isPublic ? 'index,follow' : 'noindex,follow', 'og:title':document.title,
-      'og:description':metadata.description, 'og:url':location.origin+this.path(page), 'og:locale':this.arabic()?'ar_EG':'en_US'};
+    const values = {
+      description: metadata.description,
+      robots: isPublic ? 'index,follow' : 'noindex,follow',
+      'og:title': document.title,
+      'og:description': metadata.description,
+      'og:url': location.origin + this.path(page),
+      'og:locale': this.arabic() ? 'ar_EG' : 'en_US',
+    };
     for (const [key, value] of Object.entries(values)) {
       const attr = key.startsWith('og:') ? 'property' : 'name';
       let element = document.head.querySelector<HTMLMetaElement>(`meta[${attr}="${key}"]`);
-      if (!element) { element = document.createElement('meta'); element.setAttribute(attr, key); document.head.append(element); }
+      if (!element) {
+        element = document.createElement('meta');
+        element.setAttribute(attr, key);
+        document.head.append(element);
+      }
       element.content = value;
     }
-    for (const locale of ['en','ar',null]) {
-      const selector=locale?'link[rel="alternate"][hreflang="'+locale+'"]':'link[rel="canonical"]';
-      let el=document.head.querySelector<HTMLLinkElement>(selector);
-      if(!el){el=document.createElement('link'); document.head.append(el);}
-      el.rel=locale?'alternate':'canonical'; if(locale)el.hreflang=locale;
-      el.href=location.origin+'/'+(locale??this.language())+(page==='home'?'':'/'+page);
+    for (const locale of ['en', 'ar', null]) {
+      const selector = locale
+        ? 'link[rel="alternate"][hreflang="' + locale + '"]'
+        : 'link[rel="canonical"]';
+      let el = document.head.querySelector<HTMLLinkElement>(selector);
+      if (!el) {
+        el = document.createElement('link');
+        document.head.append(el);
+      }
+      el.rel = locale ? 'alternate' : 'canonical';
+      if (locale) el.hreflang = locale;
+      el.href =
+        location.origin + '/' + (locale ?? this.language()) + (page === 'home' ? '' : '/' + page);
     }
   }
-  @HostListener('window:popstate') syncRoute():void{
-    const segments=location.pathname.split('/').filter(Boolean);const locale=segments[0];
-    if(locale==='en'||locale==='ar')this.language.set(segments.shift() as 'en'|'ar');
-    this.applyLanguage();const path=segments[0]??'home';
-    this.view.set(pages.includes(path as Page) ? path as Page : 'home');
+  @HostListener('window:popstate') syncRoute(): void {
+    const segments = location.pathname.split('/').filter(Boolean);
+    const docs = segments[0] === 'docs';
+    if (docs) segments.shift();
+    const locale = segments[0];
+    if (locale === 'en' || locale === 'ar') this.language.set(segments.shift() as 'en' | 'ar');
+    this.applyLanguage();
+    const path = docs ? 'workspace' : (segments[0] ?? 'home');
+    this.view.set(pages.includes(path as Page) ? (path as Page) : 'home');
     this.updateMetadata();
-    if(this.view()==='plans'||this.view()==='join')this.loadPlans();
+    if (['plans', 'join', 'home'].includes(this.view())) this.loadPlans();
   }
-  private applyLanguage():void{document.documentElement.lang=this.language();document.documentElement.dir=this.arabic()?'rtl':'ltr';document.title=this.text('CartJoin — your store, your next chapter','CartJoin — متجرك وخطوتك القادمة');}
-  path(view:Page):string{return '/'+this.language()+(view==='home'?'':'/'+view);}
-  loadPlans():void{this.plansLoading.set(true);this.planError.set(false);this.api.plans().subscribe({next:r=>{this.plans.set(r.data);this.plansLoading.set(false);},error:()=>{this.planError.set(true);this.plansLoading.set(false);}});}
-  planName(plan:Plan):string{return plan.translations[this.language()]?.name??plan.name;}
-  choosePlan(plan:Plan):void{this.selectedPlan=plan.id;this.mode=plan.marketplace_enabled?2:1;this.navigate('join');}
-  submit():void{
-    if(this.busy()||this.submitted())return;
-    this.busy.set(true);this.error.set('');
-    const payload={business_name:this.businessName.trim(),owner_name:this.ownerName.trim(),phone:this.phone.trim(),...(this.email.trim()?{email:this.email.trim()}:{}),requested_mode:this.mode,...(this.selectedPlan?{plan_id:this.selectedPlan}:{})};
-    const serialized=JSON.stringify(payload);if(this.lastApplicationPayload&&this.lastApplicationPayload!==serialized)this.applicationKey=crypto.randomUUID();this.lastApplicationPayload=serialized;
-    this.api.apply({...payload,idempotency_key:this.applicationKey}).subscribe({
-      next:r=>{this.receipt.set(r.data.reference);this.submitted.set(true);this.busy.set(false);},
-      error:()=>{this.error.set(this.text('We could not submit your application. Check your details and retry. Your retry uses the same request reference to prevent duplicates.','تعذر إرسال طلبك. راجع البيانات وأعد المحاولة. نستخدم مرجع الطلب نفسه لمنع تكرار التسجيل.'));this.busy.set(false);}});
+  private applyLanguage(): void {
+    document.documentElement.lang = this.language();
+    document.documentElement.dir = this.arabic() ? 'rtl' : 'ltr';
+    document.title = this.text(
+      'CartJoin — your store, your next chapter',
+      'CartJoin — متجرك وخطوتك القادمة',
+    );
   }
-  text(en:string, ar:string):string { return this.arabic() ? ar : en; }
-  switchLanguage():void { this.language.update(v=>v==='en'?'ar':'en');this.applyLanguage();history.replaceState({},'',this.path(this.view()));this.updateMetadata(); }
-  navigate(view:Page):void { this.view.set(view); history.pushState({},'',this.path(view));this.updateMetadata();if(view==='plans'||view==='join')this.loadPlans(); window.scrollTo({top:0,behavior:'smooth'}); }
+  path(view: Page): string {
+    return '/' + this.language() + (view === 'home' ? '' : '/' + view);
+  }
+  loadPlans(): void {
+    this.plansLoading.set(true);
+    this.planError.set(false);
+    this.api.plans().subscribe({
+      next: (r) => {
+        this.plans.set(r.data);
+        this.plansLoading.set(false);
+      },
+      error: () => {
+        this.planError.set(true);
+        this.plansLoading.set(false);
+      },
+    });
+  }
+  planName(plan: Plan): string {
+    return plan.translations[this.language()]?.name ?? plan.name;
+  }
+  choosePlan(plan: Plan): void {
+    this.selectedPlan = plan.id;
+    this.mode = plan.marketplace_enabled ? 2 : 1;
+    this.navigate('join');
+  }
+  submit(): void {
+    if (this.busy() || this.submitted()) return;
+    this.busy.set(true);
+    this.error.set('');
+    const payload = {
+      business_name: this.businessName.trim(),
+      owner_name: this.ownerName.trim(),
+      phone: this.phone.trim(),
+      ...(this.email.trim() ? { email: this.email.trim() } : {}),
+      requested_mode: this.mode,
+      ...(this.selectedPlan ? { plan_id: this.selectedPlan } : {}),
+    };
+    const serialized = JSON.stringify(payload);
+    if (this.lastApplicationPayload && this.lastApplicationPayload !== serialized)
+      this.applicationKey = crypto.randomUUID();
+    this.lastApplicationPayload = serialized;
+    this.api.apply({ ...payload, idempotency_key: this.applicationKey }).subscribe({
+      next: (r) => {
+        this.receipt.set(r.data.reference);
+        this.submitted.set(true);
+        this.busy.set(false);
+      },
+      error: () => {
+        this.error.set(
+          this.text(
+            'We could not submit your application. Check your details and retry. Your retry uses the same request reference to prevent duplicates.',
+            'تعذر إرسال طلبك. راجع البيانات وأعد المحاولة. نستخدم مرجع الطلب نفسه لمنع تكرار التسجيل.',
+          ),
+        );
+        this.busy.set(false);
+      },
+    });
+  }
+  text(en: string, ar: string): string {
+    return this.arabic() ? ar : en;
+  }
+  switchLanguage(): void {
+    this.language.update((v) => (v === 'en' ? 'ar' : 'en'));
+    this.applyLanguage();
+    history.replaceState({}, '', this.path(this.view()) + location.search + location.hash);
+    this.updateMetadata();
+  }
+  navigate(view: Page): void {
+    this.menuOpen.set(false);
+    this.view.set(view);
+    history.pushState({}, '', this.path(view));
+    this.updateMetadata();
+    if (['plans', 'join', 'home'].includes(view)) this.loadPlans();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 }

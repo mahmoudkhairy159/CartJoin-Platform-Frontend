@@ -1,42 +1,42 @@
 {
   "home": {
     "en": {
-      "title": "Independent stores and marketplaces",
-      "description": "Run your own catalog or an approved vendor marketplace on CartJoin. Explore packages and apply for a store."
+      "title": "Your online store and marketplace",
+      "description": "Sell under your own name with CartJoin. Let customers shop in Arabic or English, manage orders with your team, and add independent sellers with a marketplace plan."
     },
     "ar": {
-      "title": "متاجر وأسواق مستقلة",
-      "description": "أدر كتالوجك أو سوقًا لبائعين معتمدين على CartJoin. استعرض الباقات وقدم طلب إنشاء متجر."
+      "title": "متجرك الإلكتروني وسوقك",
+      "description": "بِع باسم متجرك مع كارت جوين. دع عملاءك يتسوّقون بالعربية أو الإنجليزية، وتابع الطلبات مع فريقك، وضمّ بائعين مستقلين مع باقة السوق."
     }
   },
   "features": {
     "en": {
-      "title": "Commerce features",
-      "description": "Publish bilingual catalogs and manage inventory, delivery and returns. Marketplace mode adds vendor approval, commissions and settlements."
+      "title": "Storefront, merchant dashboard and seller tools",
+      "description": "Try shopping in a store, preparing an order and checking a seller’s earnings. Explore the tools you and your team will use each day."
     },
     "ar": {
-      "title": "مزايا التجارة",
-      "description": "انشر كتالوجات ثنائية اللغة وأدر المخزون والتوصيل والمرتجعات. يضيف وضع السوق اعتماد البائعين والعمولات والتسويات."
+      "title": "واجهة المتجر ولوحة التاجر وأدوات البائع",
+      "description": "جرّب الشراء من المتجر وتجهيز طلب ومراجعة مستحقات بائع. استكشف الأدوات التي ستستخدمها أنت وفريقك يوميًا."
     }
   },
   "plans": {
     "en": {
       "title": "Plans and pricing",
-      "description": "Compare Store and Marketplace operating modes. Review current published prices, billing cycles, limits and trial terms before applying."
+      "description": "Compare plans for selling your own products or welcoming independent sellers. See the price, trial period and what each plan includes."
     },
     "ar": {
       "title": "الباقات والأسعار",
-      "description": "قارن وضع المتجر بوضع السوق وراجع أسعار الباقات المنشورة ودورات الفوترة والحدود ومدد التجربة قبل التقديم."
+      "description": "قارن بين باقات بيع منتجاتك وباقات ضمّ بائعين مستقلين إلى متجرك. اطّلع على السعر ومدة التجربة والمزايا المشمولة."
     }
   },
   "join": {
     "en": {
-      "title": "Merchant application",
-      "description": "Submit business and contact details, choose an operating mode and review your application."
+      "title": "Apply to open a store",
+      "description": "Tell CartJoin about your business, choose how you’ll sell, and review your store application."
     },
     "ar": {
-      "title": "طلب انضمام تاجر",
-      "description": "قدم بيانات النشاط والتواصل ثم اختر الوضع التجاري وراجع الطلب."
+      "title": "تقدّم لفتح متجر",
+      "description": "عرّف كارت جوين بنشاطك، واختر طريقة البيع المناسبة لك، ثم راجع طلب فتح متجرك."
     }
   },
   "status": {
@@ -52,21 +52,31 @@
   "account": {
     "en": {
       "title": "Customer account",
-      "description": "Sign in with an existing CartJoin customer identity."
+      "description": "Sign in to your existing CartJoin customer account."
     },
     "ar": {
       "title": "حساب العميل",
-      "description": "سجل الدخول باستخدام حسابك الحالي في CartJoin."
+      "description": "سجّل الدخول إلى حسابك الحالي في كارت جوين."
     }
   },
   "discover": {
     "en": {
       "title": "Explore stores",
-      "description": "Discover stores approved for public listing."
+      "description": "Find independent stores in the CartJoin directory and visit their storefronts."
     },
     "ar": {
       "title": "اكتشف المتاجر",
-      "description": "اكتشف المتاجر المعتمدة للظهور في الدليل العام."
+      "description": "تعرّف على المتاجر المستقلة في دليل كارت جوين، وانتقل إلى واجهة المتجر الذي تختاره."
+    }
+  },
+  "workspace": {
+    "en": {
+      "title": "Store guides and tours",
+      "description": "Follow a shopper’s order, practice running a store and see how sellers check their earnings. Explore CartJoin one task at a time."
+    },
+    "ar": {
+      "title": "أدلة المتجر وجولاته",
+      "description": "تتبّع طلب عميل، وجرّب إدارة متجر، وشاهد كيف يراجع البائع مستحقاته. استكشف كارت جوين خطوة بخطوة."
     }
   }
 }

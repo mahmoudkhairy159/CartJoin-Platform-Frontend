@@ -1,0 +1,295 @@
+{
+  "me/get": {
+    "data": {
+      "id": "@number",
+      "name": "@string",
+      "username": "@string",
+      "phone": "@string",
+      "email": "@string",
+      "is_active": "@number",
+      "blocked": "@number",
+      "tenant_id": "@number",
+      "deleted_by_user_at": null,
+      "login_attempts": "@number",
+      "last_failed_login_at": null,
+      "verified_at": "@string",
+      "phone_verified_at": "@string",
+      "pending_phone": null,
+      "image_url": null,
+      "preferable_language": "@string",
+      "dark_mode": "@number",
+      "registered_from": null,
+      "created_at": "@string",
+      "updated_at": "@string",
+      "last_login_at": "@string",
+      "tenant": {
+        "id": "@number",
+        "name": "@string",
+        "email": "@string",
+        "image_url": null
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "storefront/settings": {
+    "data": {
+      "guest_checkout_enabled": "@boolean",
+      "announcement_bar": {
+        "enabled": "@boolean",
+        "text": "@string",
+        "url": "@string"
+      },
+      "branding": {
+        "logo_url": null,
+        "favicon_url": null
+      },
+      "social_links": {
+        "facebook": "@string",
+        "instagram": "@string",
+        "tiktok": "@string",
+        "whatsapp": "@string"
+      },
+      "footer_copyright_text": "@string"
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "cms/navigation-menus/header": {
+    "data": {
+      "id": "@number",
+      "tenant_id": "@number",
+      "location": "@string",
+      "is_active": "@number",
+      "name": "@string",
+      "slug": "@string",
+      "items": [
+        {
+          "id": "@number",
+          "parent_id": null,
+          "label": "@string",
+          "sort_order": "@number",
+          "target": "@string",
+          "is_active": "@number",
+          "link_type": "@number",
+          "link_type_label": "@string",
+          "entity_type": null,
+          "entity_id": null,
+          "url": "@string",
+          "link_target": "@string"
+        }
+      ],
+      "created_at": "@string",
+      "updated_at": "@string"
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "cms/navigation-menus/footer": {
+    "data": {
+      "id": "@number",
+      "tenant_id": "@number",
+      "location": "@string",
+      "is_active": "@number",
+      "name": null,
+      "slug": null,
+      "items": [
+        {
+          "id": "@number",
+          "parent_id": null,
+          "label": "@string",
+          "sort_order": "@number",
+          "target": "@string",
+          "is_active": "@number",
+          "link_type": "@number",
+          "link_type_label": "@string",
+          "entity_type": null,
+          "entity_id": null,
+          "url": "@string",
+          "link_target": "@string"
+        }
+      ],
+      "created_at": "@string",
+      "updated_at": "@string"
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "currencies": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "name": "@string",
+          "code": "@string",
+          "symbol": "@string"
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "wishlist": {
+    "data": {
+      "id": "@number",
+      "tenant_id": "@number",
+      "user_id": "@number",
+      "items_count": "@number",
+      "items": [
+        {
+          "id": "@number",
+          "variant_id": "@number",
+          "added_at": "@string",
+          "is_available": "@boolean",
+          "product": {
+            "id": "@number",
+            "name": "@string",
+            "slug": "@string",
+            "is_active": "@boolean",
+            "image_url": "@string",
+            "vendor": {
+              "id": "@number",
+              "name": "@string"
+            }
+          },
+          "image": "@string",
+          "variant": {
+            "id": "@number",
+            "sku": "@string",
+            "price": "@string",
+            "is_active": "@boolean",
+            "product": {
+              "id": "@number",
+              "is_active": "@boolean"
+            },
+            "image": {
+              "id": null,
+              "url": null
+            }
+          }
+        }
+      ]
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "tenant-branches": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "name": "@string",
+          "slug": "@string",
+          "address": {
+            "id": "@number",
+            "tenant_id": "@number",
+            "branch_id": "@number",
+            "type": "@number",
+            "type_label": "@string",
+            "phone": "@string",
+            "address": "@string",
+            "latitude": "@string",
+            "longitude": "@string",
+            "city_id": "@number",
+            "state_id": "@number",
+            "country_id": "@number",
+            "postal_code": "@string",
+            "city": {
+              "id": "@number",
+              "name": "@string"
+            },
+            "state": {
+              "id": "@number",
+              "name": "@string"
+            },
+            "country": {
+              "id": "@number",
+              "code": "@string",
+              "name": "@string"
+            },
+            "translations": {
+              "ar": {
+                "address": "@string"
+              },
+              "en": {
+                "address": "@string"
+              }
+            },
+            "created_at": "@string",
+            "updated_at": "@string"
+          },
+          "phone": "@string",
+          "email": "@string",
+          "created_at": "@string",
+          "updated_at": "@string"
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "faq-categories": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "name": "@string",
+          "slug": "@string"
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "faqs": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "faq_category_id": "@number",
+          "question": "@string",
+          "answer": "@string",
+          "sort_order": "@number",
+          "faq_category": {
+            "id": "@number",
+            "name": "@string"
+          }
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  }
+}

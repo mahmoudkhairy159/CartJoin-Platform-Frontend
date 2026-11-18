@@ -1,0 +1,8 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:06.000
+My payments. Match a payment to its invoice and check the amount, payment method and current status.
+
+00:00:06.000 --> 00:00:15.000
+Related walkthrough. Customer. Match the purchase, method, amount and recorded state. Awaiting confirmation, pending approval and paid require different next steps; a redirect is not payment proof.
+

@@ -1,0 +1,8 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Payments. Find a payment and check its amount and status.
+
+00:00:04.000 --> 00:00:13.000
+Related walkthrough. Platform admin. Match the purchase, method, amount and recorded state. Awaiting confirmation, pending approval and paid require different next steps; a redirect is not payment proof.
+

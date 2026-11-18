@@ -1,0 +1,1069 @@
+const fs = require('node:fs'),
+  path = require('node:path');
+const { model, dec } = require('./fixtures/model.cjs');
+const { targets, serveBundle } = require('./bundles.cjs');
+const readonlyError = {
+  en: 'This action is outside the sample walkthrough.',
+  ar: 'هذا الإجراء غير متاح ضمن الجولة التجريبية.'
+};
+const currency = {
+  id: 1,
+  code: 'EGP',
+  name: 'EGP',
+  symbol: 'EGP',
+  is_default: true,
+  decimal_places: 2
+};
+function pageOf(rows, p, n) {
+  const per = Math.max(1, Math.min(Number(n) || 15, 200)),
+    page = Math.max(1, Number(p) || 1),
+    total = rows.length,
+    items = rows.slice((page - 1) * per, page * per);
+  const meta = {
+    current_page: page,
+    per_page: per,
+    total,
+    last_page: Math.max(1, Math.ceil(total / per)),
+    from: items.length ? (page - 1) * per + 1 : null,
+    to: items.length ? (page - 1) * per + items.length : null
+  };
+  return { items, data: items, pagination: meta, meta };
+}
+function blankShape(schema, label = '') {
+  if (Array.isArray(schema)) return [];
+  if (schema && typeof schema === 'object')
+    return Object.fromEntries(Object.entries(schema).map(([k, v]) => [k, blankShape(v, k)]));
+  if (schema === '@number') return /current_page|last_page/.test(label) ? 1 : 0;
+  if (schema === '@boolean') return false;
+  if (schema === '@string')
+    return /amount|total|revenue|balance|cost|price|commission/.test(label)
+      ? '0.00'
+      : /_at$/.test(label)
+        ? '2026-11-18T10:00:00Z'
+        : '';
+  return null;
+}
+function limits(query, rows) {
+  const q = (
+    query.get('search') ||
+    query.get('keyword') ||
+    query.get('q') ||
+    query.get('filter[search]') ||
+    ''
+  )
+    .trim()
+    .toLowerCase();
+  const searchFields = [
+    'name',
+    'label',
+    'code',
+    'sku',
+    'slug',
+    'order_number',
+    'settlement_number',
+    'payout_number',
+    'invoice_number',
+    'return_number',
+    'product_name',
+    'variant_sku',
+    'vendor_name',
+    'reason',
+    'location_name'
+  ];
+  const filters = {
+    status: 'status',
+    'filter[status]': 'status',
+    type: 'type',
+    attributeId: 'attribute_id',
+    attributeGroupId: 'attribute_group_id',
+    isFilterable: 'is_filterable',
+    isRequired: 'is_required',
+    isActive: 'is_active',
+    countryId: 'country_id',
+    variantId: 'variant_id',
+    locationId: 'location_id',
+    userGroupId: 'user_group_id',
+    currencyId: 'currency_id',
+    parentId: 'parent_id'
+  };
+  const scalar = (value) => (typeof value === 'boolean' ? Number(value) : (value?.value ?? value));
+  const result = rows.filter((row) => {
+    if (
+      q &&
+      !searchFields.some((field) =>
+        String(row[field] ?? '')
+          .toLowerCase()
+          .includes(q)
+      )
+    )
+      return false;
+    return Object.entries(filters).every(([param, field]) => {
+      const expected = query.get(param);
+      if (expected === null || expected === '' || !Object.hasOwn(row, field)) return true;
+      const actual = scalar(row[field]);
+      return (
+        String(actual) === expected ||
+        (typeof row[field] === 'boolean' && String(row[field]) === expected)
+      );
+    });
+  });
+  const sort = query.get('sortBy') || query.get('sort_by');
+  if (sort && result.length && Object.hasOwn(result[0], sort)) {
+    const direction =
+      (query.get('sortDirection') || query.get('sort_direction')) === 'desc' ? -1 : 1;
+    result.sort(
+      (a, b) =>
+        direction *
+        String(scalar(a[sort]) ?? '').localeCompare(String(scalar(b[sort]) ?? ''), undefined, {
+          numeric: true
+        })
+    );
+  }
+  return pageOf(
+    result,
+    query.get('page'),
+    query.get('per_page') || query.get('perPage') || query.get('limit')
+  );
+}
+function tenantCatalog(m) {
+  const { t, stamp } = m;
+  const dated = { tenant_id: 1, created_at: stamp, updated_at: stamp };
+  const named = (en, ar) => ({
+    name: t(en, ar),
+    translations: { en: { name: en }, ar: { name: ar } }
+  });
+  const groups = [
+    { ...dated, id: 1, ...named('Ceramics', 'الخزف'), sort_order: 1, attributes_count: 1 },
+    { ...dated, id: 2, ...named('Textiles', 'المنسوجات'), sort_order: 2, attributes_count: 2 }
+  ];
+  function attribute(id, group, en, ar, type, filterable, required, options) {
+    const typeLabels = { 1: t('Select', 'قائمة اختيار'), 3: t('Color', 'لون') };
+    const values = options.map(([en, ar, color], i) => ({
+      ...dated,
+      id: id * 10 + i + 1,
+      attribute_id: id,
+      label: t(en, ar),
+      value: t(en, ar),
+      color_hex: color ?? null,
+      sort_order: i + 1,
+      translations: { en: { label: en, value: en }, ar: { label: ar, value: ar } }
+    }));
+    return {
+      ...dated,
+      id,
+      ...named(en, ar),
+      attribute_group_id: group.id,
+      attribute_group: { id: group.id, name: group.name },
+      type,
+      type_label: typeLabels[type],
+      is_filterable: filterable,
+      is_required: required,
+      sort_order: id,
+      values
+    };
+  }
+  const attributes = [
+    attribute(1, groups[0], 'Glaze colour', 'لون الطلاء', 3, true, true, [
+      ['Sand', 'رملي', '#C8AF91'],
+      ['Olive', 'زيتوني', '#71785B']
+    ]),
+    attribute(2, groups[1], 'Fabric', 'النسيج', 1, true, true, [
+      ['Linen', 'كتان'],
+      ['Cotton', 'قطن']
+    ]),
+    attribute(3, groups[1], 'Hem finish', 'تشطيب الحواف', 1, false, false, [
+      ['Rolled hem', 'حافة ملفوفة'],
+      ['Fringe', 'هدب']
+    ])
+  ];
+  const root = {
+    ...m.categories[0],
+    ...dated,
+    ...named('Tableware', 'أدوات المائدة'),
+    sort_order: 1,
+    parent: null,
+    image_url: null,
+    icon_url: null,
+    description: null
+  };
+  const child = {
+    ...dated,
+    id: 9,
+    ...named('Serving bowls', 'أوعية التقديم'),
+    slug: 'serving-bowls',
+    sort_order: 1,
+    parent_id: root.id,
+    parent: { id: root.id, name: root.name },
+    products_count: 0,
+    is_active: 1,
+    children: [],
+    image_url: null,
+    icon_url: null,
+    description: null
+  };
+  const group = {
+    ...dated,
+    id: 5,
+    ...named('Studio wholesale', 'عملاء الجملة'),
+    description: t('Trade customers', 'عملاء التجارة'),
+    is_default: false,
+    member_count: 0
+  };
+  const product = m.products[0],
+    variant = product.variants[0];
+  const variantRef = {
+    variant_id: variant.id,
+    product_id: product.id,
+    product_name: product.name,
+    variant_sku: variant.sku
+  };
+  const price = {
+    ...dated,
+    id: 1,
+    variant_id: variant.id,
+    vendor_id: m.vendor.id,
+    type: 2,
+    type_label: t('Wholesale', 'جملة'),
+    price: '225.00',
+    min_quantity: 6,
+    start_at: null,
+    end_at: null,
+    is_active: true,
+    variant: { id: variant.id, sku: variant.sku, product_id: product.id }
+  };
+  const priceItems = [
+    {
+      id: 1,
+      price_list_id: 1,
+      ...variantRef,
+      variant_name: variant.name,
+      price: price.price,
+      min_quantity: price.min_quantity
+    }
+  ];
+  const priceList = {
+    ...dated,
+    id: 1,
+    user_group_id: group.id,
+    user_group_name: group.name,
+    name: t('Studio trade prices', 'أسعار الجملة للمتجر'),
+    currency_id: 1,
+    currency_code: 'EGP',
+    is_active: true,
+    valid_from: null,
+    valid_to: null,
+    items: priceItems,
+    items_count: priceItems.length
+  };
+  const country = {
+    id: 1,
+    ...named('Egypt', 'مصر'),
+    iso2: 'EG',
+    iso3: 'EGY',
+    code: 'EG',
+    is_active: 1
+  };
+  const tax = {
+    ...dated,
+    id: 1,
+    code: 'DEMO-5',
+    ...named('Sample standard rate', 'المعدل التجريبي'),
+    rate: '5.00',
+    country_id: country.id,
+    country_name: country.name,
+    is_active: 1
+  };
+  const location = {
+    ...dated,
+    id: 1,
+    code: 'CDR-STUDIO',
+    ...named('Studio stockroom', 'مخزن المتجر'),
+    type: { value: 1, label: t('Warehouse', 'مستودع') },
+    is_active: true,
+    tenant_branch_id: null,
+    branch_name: null
+  };
+  const log = {
+    ...dated,
+    location_id: location.id,
+    location_name: location.name,
+    reason: t('Stock count', 'جرد المخزون')
+  };
+  const stock = m.balances[0].on_hand;
+  const adjustment = {
+    ...log,
+    id: 1,
+    notes: null,
+    status: { value: 2, label: t('Applied', 'مُطبّق') },
+    items: [
+      {
+        id: 1,
+        ...variantRef,
+        quantity_before: stock - 2,
+        quantity_change: 2,
+        quantity_after: stock
+      }
+    ]
+  };
+  const movement = {
+    ...log,
+    id: 1,
+    ...variantRef,
+    type: { value: 8, label: t('Adjustment in', 'زيادة بتسوية') },
+    quantity: 2,
+    reference_type: 'inventory_adjustment',
+    reference_id: adjustment.id
+  };
+  const lists = new Map([
+    ['product/attribute-groups', groups],
+    ['product/attributes', attributes],
+    ['product/attribute-values', attributes.flatMap((a) => a.values)],
+    ['category/categories', [root, child]],
+    ['product-prices', [price]],
+    ['price-lists', [priceList]],
+    ['price-lists/1/items', priceItems],
+    ['user-groups', [group]],
+    ['user-groups/5/members', []],
+    ['taxes', [tax]],
+    ['area/countries', [country]],
+    ['inventory/locations', [location]],
+    ['inventory/adjustments', [adjustment]],
+    ['inventory/movements', [movement]]
+  ]);
+  return { lists, categoryTree: [{ ...root, children: [child] }] };
+}
+function widget(name, data, period, m) {
+  return { key: name, period, available: true, data, generated_at: m.stamp, cache_ttl_seconds: 0 };
+}
+function metrics(m, period) {
+  const fraction = period === 'today' ? 1 : period === '7d' ? 2 : 3;
+  const relevant = m.orders.slice(0, fraction),
+    revenue = dec(relevant.reduce((s, x) => s + Number(x.grand_total), 0));
+  return {
+    metrics: {
+      revenue,
+      orders: relevant.length,
+      open_orders: 2,
+      low_stock: 0,
+      products: 3,
+      open_support_tickets: 0,
+      paid_orders: relevant.length,
+      aov: dec(Number(revenue) / relevant.length),
+      new_customers: 1,
+      customers: 1,
+      failed_payments: 0,
+      pending_returns: 1
+    },
+    revenue_series: relevant.map((o, i) => ({
+      bucket: '2026-11-' + (16 + i),
+      revenue: o.grand_total,
+      orders: 1
+    })),
+    order_status: relevant.map((o) => ({ status: o.status, count: 1, amount: o.grand_total })),
+    top_products: relevant.map((o) => ({
+      product_id: o.items[0].product_id,
+      name: o.items[0].product_name,
+      sku: o.items[0].sku,
+      quantity: 1,
+      revenue: o.grand_total
+    })),
+    recent_orders: m.orders.map((o) => ({ ...o, customer: m.customer.name })),
+    low_stock_items: []
+  };
+}
+function cartFor(m, quantities) {
+  const items = m.products
+    .filter((p) => quantities.get(p.variants[0].id) > 0)
+    .map((p) => {
+      const variant = p.variants[0],
+        quantity = quantities.get(variant.id);
+      return {
+        id: variant.id,
+        variant,
+        product: p,
+        sku: p.sku,
+        image: p.image_url,
+        quantity,
+        unit_price: p.price,
+        unit_discount: '0.00',
+        line_total: dec(quantity * Number(p.price)),
+        is_available: true,
+        issues: []
+      };
+    });
+  const sum = dec(items.reduce((n, i) => n + Number(i.line_total), 0));
+  return {
+    id: 1,
+    items,
+    items_count: items.reduce((n, i) => n + i.quantity, 0),
+    subtotal: sum,
+    discount_total: '0.00',
+    tax_total: '0.00',
+    shipping_total: '0.00',
+    grand_total: sum,
+    currency_id: 1,
+    currency: 'EGP',
+    gift_card_applications: [],
+    loyalty_redemption: null
+  };
+}
+function shopperReads(m) {
+  const { t, stamp, products, vendor } = m,
+    p = products[0],
+    photo = p.image_url;
+  const pickup = t('Cedar Studio collection desk', 'نقطة الاستلام في متجر سِدر'),
+    city = t('Cairo', 'القاهرة'),
+    country = t('Egypt', 'مصر');
+  const addresses = [{ id: 1, type: 'office', address_line_1: pickup, city, country }];
+  const content = [
+    {
+      key: 'studio-notes',
+      title: t('The making of a tea bowl', 'كيف يُصنع وعاء الشاي'),
+      body: t(
+        'From a first turn on the wheel to the final glaze.',
+        'من أول دورة على عجلة الخزاف إلى طبقة الطلاء الأخيرة.'
+      ),
+      image_url: photo
+    }
+  ];
+  const tier = {
+      id: 1,
+      name: t('Studio member', 'عضو المتجر'),
+      threshold_points: 0,
+      multiplier: '1.00'
+    },
+    next = {
+      id: 2,
+      name: t('Studio regular', 'عميل دائم'),
+      threshold_points: 250,
+      multiplier: '1.25'
+    };
+  const wallet = {
+    public_id: 'studio-credit',
+    label: t('Store credit', 'رصيد المتجر'),
+    currency: 'EGP',
+    posted_balance: '50.00',
+    held_balance: '0.00',
+    available_balance: '50.00',
+    status: 'active'
+  };
+  const faq = t('Where can I collect my order?', 'أين أستلم طلبي؟');
+  const note = {
+    id: 'demo-order-41',
+    title: t('Your order is on its way', 'طلبك في الطريق'),
+    body: m.orders[1].order_number,
+    category: 'order',
+    channel: 'in_app',
+    read_at: stamp,
+    created_at: stamp
+  };
+  const sale = {
+    id: 1,
+    name: t('Studio table edit', 'مختارات المائدة'),
+    slug: 'studio-table',
+    starts_at: '2026-01-01T00:00:00Z',
+    ends_at: new Date(Date.now() + 3 * 86400000).toISOString(),
+    products: [
+      {
+        variant_id: p.variants[0].id,
+        product: p,
+        sale_price: '225.00',
+        stock_limit: 10,
+        remaining_stock: 6
+      }
+    ]
+  };
+  const page = {
+    id: 1,
+    slug: 'about-the-studio',
+    title: t('About Cedar Studio', 'عن متجر سِدر'),
+    body: t(
+      '<p>Cedar Studio brings small-batch ceramics and table linens together for everyday meals.</p><p>Meet the makers, browse the collection, and choose delivery or studio pickup at checkout.</p>',
+      '<p>يجمع متجر سِدر بين الخزف المصنوع بكميات محدودة ومفروشات المائدة للوجبات اليومية.</p><p>تعرّف على الصنّاع وتصفّح المجموعة، ثم اختر التوصيل أو الاستلام من المتجر عند إتمام الطلب.</p>'
+    ),
+    updated_at: stamp
+  };
+  const direct = new Map([
+    [
+      'configs/web',
+      {
+        auth_user_phone_login_enabled: { value: 1 },
+        auth_user_dual_login_enabled: { value: 1 },
+        auth_user_sms_otp_enabled: { value: 0 },
+        auth_user_otp_resend_cooldown_seconds: { value: 60 }
+      }
+    ],
+    [
+      'vendors/slug/' + vendor.slug,
+      {
+        ...vendor,
+        description: t(
+          'Small-batch ceramics and woven table linens.',
+          'خزف ومفروشات مائدة منسوجة بكميات محدودة.'
+        ),
+        products_count: products.length,
+        approved_since: '2025-09-01',
+        addresses
+      }
+    ],
+    ['vendor-addresses', addresses],
+    ['cms/pages/' + page.slug, page],
+    ['cms/content-blocks', content],
+    ['flash-sales/active', [sale]],
+    ['wallet/accounts', [wallet]],
+    ['wallet/accounts/studio-credit', wallet],
+    ['shipments/orders/42', []],
+    ['loyalty/expiring-points', []],
+    [
+      'notifications/topics',
+      [{ key: 'orders', label: t('Order updates', 'تحديثات الطلبات'), subscribed: true }]
+    ],
+    ['notifications/subscriptions', ['orders']],
+    [
+      'loyalty/account',
+      {
+        points_balance: 50,
+        reserved_points: 0,
+        available_points: 50,
+        lifetime_points_earned: 50,
+        qualifying_points: 50,
+        tier,
+        next_tier: next,
+        tiers: [tier, next],
+        member_since: '2026-01-06',
+        program: { name: t('Studio rewards', 'مكافآت المتجر') }
+      }
+    ],
+    [
+      'wishlist',
+      {
+        items: [
+          {
+            variant: p.variants[0],
+            product: p,
+            image: photo,
+            price: p.price,
+            is_available: true,
+            added_at: stamp
+          }
+        ]
+      }
+    ]
+  ]);
+  const lists = new Map([
+    [
+      'wallet/accounts/studio-credit/ledger',
+      [
+        {
+          id: 1,
+          type: 'credit',
+          direction: 'credit',
+          amount: '50.00',
+          description: t('Welcome credit', 'رصيد الترحيب'),
+          posted_at: stamp
+        }
+      ]
+    ],
+    [
+      'loyalty/transactions',
+      [
+        {
+          id: 1,
+          type: 'earn',
+          points: 50,
+          description: t('Order reward', 'مكافأة طلب'),
+          reference: m.orders[2].order_number,
+          created_at: stamp
+        }
+      ]
+    ],
+    [
+      'gift-cards',
+      [
+        {
+          public_id: 'studio-gift',
+          masked_code: '•••• 2640',
+          initial_balance: '100.00',
+          current_balance: '100.00',
+          currency: 'EGP',
+          status: 'active',
+          transactions: []
+        }
+      ]
+    ],
+    ['notifications', [note]],
+    [
+      'payments',
+      m.orders.map((o) => ({
+        id: o.id,
+        order_id: o.id,
+        order_number: o.order_number,
+        invoice_id: o.invoice_id,
+        invoice_number: o.invoice_number,
+        reference: 'PM-' + o.id,
+        provider: 'cod',
+        provider_label: t('Pay on delivery', 'الدفع عند الاستلام'),
+        status: 'paid',
+        status_label: t('Paid', 'مدفوع'),
+        amount: o.grand_total,
+        currency: 'EGP',
+        created_at: stamp
+      }))
+    ],
+    [
+      'support-tickets',
+      [
+        {
+          id: 12,
+          subject: t('Pickup time', 'موعد الاستلام'),
+          description: t('When can I pick up my parcel?', 'متى يمكنني استلام طلبي؟'),
+          priority: 1,
+          priority_label: t('Normal', 'عادية'),
+          status: 1,
+          status_label: t('Open', 'مفتوحة'),
+          order_number: m.orders[0].order_number,
+          created_at: stamp
+        }
+      ]
+    ],
+    [
+      'tenant-branches',
+      [
+        {
+          id: 1,
+          name: m.store.name,
+          address: pickup,
+          opening_hours: t('Sunday to Thursday, 10–18', 'الأحد إلى الخميس، من ١٠ إلى ١٨'),
+          is_pickup_point: true
+        }
+      ]
+    ],
+    [
+      'faq-categories',
+      [{ id: 1, name: t('Pickup and delivery', 'الاستلام والتوصيل'), faqs_count: 1 }]
+    ],
+    ['faqs', [{ id: 1, category_id: 1, question: faq, answer: pickup }]]
+  ]);
+  return { direct, lists };
+}
+function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, shopper) {
+  const prefix = '/api/' + role + '/v1/';
+  const unsupported = () => ({ status: 422, error: readonlyError[lang] });
+  if (!url.pathname.startsWith(prefix)) return unsupported();
+  const t = m.t,
+    method = request.method(),
+    query = url.searchParams;
+  const resource = decodeURIComponent(url.pathname.slice(prefix.length))
+    .replace(/^guest\//, '')
+    .replace(/\/$/, '');
+  const parts = resource.split('/');
+  const end = parts.at(-1);
+  const ok = (data) => ({ status: 200, data });
+  const absent = () => ({
+    status: 404,
+    error: t('Sample record not found.', 'لم يُعثر على السجل التجريبي.')
+  });
+  if (
+    role === 'user' &&
+    /^(cart\/items(?:\/\d+)?)$/.test(resource) &&
+    ['POST', 'PUT', 'DELETE', 'PATCH'].includes(method)
+  ) {
+    const body = request.postDataJSON() || {},
+      id = Number(method === 'POST' ? body.variant_id : end);
+    if (!m.products.some((p) => p.variants[0].id === id)) return absent();
+    const count =
+      method === 'DELETE'
+        ? 0
+        : method === 'POST'
+          ? (quantities.get(id) || 0) + Number(body.quantity || 1)
+          : Number(body.quantity);
+    if (!Number.isSafeInteger(count) || count < 0 || count > 30) return unsupported();
+    quantities.set(id, count);
+    return ok(cartFor(m, quantities));
+  }
+  if (
+    role === 'tenant' &&
+    method === 'POST' &&
+    /^product\/products\/\d+\/(publish|unpublish)$/.test(resource)
+  ) {
+    const item = m.products.find((x) => x.id === Number(parts.at(-2)));
+    if (!item) return absent();
+    item.status = end === 'publish' ? 2 : 1;
+    item.published_at = end === 'publish' ? m.stamp : null;
+    return ok(item);
+  }
+  if (role === 'vendor' && method === 'PUT' && /^orders\/\d+\/status$/.test(resource)) {
+    const order = m.orders.find((o) => o.id === Number(parts[1]));
+    if (!order) return absent();
+    const state = request.postDataJSON()?.status;
+    if (!['confirmed', 'processing', 'shipped', 'delivered'].includes(state)) return unsupported();
+    order.status = state;
+    return ok(order);
+  }
+  if (role === 'user' && method === 'POST') {
+    if (url.pathname.endsWith('/guest/session'))
+      return ok({
+        token: 'd'.repeat(64),
+        expires_at: new Date(Date.now() + 86400000).toISOString()
+      });
+    if (resource === 'cart/shipping-estimate')
+      return ok([
+        {
+          id: 1,
+          name: t('Studio delivery', 'توصيل المتجر'),
+          cost: '0.00',
+          eta_min_days: 2,
+          eta_max_days: 4
+        }
+      ]);
+    if (/^products\/\d+\/track-view$/.test(resource)) return ok({});
+    if (resource === 'cart/wallet/preview')
+      return ok({
+        eligible: false,
+        requested_amount: '0.00',
+        maximum_wallet_amount: '0.00',
+        wallet_amount: '0.00',
+        external_remainder: cartFor(m, quantities).grand_total,
+        currency_id: 1,
+        policy_checksum: 'fixture',
+        reason_codes: []
+      });
+    if (resource === 'cart/loyalty-redemption/preview') {
+      const requested = Math.max(
+        0,
+        Math.floor(Number(request.postDataJSON()?.points_requested) || 0)
+      );
+      const payable = Number(cartFor(m, quantities).grand_total),
+        points = Math.min(requested, 50, Math.floor(payable));
+      return ok({
+        requested_points: requested,
+        applicable_points: points,
+        applicable_value: dec(points),
+        payable_remainder: dec(payable - points),
+        policy_checksum: 'fixture'
+      });
+    }
+  }
+  if (method !== 'GET' && method !== 'HEAD') return unsupported();
+  if (resource === 'auth/get-info') return ok(m.actor);
+  if (resource === 'me/get') return ok(m.customer);
+  if (resource === 'tenant-workspaces')
+    return ok([
+      {
+        tenant_vendor_id: 7,
+        status: 2,
+        commission_percentage: '10.00',
+        approved_at: m.stamp,
+        tenant: m.store
+      }
+    ]);
+  if (resource === 'me/suspension-state')
+    return ok({ status: 'active', reason: null, remediation: null });
+  if (resource === 'me') return ok(m.store);
+  if (resource === 'vendors/me') return ok(m.vendor);
+  if (resource === 'settings/tenant-context')
+    return ok({ tenant: m.store, tenant_id: 1, marketplace_enabled: true });
+  if (resource.startsWith('dashboard/')) {
+    const period = query.get('period') || 'today',
+      summary = metrics(m, period),
+      k = parts.at(-1);
+    if (role === 'tenant')
+      return ok(widget(k, k === 'summary' ? summary : summary.metrics, period, m));
+    const keyset = Object.keys(schemas[resource]?.data || {}),
+      values = {
+        sales: summary.metrics.revenue,
+        ...summary.metrics,
+        product_review: 0,
+        vendors: 1,
+        tenants: 1
+      };
+    if (resource === 'dashboard/summary' && keyset.length) {
+      const groups = {
+        overview: values,
+        sales: { sales: values.sales },
+        top_products: { items: summary.top_products },
+        recent_orders: { items: summary.recent_orders },
+        order_status: { items: summary.order_status },
+        low_stock_items: { items: [] },
+        sales_series: { items: summary.revenue_series }
+      };
+      return ok(
+        Object.fromEntries(
+          keyset.map((k) => [k, widget(k, groups[k] || { [k]: values[k] ?? 0 }, period, m)])
+        )
+      );
+    }
+    if (k === 'summary') return ok(widget(k, summary, period, m));
+    return ok(widget(k, values, period, m));
+  }
+  if (role === 'user') {
+    if (shopper.direct.has(resource)) return ok(shopper.direct.get(resource));
+    if (shopper.lists.has(resource)) return ok(limits(query, shopper.lists.get(resource)));
+    if (/^support-tickets\/\d+$/.test(resource)) {
+      const ticket = shopper.lists.get('support-tickets').find((row) => row.id === Number(end));
+      return ticket ? ok(ticket) : absent();
+    }
+    if (resource === 'me/addresses')
+      return ok(
+        pageOf(
+          [
+            {
+              id: 1,
+              label: t('Studio pickup', 'استلام من المتجر'),
+              first_name: t('Mariam', 'مريم'),
+              last_name: t('Adel', 'عادل'),
+              address: t('Cedar Studio collection desk', 'نقطة الاستلام في متجر سِدر'),
+              address_line_1: t('Cedar Studio collection desk', 'نقطة الاستلام في متجر سِدر'),
+              country_id: 1,
+              state_id: 1,
+              city_id: 1,
+              country: { id: 1, name: t('Egypt', 'مصر'), code: 'EG' },
+              state: { id: 1, name: t('Cairo', 'القاهرة') },
+              city: { id: 1, name: t('Cairo', 'القاهرة') },
+              is_default_shipping: true,
+              is_default_billing: true
+            }
+          ],
+          1,
+          15
+        )
+      );
+    if (resource === 'category/categories/tree') return ok(m.categories);
+    if (/^products\/\d+\/questions$/.test(resource)) return ok(pageOf([], 1, 15));
+    if (resource === 'storefront/home')
+      return ok({
+        homepage_hero: [],
+        homepage_promo: [],
+        featured_products: m.products,
+        featured_category: { ...m.categories[0], products: m.products },
+        content_blocks: []
+      });
+    if (resource === 'storefront/settings')
+      return ok({
+        store_name: m.store.name,
+        name: m.store.name,
+        maintenance_mode: false,
+        maintenance_enabled: false,
+        theme: {},
+        branding: {},
+        settings: {},
+        default_currency: currency,
+        currency,
+        guest_checkout_enabled: true
+      });
+    if (resource === 'storefront/facets')
+      return ok({
+        brands: [m.brand],
+        categories: m.categories,
+        vendors: [m.vendor],
+        attributes: [],
+        price_range: { min: '180.00', max: '340.00' }
+      });
+    if (resource.startsWith('cms/navigation-menus/')) return ok({ location: end, items: [] });
+    if (resource === 'storefront/products' || resource === 'search/products')
+      return ok(limits(query, m.products));
+    if (resource.startsWith('storefront/products/')) {
+      const product = m.products.find((p) => p.slug === end || String(p.id) === end);
+      return product ? ok({ ...product, product }) : absent();
+    }
+    if (resource === 'cart') return ok(cartFor(m, quantities));
+    if (resource === 'payment/methods')
+      return ok([
+        {
+          id: 1,
+          code: 'cash_on_delivery',
+          name: t('Pay on delivery', 'الدفع عند الاستلام'),
+          is_active: true
+        }
+      ]);
+    if (/related|frequently-bought|recommendations|reviews\/summary/.test(resource))
+      return ok(
+        resource.endsWith('/summary') ? { avg_rating: 0, review_count: 0, distribution: {} } : []
+      );
+  }
+  if (catalog) {
+    if (resource === 'category/categories/tree') return ok(catalog.categoryTree);
+    if (/^inventory\/balances\/\d+$/.test(resource)) {
+      const balance = m.balances.find((row) => row.variant_id === Number(end));
+      return balance ? ok(balance) : absent();
+    }
+    if (catalog.lists.has(resource)) return ok(limits(query, catalog.lists.get(resource)));
+    const parent = parts.slice(0, -1).join('/');
+    if (catalog.lists.has(parent)) {
+      const rows = catalog.lists.get(parent);
+      if (end === 'list-dropdown') return ok(limits(query, rows));
+      if (/^\d+$/.test(end)) {
+        const record = rows.find((row) => row.id === Number(end));
+        return record ? ok(record) : absent();
+      }
+    }
+  }
+  const families = [
+    [['product/products'], m.products],
+    [['orders'], m.orders],
+    [['returns'], m.returns],
+    [['settlements'], m.settlements],
+    [['payouts'], m.payouts],
+    [['invoices'], m.invoices],
+    [['brands'], [m.brand]],
+    [['category/categories', 'categories'], m.categories],
+    [['currencies'], [currency]],
+    [['tenants'], [m.store]],
+    [['vendors'], [m.vendor]],
+    [
+      ['tenant-vendors'],
+      [
+        {
+          id: 7,
+          tenant_id: 1,
+          vendor_id: 7,
+          status: 2,
+          name: m.vendor.name,
+          vendor: m.vendor,
+          tenant: m.store,
+          commission_percentage: '10.00',
+          approved_at: m.stamp
+        }
+      ]
+    ],
+    [['users'], [m.customer]],
+    [['inventory/balances'], m.balances],
+    [
+      ['inventory/locations'],
+      [
+        {
+          id: 1,
+          code: 'CDR-STUDIO',
+          name: t('Studio stockroom', 'مخزن المتجر'),
+          type: 1,
+          is_active: 1
+        }
+      ]
+    ],
+    [
+      ['payments'],
+      m.orders.map((o) => ({
+        id: o.id,
+        order_id: o.id,
+        amount: o.grand_total,
+        status: 2,
+        reference: 'PM-' + o.id,
+        created_at: m.stamp
+      }))
+    ]
+  ];
+  for (const [names, rows] of families) {
+    const name = names.find((n) => resource === n || resource.startsWith(n + '/'));
+    if (!name) continue;
+    const sub = resource.slice(name.length).replace(/^\//, '');
+    if (!sub || sub === 'list-dropdown') return ok(limits(query, rows));
+    if (/^\d+$/.test(sub)) {
+      const item = rows.find((row) => row.id === Number(sub));
+      return item ? ok(item) : absent();
+    }
+  }
+  if (resource === 'return-policy') return ok({ return_window_days: 14 });
+  if (resource === 'notifications/unread-count') return ok({ count: 0, unread_count: 0 });
+  const key = resource
+    .split('/')
+    .map((x) => (/^\d+$/.test(x) ? ':id' : x))
+    .join('/');
+  if (schemas[key]) {
+    const shape = schemas[key].data;
+    if (
+      shape &&
+      (Array.isArray(shape.data) || Array.isArray(shape.items)) &&
+      (shape.pagination || shape.meta)
+    )
+      return ok(pageOf([], 1, 15));
+    return ok(blankShape(shape));
+  }
+  if (query.has('page') || query.has('per_page') || query.has('perPage') || end === 'list-dropdown')
+    return ok(limits(query, []));
+  return unsupported();
+}
+function spoonTile(photo) {
+  // Fit the full museum piece within the storefront's portrait product card.
+  const jpeg = fs.readFileSync(photo).toString('base64');
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">' +
+    '<rect width="600" height="800" fill="#f6f6e8"/><image href="data:image/jpeg;base64,' +
+    jpeg +
+    '" x="0" y="16" width="600" height="768" preserveAspectRatio="xMidYMid meet"/></svg>'
+  );
+}
+async function prepareGuest(context, role, lang = 'en') {
+  if (!Object.hasOwn(targets, role) || !['en', 'ar'].includes(lang))
+    throw new Error('Unknown guest workspace or language');
+  const origin = targets[role],
+    file = path.join(__dirname, 'fixtures', role + '.json'),
+    schemas = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const m = model(lang),
+    catalog = role === 'tenant' ? tenantCatalog(m) : null,
+    shopper = role === 'user' ? shopperReads(m) : null;
+  const quantities = new Map([[118, 1]]),
+    media = new Set([
+      '/guest-media/tea-bowl.jpg',
+      '/guest-media/linen-napkin.jpg',
+      '/guest-media/wooden-spoon.jpg'
+    ]);
+  await context.addInitScript(
+    ({ origin, role, lang }) => {
+      if (location.origin !== origin) return;
+      // Deliberately untrusted fixture text. Only the local interceptor recognizes this session.
+      const token = 'eyJhbGciOiJERU1PIn0.eyJzdWIiOiJjYXJ0am9pbi1wcmV2aWV3In0.fixture';
+      const expiresAt = Date.now() + 86400000;
+      const key = role === 'user' ? 'noor.storefront.session' : role + '.auth.credential';
+      if (role === 'user' && location.pathname.startsWith('/auth/')) localStorage.removeItem(key);
+      else
+        localStorage.setItem(
+          key,
+          JSON.stringify({
+            token,
+            sessionId: 'fixture-session',
+            expiresAt,
+            refreshableUntil: expiresAt
+          })
+        );
+      localStorage.setItem('ui.language', JSON.stringify(lang));
+      localStorage.setItem(
+        'noor.storefront.prefs',
+        JSON.stringify({ language: lang, theme: 'ivory', cookieConsent: 'essential' })
+      );
+    },
+    { origin, role, lang }
+  );
+  await context.route('**/*', async (route) => {
+    const request = route.request(),
+      url = new URL(request.url());
+    if (url.origin !== origin) return route.abort('blockedbyclient');
+    if (url.pathname === '/guest-media/wooden-spoon.svg')
+      return route.fulfill({
+        body: spoonTile(path.join(__dirname, 'fixtures', 'wooden-spoon.jpg')),
+        contentType: 'image/svg+xml'
+      });
+    if (media.has(url.pathname))
+      return route.fulfill({
+        path: path.join(__dirname, 'fixtures', path.basename(url.pathname)),
+        contentType: 'image/jpeg'
+      });
+    if (/^\/api(?:\/|$)/i.test(url.pathname)) {
+      const result = apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, shopper);
+      return route.fulfill({
+        status: result.status,
+        contentType: 'application/json',
+        headers: { 'cache-control': 'no-store' },
+        body: JSON.stringify({
+          data: result.data ?? null,
+          success: result.status === 200,
+          statusCode: result.status,
+          message: result.error ?? ''
+        })
+      });
+    }
+    return serveBundle(route, role, url);
+  });
+  if (typeof context.routeWebSocket === 'function')
+    await context.routeWebSocket('**/*', (socket) => socket.close());
+}
+module.exports = { prepareGuest, targets };

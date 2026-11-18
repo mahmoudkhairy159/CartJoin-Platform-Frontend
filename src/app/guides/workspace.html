@@ -1,0 +1,35 @@
+<div class="guide-page">
+  <nav class="guide-toolbar" [attr.aria-label]="t('Guide navigation', 'التنقّل في الدليل')">
+    <a [href]="'/' + lang()" class="brand"
+      ><img src="/cartjoin-mark.svg" alt="" width="32" height="32" />CartJoin</a
+    ><a [href]="route('guides')">{{ t('CartJoin guides', 'أدلة كارت جوين') }}</a
+    ><a
+      class="locale"
+      [href]="route(guides() ? hash() || 'guides' : chapter(), lang() === 'en' ? 'ar' : 'en')"
+      >{{ t('العربية', 'English') }}</a
+    >
+  </nav>
+  @if (guides()) {
+    @defer (when guides()) {
+      <cj-tour-library [lang]="lang()" [hash]="hash()" />
+    } @placeholder {
+      <main class="loading-tour" role="status">{{ t('Opening guides…', 'جارٍ فتح الأدلة…') }}</main>
+    }
+  } @else {
+    <main class="tour-layout">
+      <aside>
+        <a [href]="route('guides')" class="back">{{ t('← All guides', 'كل الأدلة ←') }}</a>
+        <h1>{{ t(current().action, current().actionAr) }}</h1>
+        <p>{{ t(current().cue, current().cueAr) }}</p>
+        <nav class="chapter-list">
+          @for (c of chapters; track c.id) {
+            <a [href]="route(c.id)" [attr.aria-current]="c.id === chapter() ? 'step' : null"
+              >{{ t(c.action, c.actionAr) }}<span aria-hidden="true">{{ t('→', '←') }}</span></a
+            >
+          }
+        </nav>
+      </aside>
+      <cj-tour [lang]="lang()" [start]="chapter()" [expanded]="true" (changed)="move($event)" />
+    </main>
+  }
+</div>

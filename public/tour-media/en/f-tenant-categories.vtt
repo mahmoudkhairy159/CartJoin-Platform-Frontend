@@ -1,0 +1,8 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Categories. See which categories shoppers use to browse products.
+
+00:00:04.000 --> 00:00:13.000
+Related walkthrough. Tenant operator. The parent column distinguishes a top-level category from a child. Check the name, slug and state before assigning products.
+

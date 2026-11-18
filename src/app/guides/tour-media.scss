@@ -1,0 +1,88 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+.media-modes {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  margin: 0 0 16px;
+  border-bottom: 1px solid #d9d0c3;
+}
+.media-mode {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 5px 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  color: #615545;
+  background: transparent;
+  font:
+    500 14px/1.35 'Public Sans',
+    'IBM Plex Sans Arabic',
+    sans-serif;
+  cursor: pointer;
+}
+.media-mode svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.media-mode[aria-pressed='true'] {
+  color: #27211b;
+  border-bottom-color: #896b39;
+}
+.media-mode:hover {
+  color: #3e301b;
+}
+.media-mode:focus-visible,
+.clip a:focus-visible {
+  outline: 2px solid #896b39;
+  outline-offset: 2px;
+}
+.clip {
+  display: block;
+  max-width: 1020px;
+  margin: 0 0 18px;
+  border: 1px solid #c9bfae;
+  border-radius: 7px;
+  overflow: hidden;
+  background: #211d17;
+}
+.clip video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16/9;
+  object-fit: contain;
+  background: #211d17;
+}
+.clip figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 3px 16px;
+  background: #f7f3ed;
+  color: #5f5446;
+  padding: 7px 11px;
+  font:
+    400 13px/1.55 'Public Sans',
+    'IBM Plex Sans Arabic',
+    sans-serif;
+}
+.clip figcaption a {
+  color: inherit;
+  text-decoration: underline;
+}
+.lead-clip {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+}

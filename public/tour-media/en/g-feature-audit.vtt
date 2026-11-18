@@ -1,0 +1,8 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:09.000
+Platform admin. Match the event, time, affected record and actor. Use the tenant scope before investigating a record; a log entry is evidence of that event only.
+
+00:00:09.000 --> 00:00:18.000
+Tenant operator. Match the event, time, affected record and actor. Use the tenant scope before investigating a record; a log entry is evidence of that event only.
+

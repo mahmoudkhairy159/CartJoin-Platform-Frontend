@@ -1,0 +1,154 @@
+<section
+  class="walk"
+  [attr.lang]="lang()"
+  [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'"
+  [attr.aria-label]="choice()?.[lang()]"
+>
+  @if (failed()) {
+    <div class="walk-status" role="alert">
+      <p>{{ t('This guide couldn’t load.', 'تعذّر تحميل الدليل.') }}</p>
+      @if (choice()) {
+        <button type="button" (click)="attempts.update(increment)">
+          {{ t('Try again', 'حاول مجددًا') }}
+        </button>
+      }
+      <a [href]="returnUrl() || '/' + lang() + '/workspace#guides'">{{
+        t('Return to the guide', 'العودة إلى الدليل')
+      }}</a>
+    </div>
+  } @else if (!data()) {
+    <p class="walk-status" role="status">{{ t('Opening the guide…', 'جارٍ فتح الدليل…') }}</p>
+  } @else if (finished()) {
+    <div class="walk-done" role="status">
+      <span>{{ t('Walkthrough complete', 'اكتملت الجولة') }}</span>
+      <h2>{{ choice()?.[lang()] }}</h2>
+      <p>{{ stepCount(data()!.steps.length) }}</p>
+      <div class="done-actions">
+        <a class="solid" [href]="returnUrl() || '/' + lang() + '/workspace#guides'">{{
+          t('Explore more guides', 'استكشف أدلة أخرى')
+        }}</a
+        ><button (click)="select(0)">{{ t('Restart walkthrough', 'أعد الجولة') }}</button>
+      </div>
+    </div>
+  } @else if (step(); as current) {
+    @if (embedded()) {
+      <h2 class="walk-title">{{ choice()?.[lang()] }}</h2>
+    } @else {
+      <h1 class="walk-title">{{ choice()?.[lang()] }}</h1>
+    }
+    @if (embedded()) {
+      <ng-container *ngTemplateOutlet="walkContent"></ng-container>
+    } @else {
+      <cj-tour-media
+        [lang]="lang()"
+        [clip]="'g-' + tourId()"
+        [title]="choice()![lang()]"
+        [poster]="poster()"
+        [fallbackLanguage]="posterInEnglish()"
+      >
+        <ng-template #alternative
+          ><ng-container *ngTemplateOutlet="walkContent"></ng-container
+        ></ng-template>
+      </cj-tour-media>
+    }
+    <ng-template #walkContent>
+      <ng-template #stage>
+        <div class="stage" dir="ltr">
+          <img
+            [src]="'/guided-screens/' + image()"
+            [alt]="choice()?.[lang()]"
+            [attr.width]="size()?.width"
+            [attr.height]="size()?.height"
+          />
+          <div
+            class="focus-box"
+            aria-hidden="true"
+            [style.left.%]="focus()[0]"
+            [style.top.%]="focus()[1]"
+            [style.width.%]="focus()[2]"
+            [style.height.%]="focus()[3]"
+          ></div>
+          @for (m of markers(); track m.i) {
+            <button
+              type="button"
+              class="pin"
+              [attr.aria-label]="t('Step ', 'الخطوة ') + number(m.i + 1) + ' · ' + m.s.title[lang()]"
+              [attr.aria-pressed]="index() === m.i"
+              (click)="select(m.i)"
+              [style.left.%]="m.focus[0] + m.focus[2] / 2"
+              [style.top.%]="m.focus[1] + m.focus[3] / 2"
+            >
+              {{ number(m.i + 1) }}
+            </button>
+          }
+        </div>
+      </ng-template>
+      <div class="walk-body">
+        <div class="visual">
+          <ng-container *ngTemplateOutlet="stage"></ng-container>
+          <div class="image-actions">
+            <span>{{
+              screenshotLanguage() === lang()
+                ? t('Demo screen', 'شاشة تجريبية')
+                : t('Screen shown in Arabic', 'الشاشة معروضة بالإنجليزية')
+            }}</span
+            ><button type="button" (click)="magnifier.showModal()">
+              {{ t('Enlarge screen', 'تكبير الشاشة') }} <span aria-hidden="true">↗</span>
+            </button>
+          </div>
+        </div>
+        <div class="step-rail" role="group" [attr.aria-label]="t('Walkthrough steps', 'خطوات الجولة')">
+          @for (item of data()!.steps; track $index) {
+            <button
+              type="button"
+              class="step-link"
+              [attr.aria-current]="$index === index() ? 'step' : null"
+              (click)="select($index)"
+            >
+              <span>{{ number($index + 1) }}</span
+              ><strong>{{ item.title[lang()] }}</strong>
+            </button>
+          }
+        </div>
+      </div>
+      <div class="step-detail" aria-live="polite">
+        @if (surface()) {
+          <small class="screen-origin">{{ surface() }}</small>
+        }
+        <strong>{{ current.title[lang()] }}</strong>
+        <p>{{ current.body[lang()] }}</p>
+      </div>
+      <div class="commands">
+        <button (click)="select(index() - 1)" [disabled]="index() === 0">
+          {{ t('Previous', 'السابق') }}</button
+        ><span>{{ number(index() + 1) }} / {{ number(data()!.steps.length) }}</span
+        ><button class="solid" (click)="advance()">
+          {{ atEnd() ? t('Finish guide', 'إنهاء الدليل') : t('Next step', 'الخطوة التالية') }}
+        </button>
+      </div>
+      <dialog #magnifier [attr.aria-label]="t('Enlarged product screen', 'شاشة النظام مكبّرة')">
+        <div class="dialog-head">
+          <div>
+            @if (surface()) {
+              <small class="screen-origin">{{ surface() }}</small>
+            }
+            <strong>{{ current.title[lang()] }}</strong>
+          </div>
+          <button type="button" autofocus (click)="magnifier.close()">
+            {{ t('Close', 'إغلاق') }} ×
+          </button>
+        </div>
+        <div class="pan"><ng-container *ngTemplateOutlet="stage"></ng-container></div>
+        <p class="dialog-copy" aria-live="polite">{{ current.body[lang()] }}</p>
+        <div class="commands">
+          <button (click)="select(index() - 1)" [disabled]="index() === 0">
+            {{ t('Previous', 'السابق') }}</button
+          ><span>{{ number(index() + 1) }} / {{ number(data()!.steps.length) }}</span
+          ><button class="solid" (click)="advance(magnifier)">
+            {{ atEnd() ? t('Finish guide', 'إنهاء الدليل') : t('Next step', 'الخطوة التالية') }}
+          </button>
+        </div>
+      </dialog>
+    </ng-template>
+  }
+</section>

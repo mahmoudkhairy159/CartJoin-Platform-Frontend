@@ -1,0 +1,300 @@
+:host {
+  display: block;
+  min-width: 0;
+  color: #2d2720;
+}
+.walk {
+  min-width: 0;
+}
+.walk-title,
+.walk-done h2 {
+  font:
+    400 clamp(32px, 3.4vw, 54px) / 1.1 'Instrument Serif',
+    'IBM Plex Sans Arabic',
+    Georgia,
+    serif;
+  letter-spacing: -0.025em;
+  margin: 0 0 22px;
+  text-wrap: balance;
+}
+.walk-body {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(200px, 0.85fr);
+  gap: clamp(16px, 2vw, 28px);
+  align-items: start;
+}
+.visual {
+  min-width: 0;
+  overflow: hidden;
+  background: #fff;
+  border: 1px solid #cec4b7;
+  border-radius: 7px;
+}
+.stage {
+  position: relative;
+  width: 100%;
+  isolation: isolate;
+  background: #e7e1d7;
+  line-height: 0;
+}
+.stage img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.focus-box {
+  position: absolute;
+  border: 2px solid #986e24;
+  box-shadow: 0 0 0 1px #fff8dc;
+  pointer-events: none;
+  background: #ffe1a521;
+}
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  width: 27px;
+  height: 27px;
+  padding: 0;
+  border: 2px solid #fff;
+  box-shadow: 0 1px 4px #241c1160;
+  border-radius: 50%;
+  background: #393026;
+  color: white;
+  font:
+    650 13px/1 'Public Sans',
+    'IBM Plex Sans Arabic',
+    sans-serif;
+}
+.pin[aria-pressed='true'] {
+  background: #f3d39a;
+  border-color: #59411a;
+  color: #30250e;
+  z-index: 1;
+}
+.pin:hover {
+  background: #664e2a;
+  color: white;
+}
+.image-actions,
+.commands,
+.done-actions,
+.dialog-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.walk button,
+.walk a {
+  touch-action: manipulation;
+}
+.image-actions {
+  padding: 2px 12px;
+  color: #63594d;
+  background: #fbf9f5;
+  font-size: 12px;
+}
+.image-actions button,
+.commands button,
+.done-actions button,
+.dialog-head button,
+.walk-status button,
+.walk-status a,
+.done-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 7px 12px;
+  border-radius: 5px;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #463a29;
+  font: inherit;
+  text-decoration: none;
+}
+.image-actions button:hover,
+.dialog-head button:hover,
+.done-actions button:hover {
+  background: #eee6d8;
+}
+.step-rail {
+  display: grid;
+  border-top: 1px solid #c8bcaa;
+}
+.step-link {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: start;
+  border: 0;
+  border-bottom: 1px solid #dfd6c8;
+  background: transparent;
+  padding: 12px 8px;
+  color: #50473d;
+  min-height: 44px;
+  font-family: inherit;
+}
+.step-link > span {
+  flex: none;
+  width: 23px;
+  height: 23px;
+  display: grid;
+  place-items: center;
+  background: #e8e0d4;
+  color: #574c3e;
+  border-radius: 4px;
+  font-size: 12px;
+}
+.step-link strong {
+  font-size: 14px;
+  line-height: 1.5;
+  font-weight: 500;
+}
+.step-link:hover {
+  background: #f2ede4;
+}
+.step-link[aria-current='step'] {
+  background: #ede6d9;
+  color: #34291a;
+}
+.step-link[aria-current='step'] > span {
+  background: #42372a;
+  color: #fff;
+}
+.step-detail {
+  margin-top: 22px;
+  max-width: 76ch;
+}
+.step-detail strong {
+  font-size: 18px;
+}
+.step-detail p,
+.dialog-copy {
+  line-height: 1.65;
+  color: #60564a;
+  margin: 6px 0 0;
+}
+.commands {
+  justify-content: flex-start;
+  margin-top: 17px;
+  border-top: 1px solid #d8cdbb;
+  padding-top: 13px;
+}
+.commands span {
+  color: #655b50;
+  font-size: 13px;
+}
+.commands button,
+.walk-status button {
+  background: #fbf9f6;
+  border-color: #cbbfac;
+}
+.commands .solid,
+.done-actions .solid {
+  background: #342e26;
+  border-color: #342e26;
+  color: #fff;
+}
+.commands button:disabled {
+  opacity: 0.45;
+}
+.commands button:not(:disabled):hover,
+.done-actions .solid:hover {
+  filter: brightness(0.92);
+}
+.walk-done,
+.walk-status {
+  padding: clamp(24px, 4vw, 56px);
+  background: #f1ebe1;
+  border: 1px solid #d6cbb9;
+  border-radius: 7px;
+}
+.walk-done > span,
+.walk-done p {
+  color: #6a5d4c;
+}
+.walk-done h2 {
+  margin: 10px 0;
+}
+.done-actions {
+  justify-content: start;
+  margin-top: 18px;
+}
+.walk-status a {
+  text-decoration: underline;
+}
+dialog {
+  border: 1px solid #c6b9a7;
+  border-radius: 9px;
+  padding: 15px;
+  background: #fbf8f2;
+  color: #2e2923;
+  width: min(1200px, 96vw);
+  max-width: 96vw;
+  max-height: 94dvh;
+  overflow: auto;
+}
+dialog::backdrop {
+  background: #201c17b8;
+}
+.dialog-head {
+  margin-bottom: 10px;
+}
+.dialog-copy {
+  margin-top: 12px;
+}
+.pan {
+  overflow: auto;
+  max-height: 65dvh;
+  direction: ltr;
+}
+.pan .stage {
+  min-width: min(800px, 1100px);
+}
+.walk[dir='rtl'] :is(.walk-title, .walk-done h2) {
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+@media (max-width: 800px) {
+  .walk-body {
+    grid-template-columns: 1fr;
+  }
+  .step-rail {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 8px;
+  }
+  .step-link {
+    padding: 9px 5px;
+  }
+}
+@media (max-width: 500px) {
+  .step-rail {
+    grid-template-columns: 1fr;
+  }
+  .pin {
+    width: 25px;
+    height: 25px;
+  }
+  .commands button,
+  .image-actions button {
+    min-height: 44px;
+  }
+  .walk-title {
+    font-size: 34px;
+  }
+  dialog {
+    padding: 9px;
+  }
+}
+.screen-origin {
+  display: block;
+  color: #6b5e49;
+  font-size: 13px;
+  line-height: 1.5;
+  margin-bottom: 4px;
+}

@@ -1,0 +1,8 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Audit logs. See who made a change and when they made it.
+
+00:00:04.000 --> 00:00:13.000
+Related walkthrough. Platform admin. Match the event, time, affected record and actor. Use the tenant scope before investigating a record; a log entry is evidence of that event only.
+

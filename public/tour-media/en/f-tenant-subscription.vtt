@@ -1,0 +1,11 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:05.000
+Subscription & setup. Check the store’s current plan, billing details and setup progress.
+
+00:00:05.000 --> 00:00:14.000
+Related walkthrough. Start with access and usage. Read the current version, period and usage. A billing restriction stops new sales while authorized work on existing purchases remains available.
+
+00:00:14.000 --> 00:00:23.000
+Review before confirming. The server fixes the amount, currency, effective period and 15-minute expiry. A reviewed change is confirmed with a stable request key; a redirect does not activate paid service.
+

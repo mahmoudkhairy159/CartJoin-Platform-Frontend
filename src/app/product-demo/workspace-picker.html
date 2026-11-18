@@ -1,0 +1,51 @@
+<div class="switch" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'">
+  <button
+    type="button"
+    class="trigger"
+    role="combobox"
+    aria-haspopup="listbox"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-controls]="expanded() ? listId : null"
+    [attr.aria-activedescendant]="expanded() ? listId + '-' + options[highlighted()].id : null"
+    [attr.aria-label]="
+      t('Choose workspace', 'اختر مساحة العمل') + ' · ' + t(selected().en, selected().ar)
+    "
+    (click)="toggle()"
+    (keydown)="key($event)"
+    (blur)="close()"
+  >
+    <span class="mark"
+      ><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="selected().icon" /></svg
+    ></span>
+    <span class="name">{{ t(selected().en, selected().ar) }}</span>
+    <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+  </button>
+  @if (expanded()) {
+    <div class="menu" role="listbox" [id]="listId" [attr.aria-label]="t('Workspaces', 'مساحات العمل')">
+      @for (item of options; track item.id) {
+        <div
+          role="option"
+          class="option"
+          [id]="listId + '-' + item.id"
+          [attr.data-role]="item.id"
+          [attr.aria-selected]="role() === item.id"
+          [class.highlighted]="highlighted() === $index"
+          (pointerenter)="highlighted.set($index)"
+          (mousedown)="$event.preventDefault()"
+          (click)="pick(item.id)"
+        >
+          <span class="mark"
+            ><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg
+          ></span>
+          <span class="copy"
+            ><strong>{{ t(item.en, item.ar) }}</strong
+            ><small>{{ t(item.hint, item.hintAr) }}</small></span
+          >
+          @if (role() === item.id) {
+            <svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7" /></svg>
+          }
+        </div>
+      }
+    </div>
+  }
+</div>

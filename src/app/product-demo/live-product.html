@@ -1,0 +1,189 @@
+<section
+  class="live-product"
+  [attr.lang]="lang()"
+  [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'"
+  [attr.aria-label]="t('Interactive product screen', 'شاشة تفاعلية من النظام')"
+>
+  <ng-template #workspaceSelector>
+    @if (showSwitcher()) {
+      <cj-workspace-picker [role]="role()" [lang]="lang()" (picked)="switchRole($event)" />
+    } @else {
+      <span class="role-label">{{ t(current().en, current().ar) }}</span>
+    }
+  </ng-template>
+
+  <ng-template #screen let-large="large">
+    <div class="viewport" [class.enlarged]="large" [class.inline-screen]="!large">
+      <div
+        class="frame"
+        [class.interactive]="ready() && !selectMenu()"
+        [attr.tabindex]="ready() && !selectMenu() ? 0 : -1"
+        role="group"
+        [attr.aria-busy]="busy()"
+        [attr.aria-label]="
+          t(
+            'Try the screen directly, or use Find an action.',
+            'جرّب الشاشة مباشرة أو استخدم «ابحث عن إجراء».'
+          )
+        "
+        (click)="tap($event)"
+        (keydown)="key($event)"
+        (wheel)="wheel($event)"
+        (touchstart)="startSwipe($event)"
+        (touchend)="endSwipe($event)"
+      >
+        @if (frame(); as f) {
+          <img
+            class="runtime"
+            [src]="f.image"
+            draggable="false"
+            [alt]="f.title || t(current().en, current().ar)"
+            [width]="f.width"
+            [height]="f.height"
+          />
+        } @else {
+          <img class="poster" [src]="poster()" draggable="false" alt="" />
+        }
+        @if (busy() && frame()) {
+          <div class="updating" role="status">
+            <span class="dot"></span>{{ t('Updating screen', 'جارٍ تحديث الشاشة') }}
+          </div>
+        }
+      </div>
+      @if (selectMenu(); as menu) {
+        <div
+          class="native-options"
+          [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'"
+          (keydown.escape)="dismissOptions($event)"
+        >
+          <div
+            class="option-panel"
+            role="group"
+            [attr.aria-label]="menu.label || t('Choose an option', 'اختر أحد الخيارات')"
+          >
+            <div class="option-heading">
+              <strong>{{ menu.label || t('Choose an option', 'اختر أحد الخيارات') }}</strong
+              ><button type="button" [disabled]="!ready()" (click)="dismissOptions($event)">
+                {{ t('Cancel', 'إلغاء') }}
+              </button>
+            </div>
+            <select
+              #optionsList
+              [attr.aria-label]="menu.label || t('Available options', 'الخيارات المتاحة')"
+              [size]="visibleRows()"
+              [disabled]="!ready()"
+              (change)="chooseOption(optionsList.value)"
+              (keydown.enter)="$event.preventDefault(); chooseOption(optionsList.value)"
+            >
+              @for (item of menu.items; track item.id) {
+                <option [value]="item.id" [selected]="item.selected" [disabled]="item.disabled">
+                  {{ item.label }}
+                </option>
+              }
+            </select>
+          </div>
+        </div>
+      }
+      @if (!frame()) {
+        <div class="cover-state" [class.failed]="error()">
+          @if (error()) {
+            <div role="alert">
+              {{ t('The live screen is unavailable.', 'تعذّر فتح الشاشة التفاعلية.') }}
+            </div>
+            <button type="button" (click)="retry()">{{ t('Try again', 'حاول مجددًا') }}</button
+            ><a [href]="'/' + lang() + '/workspace#guides/' + role() + '/tours'">{{
+              t('Open guided tours', 'افتح الجولات المشروحة')
+            }}</a>
+          } @else {
+            <div role="status">
+              <span class="dot"></span>{{ t('Opening live screen…', 'جارٍ فتح الشاشة التفاعلية…') }}
+            </div>
+          }
+        </div>
+      }
+    </div>
+  </ng-template>
+
+  <ng-template #controls>
+    <div class="controls">
+      <div class="controls-row">
+        <div class="navigation">
+          <button
+            type="button"
+            [disabled]="!ready() || !frame()?.canBack"
+            (click)="send({ type: 'back' })"
+          >
+            <span aria-hidden="true">{{ t('←', '→') }}</span> {{ t('Back', 'رجوع') }}
+          </button>
+          <button type="button" [disabled]="!ready()" (click)="send({ type: 'home' })">
+            {{ t('Home', 'الرئيسية') }}
+          </button>
+        </div>
+        <cj-screen-actions
+          [actions]="options()"
+          [lang]="lang()"
+          [disabled]="!ready() || !options().length"
+          (picked)="pickAction($event)"
+        />
+      </div>
+      <details class="keyboard">
+        <summary>{{ t('Typing and scrolling', 'الكتابة والتمرير') }}</summary>
+        <form (submit)="submitText($event)">
+          <label
+            ><span>{{ t('Type in the selected field', 'اكتب في الحقل المحدد') }}</span>
+            <input
+              type="text"
+              autocomplete="off"
+              maxlength="240"
+              [value]="inputText()"
+              (input)="inputText.set($any($event.target).value)"
+              [disabled]="!ready()"
+          /></label>
+          <button type="submit" [disabled]="!ready() || !inputText()">
+            {{ t('Send text', 'إدخال النص') }}
+          </button>
+        </form>
+        <div class="key-tools">
+          <button type="button" [disabled]="!ready()" (click)="send({ type: 'key', key: 'Enter' })">
+            {{ t('Press Enter', 'مفتاح الإدخال') }}
+          </button>
+          <button type="button" [disabled]="!ready()" (click)="send({ type: 'scroll', dy: -550 })">
+            ↑ {{ t('Scroll up', 'مرّر للأعلى') }}
+          </button>
+          <button type="button" [disabled]="!ready()" (click)="send({ type: 'scroll', dy: 550 })">
+            ↓ {{ t('Scroll down', 'مرّر للأسفل') }}
+          </button>
+        </div>
+      </details>
+    </div>
+  </ng-template>
+
+  <div class="product-bar">
+    <ng-container *ngTemplateOutlet="workspaceSelector"></ng-container>
+    <button type="button" class="utility" (click)="enlarge(dialog)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" /></svg
+      >{{ t('Enlarge', 'تكبير') }}
+    </button>
+  </div>
+  <ng-container *ngTemplateOutlet="screen; context: { large: false }"></ng-container>
+  <ng-container *ngTemplateOutlet="controls"></ng-container>
+
+  <dialog
+    #dialog
+    class="expanded-panel"
+    (close)="expanded.set(false)"
+    [attr.aria-label]="t('Expanded interactive product screen', 'شاشة النظام التفاعلية المكبّرة')"
+  >
+    @if (expanded()) {
+      <div class="product-bar">
+        <ng-container *ngTemplateOutlet="workspaceSelector"></ng-container>
+        <button type="button" class="utility" (click)="dialog.close()">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10m0-10L5 15" /></svg
+          >{{ t('Close', 'إغلاق') }}
+        </button>
+      </div>
+      <ng-container *ngTemplateOutlet="screen; context: { large: true }"></ng-container
+      ><ng-container *ngTemplateOutlet="controls"></ng-container>
+    }
+  </dialog>
+</section>

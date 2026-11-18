@@ -1,0 +1,11 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:09.000
+Platform admin. Choose a report category here, then a generated period. Report snapshots run on a schedule; this page is the report directory, not a revenue result.
+
+00:00:09.000 --> 00:00:18.000
+Tenant operator. Select the report, period and dates together. Not ready or not generated can mean no matching snapshot; do not interpret it as zero business activity.
+
+00:00:18.000 --> 00:00:27.000
+Vendor workspace. Check the workspace. Select the report, period and dates together. Not ready or not generated can mean no matching snapshot; do not interpret it as zero business activity.
+

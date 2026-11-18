@@ -1,0 +1,177 @@
+:host {
+  position: relative;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+  z-index: 4;
+  font:
+    500 14px/1.35 'Public Sans',
+    'IBM Plex Sans Arabic',
+    system-ui,
+    sans-serif;
+  color: #312a22;
+}
+.switch {
+  position: relative;
+  width: max-content;
+  max-width: 100%;
+  text-align: start;
+}
+.trigger,
+.option {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.trigger {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 4px 10px 4px 5px;
+  padding-inline: 5px 10px;
+  border: 1px solid #cfc4b3;
+  border-radius: 7px;
+  background: #fcfaf6;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+.trigger:hover,
+.trigger[aria-expanded='true'] {
+  border-color: #a79475;
+  background: #f4efe7;
+}
+.trigger:focus-visible {
+  outline: 2px solid #906b2c;
+  outline-offset: 2px;
+}
+.mark {
+  display: grid;
+  flex: none;
+  width: 31px;
+  height: 31px;
+  place-items: center;
+  border-radius: 4px;
+  background: #29241e;
+  color: #e2c48b;
+}
+svg {
+  display: block;
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.arrow,
+.check {
+  flex: none;
+  width: 15px;
+  height: 15px;
+}
+.arrow {
+  margin-inline-start: 4px;
+  color: #6a5a45;
+}
+.trigger[aria-expanded='true'] .arrow {
+  transform: rotate(180deg);
+}
+.menu {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + 5px);
+  inset-inline-start: 0;
+  width: min(278px, calc(100vw - 56px));
+  padding: 5px;
+  background: #fffdf9;
+  border: 1px solid #c7b9a5;
+  border-radius: 9px;
+  box-shadow: 0 9px 25px #33281728;
+}
+.option {
+  min-height: 55px;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.option .mark {
+  width: 29px;
+  height: 29px;
+  background: #f1eae0;
+  color: #695637;
+}
+.option[aria-selected='true'] .mark {
+  background: #342c21;
+  color: #e9cd99;
+}
+.option.highlighted {
+  background: #f0e9dc;
+  border-color: #cfbfa1;
+}
+.copy {
+  display: block;
+  min-width: 0;
+}
+.copy strong,
+.copy small {
+  display: block;
+}
+.copy strong {
+  font-size: 14px;
+  font-weight: 600;
+}
+.copy small {
+  color: #6a5c4a;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.45;
+  margin-block-start: 2px;
+}
+.check {
+  color: #775a25;
+  margin-inline-start: auto;
+}
+@media (max-width: 480px) {
+  .trigger {
+    gap: 6px;
+    font-size: 13px;
+    padding-inline-end: 7px;
+  }
+  .trigger .mark {
+    width: 25px;
+    height: 27px;
+  }
+  .trigger .mark svg {
+    width: 16px;
+    height: 16px;
+  }
+  .arrow {
+    margin-inline-start: 0;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .arrow {
+    transition: transform 0.14s ease-out;
+  }
+  .menu {
+    animation: menu-in 0.12s ease-out;
+  }
+  @keyframes menu-in {
+    from {
+      opacity: 0.75;
+      transform: translateY(-2px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

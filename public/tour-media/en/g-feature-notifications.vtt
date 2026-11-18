@@ -1,0 +1,14 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:08.000
+Platform admin. This overview covers in-app notifications only. Its queued, delivered and read counts do not include email, SMS or push delivery.
+
+00:00:08.000 --> 00:00:17.000
+Tenant operator. Use the inbox for messages addressed to your account. An empty inbox means no matching messages are shown, not that orders or payments do not exist.
+
+00:00:17.000 --> 00:00:26.000
+Vendor workspace. Check the workspace. Use the inbox for messages addressed to your account. An empty inbox means no matching messages are shown, not that orders or payments do not exist.
+
+00:00:26.000 --> 00:00:35.000
+Customer. Use the inbox for messages addressed to your account. An empty inbox means no matching messages are shown, not that orders or payments do not exist.
+

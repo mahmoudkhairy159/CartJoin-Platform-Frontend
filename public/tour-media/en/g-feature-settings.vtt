@@ -1,0 +1,14 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:09.000
+Platform admin. Read editable fields and platform-controlled values separately. A displayed setting does not by itself prove a related workflow is enabled.
+
+00:00:09.000 --> 00:00:18.000
+Tenant operator. Read editable fields and platform-controlled values separately. A displayed setting does not by itself prove a related workflow is enabled.
+
+00:00:18.000 --> 00:00:27.000
+Read-only reference tags. These platform-maintained tags are reference data. Only active tags are returned; the store cannot edit or retire them from this view.
+
+00:00:27.000 --> 00:00:36.000
+Vendor workspace. Read editable fields and platform-controlled values separately. A displayed setting does not by itself prove a related workflow is enabled.
+

@@ -1,0 +1,11 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Reference data. Inspect shared reference values available to the store.
+
+00:00:04.000 --> 00:00:13.000
+Related walkthrough. Tenant operator. Read editable fields and platform-controlled values separately. A displayed setting does not by itself prove a related workflow is enabled.
+
+00:00:13.000 --> 00:00:22.000
+Read-only reference tags. These platform-maintained tags are reference data. Only active tags are returned; the store cannot edit or retire them from this view.
+

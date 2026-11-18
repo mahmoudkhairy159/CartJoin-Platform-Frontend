@@ -1,0 +1,96 @@
+<button
+  type="button"
+  class="actions-trigger"
+  aria-haspopup="dialog"
+  [attr.aria-controls]="id + '-dialog'"
+  [disabled]="disabled() || !actions().length"
+  (click)="open()"
+>
+  <svg viewBox="0 0 20 20" aria-hidden="true">
+    <circle cx="8.7" cy="8.7" r="5.7" />
+    <path d="m13 13 4.2 4.2" />
+  </svg>
+  {{ t('Find an action', 'ابحث عن إجراء') }}
+</button>
+<dialog
+  #dialog
+  [id]="id + '-dialog'"
+  [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'"
+  [attr.lang]="lang()"
+  [attr.aria-labelledby]="id + '-title'"
+  (keydown)="key($event)"
+  (click)="backdrop($event)"
+  (cancel)="$event.preventDefault(); $event.stopPropagation(); close()"
+>
+  <div class="bar">
+    <h2 [id]="id + '-title'">{{ t('Find an action', 'ابحث عن إجراء') }}</h2>
+    <button
+      class="close"
+      type="button"
+      (click)="close()"
+      [attr.aria-label]="t('Close action finder', 'إغلاق قائمة الإجراءات')"
+    >
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
+    </button>
+  </div>
+  <div class="field">
+    <svg viewBox="0 0 20 20" aria-hidden="true">
+      <circle cx="8.7" cy="8.7" r="5.7" />
+      <path d="m13 13 4.2 4.2" />
+    </svg>
+    <input
+      #field
+      type="text"
+      role="combobox"
+      aria-autocomplete="list"
+      aria-expanded="true"
+      aria-haspopup="listbox"
+      [attr.aria-controls]="id"
+      [attr.aria-activedescendant]="active() ? id + '-' + active()!.id : null"
+      [attr.aria-label]="t('Search available actions', 'ابحث في الإجراءات المتاحة')"
+      [placeholder]="t('Search actions…', 'ابحث عن إجراء…')"
+      autocomplete="off"
+      [value]="query()"
+      (input)="update(field.value)"
+    />
+  </div>
+  <div
+    class="results"
+    role="listbox"
+    [id]="id"
+    [attr.aria-label]="t('Available actions', 'الإجراءات المتاحة')"
+  >
+    @for (section of filtered(); track section.key) {
+      <div role="group" [attr.aria-labelledby]="id + '-' + section.key">
+        <div class="group-title" [id]="id + '-' + section.key">
+          {{
+            section.key === 'screen' ? t('On this screen', 'في هذه الشاشة') : t('Navigation', 'التنقّل')
+          }}
+        </div>
+        @for (item of section.items; track item.id) {
+          <button
+            type="button"
+            role="option"
+            tabindex="-1"
+            [id]="id + '-' + item.id"
+            [attr.data-action-id]="item.id"
+            [attr.aria-selected]="active()?.id === item.id"
+            (pointerenter)="hover(item.id)"
+            (mousedown)="$event.preventDefault()"
+            (click)="choose(item)"
+          >
+            <span>{{ item.label }}</span>
+            @if (active()?.id === item.id) {
+              <svg class="enter" viewBox="0 0 20 20" aria-hidden="true">
+                <path d="M16 4v5a2 2 0 0 1-2 2H5m4-4-4 4 4 4" />
+              </svg>
+            }
+          </button>
+        }
+      </div>
+    }
+  </div>
+  @if (!ordered().length) {
+    <p class="empty" role="status">{{ t('No matching actions.', 'لا توجد إجراءات مطابقة.') }}</p>
+  }
+</dialog>

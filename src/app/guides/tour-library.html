@@ -1,0 +1,180 @@
+<main class="library wrap">
+  <nav class="role-rail" [attr.aria-label]="t('Choose a product tour', 'اختر جولة')">
+    @for (r of roles; track r.id) {
+      <a [attr.aria-current]="r.id === role().id ? 'page' : null" [href]="link('', '', r.id)">{{
+        t(r.en, r.ar)
+      }}</a>
+    }
+  </nav>
+  @if (currentGuide(); as guide) {
+    <div class="reading">
+      <a class="back-link" [href]="link('tours')">{{ t('← All walkthroughs', 'كل الجولات ←') }}</a>
+      <cj-screen-walkthrough
+        [lang]="lang()"
+        [tourId]="guide.id"
+        [entryRole]="role().doc"
+        [returnUrl]="link('tours')"
+      />
+    </div>
+  } @else if (currentFeature(); as f) {
+    <article class="reading screen-record">
+      <a class="back-link" [href]="link('features')">{{ t('← All features', 'كل المزايا ←') }}</a>
+      <p class="context">{{ t(role().en, role().ar) }} / {{ t(f.group, f.groupAr) }}</p>
+      <h1>{{ t(f.en, f.ar) }}</h1>
+      <p class="intro">{{ t(f.description, f.descriptionAr) }}</p>
+      <cj-tour-media
+        [lang]="lang()"
+        [clip]="'f-' + f.id"
+        [title]="t(f.en, f.ar)"
+        [poster]="poster()"
+        [alternate]="featureImage() ? 'screen' : 'steps'"
+        [fallbackLanguage]="englishPoster()"
+        [example]="
+          !featureImage() && relevantGuide()
+            ? t('Related walkthrough · ', 'مثال من جولة ذات صلة · ') + relevantGuide()![lang()]
+            : ''
+        "
+      >
+        <ng-template #alternative>
+          @if (featureImage()) {
+            <a
+              [href]="featureImage()"
+              target="_blank"
+              rel="noopener"
+              class="feature-image"
+              [attr.aria-label]="t('Open full-size screen', 'فتح الشاشة بحجمها الكامل')"
+              ><img [src]="featureImage()" [alt]="t(f.en, f.ar)" loading="eager" /><span
+                >{{ t('View full size', 'عرض بالحجم الكامل') }} ↗</span
+              ></a
+            >
+          } @else if (relevantGuide(); as g) {
+            <section class="feature-walk">
+              <p class="context">
+                {{ t('See a related task step by step', 'شاهد مثالًا مرتبطًا بهذه الميزة خطوة بخطوة') }}
+              </p>
+              <cj-screen-walkthrough
+                [lang]="lang()"
+                [tourId]="g.id"
+                [entryRole]="role().doc"
+                [embedded]="true"
+                [returnUrl]="link('features')"
+              />
+            </section>
+          }
+        </ng-template>
+      </cj-tour-media>
+      @if (featureImage() && relevantGuide(); as g) {
+        <a class="related" [href]="link('walk', g.id)"
+          ><span>{{ t('Related walkthrough', 'جولة ذات صلة') }}</span
+          ><strong>{{ t(g.en, g.ar) }}</strong
+          ><span aria-hidden="true">{{ t('→', '←') }}</span></a
+        >
+      }
+      <a class="more" [href]="link('tours')"
+        >{{ t('Browse more guides', 'تصفّح المزيد من الأدلة') }} {{ t('→', '←') }}</a
+      >
+    </article>
+  } @else {
+    <section class="library-cover">
+      <div class="cover-title">
+        <h1>{{ t(role().lead, role().leadAr) }}</h1>
+        <p class="intro">{{ t(role().desc, role().descAr) }}</p>
+        <a class="launch" [href]="link('walk', firstGuide())"
+          >{{ t('Start the tour', 'ابدأ الجولة') }} <span aria-hidden="true">{{ t('→', '←') }}</span></a
+        >
+      </div>
+      <cj-tour-media
+        class="role-screen"
+        [lang]="lang()"
+        [clip]="'g-' + firstGuide()"
+        [title]="leadTitle()"
+        [poster]="leadPoster()"
+        [cover]="true"
+        [example]="leadTitle()"
+        [fallbackLanguage]="role().id !== 'user' && englishPoster()"
+      ></cj-tour-media>
+    </section>
+    <section class="browse">
+      <div class="browse-top">
+        <div class="view-switch" [attr.aria-label]="t('Browse by', 'طريقة التصفح')">
+          <a [attr.aria-current]="!isDirectory() ? 'page' : null" [href]="link('tours')"
+            >{{ t('Walkthroughs', 'جولات تفاعلية') }} <span>{{ count(allGuides().length) }}</span></a
+          ><a [attr.aria-current]="isDirectory() ? 'page' : null" [href]="link('features')"
+            >{{ t('All features', 'كل المزايا') }} <span>{{ count(allFeatures().length) }}</span></a
+          >
+        </div>
+        <div class="library-filters">
+          <input
+            type="search"
+            [value]="search()"
+            (input)="search.set($any($event.target).value)"
+            [placeholder]="
+              isDirectory() ? t('Search features', 'ابحث عن ميزة') : t('Search guides', 'ابحث عن دليل')
+            "
+            [attr.aria-label]="
+              isDirectory() ? t('Search features', 'ابحث عن ميزة') : t('Search guides', 'ابحث عن دليل')
+            "
+          />
+          @if (isDirectory()) {
+            <select
+              [value]="group()"
+              (change)="group.set($any($event.target).value)"
+              [attr.aria-label]="t('Filter by section', 'تصفية حسب القسم')"
+            >
+              <option value="">{{ t('All sections', 'كل الأقسام') }}</option>
+              @for (g of groups(); track g.en) {
+                <option [value]="g.en">{{ t(g.en, g.ar) }}</option>
+              }
+            </select>
+          }
+        </div>
+      </div>
+      @if (!resultsCount()) {
+        <div class="no-match" role="status">
+          {{ t('No results. Try a different word.', 'لا توجد نتائج. جرّب كلمة أخرى.') }}
+          <button (click)="clear()">{{ t('Clear filters', 'مسح عوامل التصفية') }}</button>
+        </div>
+      } @else if (isDirectory()) {
+        @for (g of groups(); track g.en) {
+          @if (featuresIn(g.en).length) {
+            <div class="feature-group">
+              <h2>{{ t(g.en, g.ar) }}</h2>
+              <div class="group-links">
+                @for (f of featuresIn(g.en); track f.id) {
+                  <a [href]="link('screen', f.id)"
+                    >{{ t(f.en, f.ar) }} <span aria-hidden="true">{{ t('→', '←') }}</span></a
+                  >
+                }
+              </div>
+            </div>
+          }
+        }
+      } @else {
+        <div class="guide-links">
+          @for (g of guideResults(); track g.id) {
+            <a [href]="link('walk', g.id)"
+              ><span class="play" aria-hidden="true">▷</span><strong>{{ t(g.en, g.ar) }}</strong
+              ><span class="arrow" aria-hidden="true">{{ t('→', '←') }}</span></a
+            >
+          }
+        </div>
+      }
+    </section>
+    <aside class="sample-link">
+      <div>
+        <strong>{{
+          t('Take a sample order from shelf to shipment', 'جرّب رحلة طلب من رفّ المتجر إلى الشحن')
+        }}</strong>
+        <p>
+          {{
+            t(
+              'List a tea bowl, buy it as a shopper, then switch back to the store to ship it.',
+              'اعرض وعاء شاي، واطلبه كعميل، ثم عُد إلى لوحة المتجر لشحنه.'
+            )
+          }}
+        </p>
+      </div>
+      <a [href]="quick()">{{ t('Open sample store', 'افتح المتجر التجريبي') }} {{ t('→', '←') }}</a>
+    </aside>
+  }
+</main>

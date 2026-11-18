@@ -1,0 +1,61 @@
+@if (!cover()) {
+  <div class="media-modes" role="group" [attr.aria-label]="text().mode">
+    <button type="button" class="media-mode" [attr.aria-pressed]="!viewing()" (click)="showVideo(false)">
+      @if (alternate() === 'screen') {
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <rect x="2.5" y="3.5" width="15" height="12" rx="2" />
+          <path d="m4.5 13 3.8-4 2.8 2.8 1.9-2 2.5 3.2" />
+        </svg>
+      } @else {
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path d="M7 5h9M7 10h9M7 15h9M3 5h.1M3 10h.1M3 15h.1" />
+        </svg>
+      }
+      {{ alternate() === 'screen' ? text().screen : text().steps }}
+    </button>
+    <button type="button" class="media-mode" [attr.aria-pressed]="viewing()" (click)="showVideo(true)">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m6 3.5 10 6.5-10 6.5z" /></svg>
+      {{ text().watch }}
+    </button>
+  </div>
+}
+@if (viewing()) {
+  @for (url of [base()]; track url) {
+    <figure class="clip" [class.lead-clip]="cover()">
+      <video
+        controls
+        playsinline
+        preload="none"
+        [src]="url + '.mp4'"
+        [attr.poster]="poster() || null"
+        [attr.aria-label]="text().watch + ' · ' + title()"
+        (error)="failed.set(url)"
+        (loadeddata)="failed.set('')"
+      >
+        <track
+          kind="captions"
+          [src]="url + '.vtt'"
+          [srclang]="lang()"
+          [label]="lang() === 'ar' ? 'العربية' : 'English'"
+          default
+        />
+      </video>
+      @if (failed() === url) {
+        <figcaption role="status">
+          {{ text().failed }} <a [href]="url + '.mp4'">{{ text().download }}</a>
+        </figcaption>
+      } @else if (example() || fallbackLanguage()) {
+        <figcaption>
+          @if (example()) {
+            <span>{{ example() }}</span>
+          }
+          @if (fallbackLanguage()) {
+            <span>{{ text().englishScreen }}</span>
+          }
+        </figcaption>
+      }
+    </figure>
+  }
+} @else {
+  <ng-container [ngTemplateOutlet]="alternative() ?? null"></ng-container>
+}

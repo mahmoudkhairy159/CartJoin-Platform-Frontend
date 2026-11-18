@@ -1,0 +1,78 @@
+<section class="feature-story">
+  <div class="intro">
+    <h1>{{ t(['See how your store runs.', 'شاهد كيف تدير متجرك.']) }}</h1>
+    <p>
+      {{
+        t([
+          'Shop as a customer, open an order as the merchant, or check a seller’s statement.',
+          'تسوّق كعميل، أو افتح طلبًا من لوحة التاجر، أو راجع كشف حساب بائع.',
+        ])
+      }}
+    </p>
+  </div>
+
+  <div class="switcher" role="group" [attr.aria-label]="t(['Choose a workspace', 'اختر واجهة للتجربة'])">
+    @for (experience of experiences; track experience.id) {
+      <button
+        type="button"
+        [attr.aria-pressed]="experience.id === selected().id"
+        (click)="selected.set(experience)"
+      >
+        {{ t(experience.name) }}
+      </button>
+    }
+  </div>
+
+  <div class="showcase" aria-live="polite">
+    <div class="narrative">
+      <h2>{{ t(selected().title) }}</h2>
+      <p>{{ t(selected().body) }}</p>
+      <ul>
+        @for (point of selected().points; track point[0]) {
+          <li>{{ t(point) }}</li>
+        }
+      </ul>
+      <button
+        type="button"
+        class="tour-link open-view"
+        [disabled]="!live.ready()"
+        (click)="live.openView(selected().chapter)"
+      >
+        {{ t(selected().cta) }} <span aria-hidden="true">{{ t(['→', '←']) }}</span></button
+      ><a class="library-link" [href]="'/' + lang() + '/workspace#guides/' + selected().id + '/features'"
+        >{{ t(['See all workspace features', 'عرض مزايا هذه الواجهة']) }} {{ t(['→', '←']) }}</a
+      >
+    </div>
+    <cj-live-product #live [lang]="lang()" [role]="selected().id" [showSwitcher]="false" />
+  </div>
+
+  <div class="selling-modes">
+    <h2>{{ t(['Who supplies your products?', 'من يوفّر منتجات متجرك؟']) }}</h2>
+    <div>
+      <h3>{{ t(['I sell my own stock', 'أبيع من مخزوني']) }}</h3>
+      <p>
+        {{
+          t([
+            'An independent store gives your team one catalog to maintain and one order list to fulfill.',
+            'في المتجر المستقل، يدير فريقك كتالوج المنتجات ويتولى تجهيز طلبات العملاء.',
+          ])
+        }}
+      </p>
+    </div>
+    <div>
+      <h3>{{ t(['I also host other sellers', 'أستضيف بائعين آخرين أيضًا']) }}</h3>
+      <p>
+        {{
+          t([
+            'A marketplace adds seller approval, commissions and separate order and settlement records for each seller.',
+            'تتيح باقة السوق اعتماد البائعين واحتساب العمولات وتخصيص سجل للطلبات والتسويات لكل بائع.',
+          ])
+        }}
+      </p>
+    </div>
+    <a [href]="'/' + lang() + '/plans'"
+      >{{ t(['Compare packages', 'قارن الباقات']) }}
+      <span aria-hidden="true">{{ t(['→', '←']) }}</span></a
+    >
+  </div>
+</section>

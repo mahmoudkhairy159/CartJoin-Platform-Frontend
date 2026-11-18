@@ -1,0 +1,153 @@
+<div class="picker">
+  <div class="billing-tools">
+    <div class="billing-switch" role="group" [attr.aria-label]="t('Billing period', 'فترة الفوترة')">
+      <button [attr.aria-pressed]="cycle() === 1" (click)="cycle.set(1)">
+        {{ t('Monthly', 'شهري') }}</button
+      ><button [attr.aria-pressed]="cycle() === 2" (click)="cycle.set(2)">
+        {{ t('Yearly', 'سنوي') }}
+      </button>
+    </div>
+    @if (currencies().length > 1) {
+      <label
+        >{{ t('Currency', 'العملة') }}
+        <select [value]="activeCurrency()" (change)="currency.set($any($event.target).value)">
+          @for (c of currencies(); track c) {
+            <option [value]="c">{{ c }}</option>
+          }
+        </select></label
+      >
+    }
+    @if (allTest()) {
+      <span class="sample-note">{{ t('Test packages · no charge', 'باقات تجريبية · دون خصم') }}</span>
+    }
+  </div>
+  @if (loading()) {
+    <div class="empty" role="status">{{ t('Loading packages…', 'جارٍ تحميل الباقات…') }}</div>
+  } @else if (error()) {
+    <div class="empty" role="alert">
+      <h3>{{ t('Pricing is temporarily unavailable', 'الأسعار غير متاحة مؤقتًا') }}</h3>
+      <button (click)="retry.emit()">{{ t('Try again', 'حاول مجددًا') }}</button>
+    </div>
+  } @else if (!visible().length) {
+    <div class="empty" role="status">
+      <h3>
+        {{
+          cycle() === 2
+            ? t('No yearly packages published yet', 'لم تُنشر باقات سنوية بعد')
+            : t('No monthly packages published yet', 'لم تُنشر باقات شهرية بعد')
+        }}
+      </h3>
+      @if (plans().length) {
+        <button (click)="cycle.set(cycle() === 2 ? 1 : 2)">
+          {{
+            cycle() === 2
+              ? t('See monthly packages', 'عرض الباقات الشهرية')
+              : t('See yearly packages', 'عرض الباقات السنوية')
+          }}
+        </button>
+      }
+    </div>
+  } @else {
+    <div class="offers">
+      @for (p of visible(); track p.id) {
+        <article class="offer" [class.market]="p.marketplace_enabled">
+          <div class="offer-heading">
+            <span>{{
+              p.marketplace_enabled
+                ? t('Multi-vendor marketplace', 'سوق متعدد البائعين')
+                : t('Independent store', 'متجر مستقل')
+            }}</span>
+            @if (p.trial_days > 0) {
+              <span
+                >{{ t('Trial', 'تجربة') }} · {{ trialDuration(p.trial_days) }}</span
+              >
+            }
+          </div>
+          @if (standalone()) {
+            <h2>{{ p.translations[lang()]?.name || p.name }}</h2>
+          } @else {
+            <h3>{{ p.translations[lang()]?.name || p.name }}</h3>
+          }
+          <p class="fit">
+            {{
+              p.marketplace_enabled
+                ? t(
+                    'Approve sellers, set commissions and track seller balances.',
+                    'اعتمد البائعين، وحدّد العمولات، وتابع مستحقات كل بائع.'
+                  )
+                : t(
+                    'Sell from your own stock. Your team manages the catalog, ships orders and handles returns.',
+                    'بِع من مخزونك الخاص. يدير فريقك الكتالوج ويشحن الطلبات ويتابع المرتجعات.'
+                  )
+            }}
+          </p>
+          @if (annualEstimate()) {
+            <div class="estimate-label">
+              {{ t('Estimated cost for 12 months', 'التكلفة التقديرية لمدة ١٢ شهرًا') }}
+            </div>
+          }
+          <div class="amount">
+            <strong>{{ price(p, annualEstimate() ? 12 : 1) }}</strong
+            ><bdi>{{ p.currency_code }}</bdi>
+          </div>
+          @if (annualEstimate()) {
+            <div class="period estimate-rate">
+              <bdi>{{ price(p) }} {{ p.currency_code }}</bdi> {{ t('billed monthly', 'تُدفع شهريًا') }}
+            </div>
+          } @else {
+            <div class="period">
+              {{
+                p.billing_cycle === 1
+                  ? t('Billed monthly', 'تُفوتر شهريًا')
+                  : t('Billed yearly', 'تُفوتر سنويًا')
+              }}
+            </div>
+          }
+          @if (!allTest() && p.is_test) {
+            <div class="period">{{ t('Test package', 'باقة تجريبية') }}</div>
+          }
+          <div class="workflow-links">
+            <a [href]="tour('catalog')"
+              >{{ t('Try publishing a product', 'جرّب نشر منتج') }} <span aria-hidden="true">↗</span></a
+            >
+            <a [href]="tour('orders')"
+              >{{ t('Try shipping a paid order', 'جرّب شحن طلب مدفوع') }}
+              <span aria-hidden="true">↗</span></a
+            >
+            @if (p.marketplace_enabled) {
+              <a [href]="tour('settlements')"
+                >{{ t('Check a seller’s statement', 'راجع كشف حساب بائع') }}
+                <span aria-hidden="true">↗</span></a
+              >
+            }
+          </div>
+          <button class="pick" (click)="chosen.emit(p)">
+            {{ applicationLabel(p) }} <span aria-hidden="true">{{ t('→', '←') }}</span>
+          </button>
+          <details>
+            <summary>{{ t('Plan limits and terms', 'حدود الباقة وشروطها') }}</summary>
+            <ul class="entitlements">
+              <li>
+                <span>{{ t('Catalog products', 'منتجات الكتالوج') }}</span
+                ><strong>{{ limit(p.max_products) }}</strong>
+              </li>
+              <li>
+                <span>{{ t('Staff accounts', 'حسابات الموظفين') }}</span
+                ><strong>{{ limit(p.max_staff) }}</strong>
+              </li>
+              <li>
+                <span>{{ t('Marketplace vendors', 'بائعو السوق') }}</span
+                ><strong>{{
+                  p.marketplace_enabled ? limit(p.max_vendors) : t('Store only', 'متجر مستقل')
+                }}</strong>
+              </li>
+            </ul>
+            @if (p.translations[lang()]?.description || p.description) {
+              <p>{{ p.translations[lang()]?.description || p.description }}</p>
+            }
+          </details>
+        </article>
+      }
+    </div>
+  }
+</div>

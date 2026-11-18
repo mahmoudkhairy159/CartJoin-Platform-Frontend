@@ -41,6 +41,11 @@ for (const language of ['en', 'ar']) {
     const folder = join(output, url);
     await mkdir(folder,{recursive:true});
     await writeFile(join(folder,'index.html'),html);
+    if (page === 'workspace') {
+      const docs = join(output, 'docs', language);
+      await mkdir(docs, {recursive:true});
+      await writeFile(join(docs, 'index.html'), html);
+    }
     if (page==='home' && language==='en') await writeFile(join(output,'index.html'),html);
   }
 }

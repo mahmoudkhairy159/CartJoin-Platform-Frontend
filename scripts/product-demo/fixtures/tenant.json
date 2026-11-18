@@ -1,0 +1,1122 @@
+{
+  "auth/get-info": {
+    "data": {
+      "id": "@number",
+      "tenant_id": "@number",
+      "role_id": "@number",
+      "name": "@string",
+      "username": "@string",
+      "email": "@string",
+      "phone": "@string",
+      "birth_date": null,
+      "image_url": null,
+      "email_verified_at": "@string",
+      "phone_verified_at": "@string",
+      "is_active": "@number",
+      "blocked": "@number",
+      "is_owner": "@number",
+      "deleted_by_user_at": null,
+      "last_login_at": "@string",
+      "last_failed_login_at": null,
+      "login_attempts": "@number",
+      "created_at": "@string",
+      "updated_at": "@string",
+      "role": {
+        "id": "@number",
+        "name": "@string",
+        "description": "@string",
+        "permission_type": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "me": {
+    "data": {
+      "id": "@number",
+      "code": "@string",
+      "type": "@number",
+      "is_active": "@number",
+      "email": "@string",
+      "phone": "@string",
+      "image_url": null,
+      "name": "@string",
+      "slug": "@string",
+      "created_at": "@string",
+      "updated_at": "@string",
+      "users_count": "@number",
+      "translations": [
+        {
+          "id": "@number",
+          "tenant_id": "@number",
+          "locale": "@string",
+          "name": "@string",
+          "slug": "@string"
+        }
+      ],
+      "working_days": [
+        {
+          "id": "@number",
+          "day": "@number",
+          "day_name": "@string",
+          "is_open": "@number",
+          "slots": [
+            {
+              "id": "@number",
+              "from": "@string",
+              "to": "@string"
+            }
+          ]
+        }
+      ],
+      "day_off": [
+        {
+          "id": "@number",
+          "day": "@number",
+          "day_name": "@string",
+          "is_open": "@number",
+          "slots": []
+        }
+      ],
+      "owners": []
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "me/suspension-state": {
+    "data": {
+      "status": "@string",
+      "reason": null,
+      "remediation": null
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "dashboard/widgets/summary": {
+    "data": {
+      "key": "@string",
+      "period": "@string",
+      "available": "@boolean",
+      "data": {
+        "metrics": {
+          "revenue": "@string",
+          "orders": "@number",
+          "open_orders": "@number",
+          "low_stock": "@number",
+          "products": "@number",
+          "open_support_tickets": "@number",
+          "paid_orders": "@number",
+          "aov": "@string",
+          "new_customers": "@number",
+          "customers": "@number",
+          "first_registration_customers": "@number",
+          "failed_payments": "@number",
+          "pending_returns": "@number"
+        },
+        "revenue_series": [
+          {
+            "bucket": "@string",
+            "revenue": "@string",
+            "orders": "@number"
+          }
+        ],
+        "order_status": [
+          {
+            "status": "@string",
+            "count": "@number"
+          }
+        ],
+        "top_products": [
+          {
+            "product_id": null,
+            "name": "@string",
+            "sku": "@string",
+            "quantity": "@number",
+            "revenue": "@string"
+          }
+        ],
+        "recent_orders": [
+          {
+            "id": "@number",
+            "order_number": "@string",
+            "status": "@string",
+            "payment_status": "@string",
+            "grand_total": "@string",
+            "customer_name": "@string",
+            "created_at": "@string"
+          }
+        ],
+        "low_stock_items": []
+      },
+      "generated_at": "@string",
+      "cache_ttl_seconds": "@number"
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "notifications": {
+    "data": {
+      "items": [],
+      "pagination": {
+        "current_page": "@number",
+        "per_page": "@number",
+        "total": "@number",
+        "last_page": "@number",
+        "from": null,
+        "to": null
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "product/products": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "tenant_id": "@number",
+          "vendor_id": "@number",
+          "brand_id": null,
+          "type": "@number",
+          "type_label": "@string",
+          "status": "@number",
+          "status_label": "@string",
+          "sku": "@string",
+          "slug": "@string",
+          "image": null,
+          "image_url": null,
+          "sort_order": "@number",
+          "is_featured": "@boolean",
+          "weight": null,
+          "weight_unit": null,
+          "width": null,
+          "height": null,
+          "depth": null,
+          "dimension_unit": null,
+          "tax_class_id": null,
+          "published_at": null,
+          "created_at": "@string",
+          "updated_at": null,
+          "name": "@string",
+          "description": "@string",
+          "short_description": null,
+          "meta_title": null,
+          "meta_description": null,
+          "translations": {
+            "en": {
+              "name": "@string",
+              "description": "@string",
+              "short_description": null,
+              "meta_title": null,
+              "meta_description": null,
+              "slug": "@string"
+            },
+            "ar": {
+              "name": "@string",
+              "description": "@string",
+              "short_description": null,
+              "meta_title": null,
+              "meta_description": null,
+              "slug": "@string"
+            }
+          },
+          "brand": null,
+          "categories": []
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "brands": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "image_url": null,
+          "website_url": "@string",
+          "name": "@string",
+          "slug": "@string",
+          "description": "@string",
+          "sort_order": "@number",
+          "image": null,
+          "is_active": "@number",
+          "updated_at": "@string",
+          "created_at": "@string",
+          "translations": {
+            "en": {
+              "name": "@string",
+              "slug": "@string",
+              "description": "@string"
+            },
+            "ar": {
+              "name": "@string",
+              "slug": "@string",
+              "description": "@string"
+            }
+          }
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "category/categories/list-dropdown": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "name": "@string",
+          "image_url": null
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "product/products/:id": {
+    "data": {
+      "id": "@number",
+      "tenant_id": "@number",
+      "vendor_id": "@number",
+      "brand_id": null,
+      "type": "@number",
+      "type_label": "@string",
+      "status": "@number",
+      "status_label": "@string",
+      "sku": "@string",
+      "slug": "@string",
+      "image": null,
+      "image_url": null,
+      "sort_order": "@number",
+      "is_featured": "@boolean",
+      "weight": null,
+      "weight_unit": null,
+      "width": null,
+      "height": null,
+      "depth": null,
+      "dimension_unit": null,
+      "tax_class_id": null,
+      "published_at": null,
+      "is_publishable": "@boolean",
+      "created_at": "@string",
+      "updated_at": "@string",
+      "name": "@string",
+      "description": "@string",
+      "short_description": null,
+      "meta_title": null,
+      "meta_description": null,
+      "translations": {
+        "en": {
+          "name": "@string",
+          "description": "@string",
+          "short_description": null,
+          "meta_title": null,
+          "meta_description": null,
+          "slug": "@string"
+        },
+        "ar": {
+          "name": "@string",
+          "description": "@string",
+          "short_description": null,
+          "meta_title": null,
+          "meta_description": null,
+          "slug": "@string"
+        }
+      },
+      "brand": null,
+      "vendor": {
+        "id": "@number",
+        "name": "@string",
+        "tenant_vendor_id": "@number"
+      },
+      "categories": [],
+      "images": [],
+      "variants": [
+        {
+          "id": "@number",
+          "sku": "@string",
+          "name": null,
+          "price": "@number",
+          "compare_at_price": null,
+          "is_active": "@boolean",
+          "sort_order": "@number"
+        }
+      ]
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "orders": {
+    "data": {
+      "data": [
+        {
+          "is_guest_checkout": "@boolean",
+          "id": "@number",
+          "tenant_id": "@number",
+          "user_id": "@number",
+          "vendor_id": "@number",
+          "vendor": {
+            "id": "@number",
+            "name": "@string",
+            "slug": "@string"
+          },
+          "order_number": "@string",
+          "status": "@string",
+          "settlement_review_at": null,
+          "status_label": "@string",
+          "payment_status": "@string",
+          "shipping_status": "@string",
+          "subtotal": "@string",
+          "discount_total": "@string",
+          "coupon_discount": "@string",
+          "coupon_code": null,
+          "tax_total": "@string",
+          "shipping_total": "@string",
+          "grand_total": "@string",
+          "payable_total": "@string",
+          "gift_card_total": "@string",
+          "wallet_total": "@string",
+          "external_payment_due": "@string",
+          "currency_id": "@number",
+          "placed_at": null,
+          "user": {
+            "id": "@number",
+            "name": "@string",
+            "email": "@string",
+            "phone": "@string"
+          },
+          "items": [
+            {
+              "id": "@number",
+              "order_id": "@number",
+              "variant_id": null,
+              "product_id": null,
+              "product_name": "@string",
+              "variant_name": null,
+              "sku": "@string",
+              "unit_price": "@string",
+              "unit_discount": "@string",
+              "tax_amount": "@string",
+              "quantity": "@number",
+              "line_total": "@string",
+              "image_url": null
+            }
+          ],
+          "status_history": [],
+          "invoice_id": null,
+          "invoice_number": null,
+          "created_at": "@string",
+          "updated_at": "@string"
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number",
+    "message": "@string"
+  },
+  "orders/:id": {
+    "data": {
+      "is_guest_checkout": "@boolean",
+      "id": "@number",
+      "tenant_id": "@number",
+      "user_id": "@number",
+      "vendor_id": "@number",
+      "vendor": {
+        "id": "@number",
+        "name": "@string",
+        "slug": "@string"
+      },
+      "order_number": "@string",
+      "status": "@string",
+      "settlement_review_at": null,
+      "status_label": "@string",
+      "payment_status": "@string",
+      "shipping_status": "@string",
+      "subtotal": "@string",
+      "discount_total": "@string",
+      "coupon_discount": "@string",
+      "coupon_code": null,
+      "tax_total": "@string",
+      "shipping_total": "@string",
+      "grand_total": "@string",
+      "payable_total": "@string",
+      "gift_card_total": "@string",
+      "wallet_total": "@string",
+      "external_payment_due": "@string",
+      "currency_id": "@number",
+      "placed_at": null,
+      "user": {
+        "id": "@number",
+        "name": "@string",
+        "email": "@string",
+        "phone": "@string"
+      },
+      "items": [
+        {
+          "id": "@number",
+          "order_id": "@number",
+          "variant_id": null,
+          "product_id": null,
+          "product_name": "@string",
+          "variant_name": null,
+          "sku": "@string",
+          "unit_price": "@string",
+          "unit_discount": "@string",
+          "tax_amount": "@string",
+          "quantity": "@number",
+          "line_total": "@string",
+          "image_url": null
+        }
+      ],
+      "addresses": [],
+      "status_history": [],
+      "notes": [],
+      "legacy_note": null,
+      "invoice_id": null,
+      "invoice_number": null,
+      "created_at": "@string",
+      "updated_at": "@string"
+    },
+    "success": "@boolean",
+    "statusCode": "@number",
+    "message": "@string"
+  },
+  "return-policy": {
+    "data": {
+      "return_window_days": "@number"
+    },
+    "success": "@boolean",
+    "statusCode": "@number",
+    "message": "@string"
+  },
+  "returns": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "tenant_id": "@number",
+          "order_id": "@number",
+          "user_id": "@number",
+          "order_number": "@string",
+          "user_name": "@string",
+          "return_number": "@string",
+          "status": "@number",
+          "status_label": "@string",
+          "reason": "@string",
+          "notes": "@string",
+          "refund_method": "@number",
+          "refund_method_label": "@string",
+          "approved_by_type": "@string",
+          "approved_by_id": "@number",
+          "approved_at": "@string",
+          "rejected_at": null,
+          "rejection_reason": null,
+          "received_at": "@string",
+          "restocked_at": "@string",
+          "refunded_at": "@string",
+          "created_at": "@string",
+          "updated_at": "@string"
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number",
+    "message": "@string"
+  },
+  "settlements": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "tenant_id": "@number",
+          "vendor_id": "@number",
+          "vendor_name": "@string",
+          "tenant_vendor_id": "@number",
+          "currency_id": "@number",
+          "settlement_number": "@string",
+          "period_start": "@string",
+          "period_end": "@string",
+          "gross_amount": "@string",
+          "commission_amount": "@string",
+          "net_amount": "@string",
+          "carry_forward_amount": "@string",
+          "status": "@number",
+          "status_label": "@string",
+          "calculation_hash": null,
+          "closed_at": "@string",
+          "approved_at": "@string",
+          "disputed_at": null,
+          "paid_at": "@string",
+          "approval_note": null,
+          "dispute_reason": null,
+          "failure_reason": null,
+          "created_at": "@string",
+          "updated_at": "@string"
+        }
+      ],
+      "meta": {
+        "current_page": "@number",
+        "last_page": "@number",
+        "per_page": "@number",
+        "total": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number",
+    "message": "@string"
+  },
+  "tenant-vendors": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "tenant_id": "@number",
+          "vendor_id": "@number",
+          "status": "@number",
+          "commission_percentage": "@string",
+          "approved_by_id": null,
+          "approved_by_type": "@number",
+          "approved_at": "@string",
+          "first_approved_by_id": null,
+          "first_approved_by_type": "@number",
+          "first_approved_at": "@string",
+          "notes": "@string",
+          "created_at": "@string",
+          "updated_at": "@string",
+          "vendor": {
+            "id": "@number",
+            "name": "@string",
+            "slug": "@string",
+            "logo_url": null,
+            "email": "@string",
+            "phone": "@string",
+            "website": "@string"
+          }
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "settlements/:id": {
+    "data": {
+      "id": "@number",
+      "tenant_id": "@number",
+      "vendor_id": "@number",
+      "vendor_name": "@string",
+      "tenant_vendor_id": "@number",
+      "currency_id": "@number",
+      "settlement_number": "@string",
+      "period_start": "@string",
+      "period_end": "@string",
+      "gross_amount": "@string",
+      "commission_amount": "@string",
+      "net_amount": "@string",
+      "carry_forward_amount": "@string",
+      "status": "@number",
+      "status_label": "@string",
+      "calculation_hash": null,
+      "closed_at": "@string",
+      "approved_at": "@string",
+      "disputed_at": null,
+      "paid_at": "@string",
+      "approval_note": null,
+      "dispute_reason": null,
+      "failure_reason": null,
+      "created_at": "@string",
+      "updated_at": "@string"
+    },
+    "success": "@boolean",
+    "statusCode": "@number",
+    "message": "@string"
+  },
+  "payouts": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "tenant_id": "@number",
+          "vendor_id": "@number",
+          "vendor_name": "@string",
+          "tenant_vendor_id": "@number",
+          "settlement_id": "@number",
+          "settlement_number": "@string",
+          "payout_number": "@string",
+          "vendor_payout_account_id": "@number",
+          "currency_id": "@number",
+          "destination_snapshot": {
+            "provider": "@string",
+            "is_verified": "@boolean"
+          },
+          "amount": "@string",
+          "provider": "@string",
+          "transfer_reference": "@string",
+          "note": "@string",
+          "status": "@number",
+          "status_label": "@string",
+          "failure_code": null,
+          "failure_reason": null,
+          "hold_reason": null,
+          "processing_at": null,
+          "transferred_at": "@string",
+          "paid_at": "@string",
+          "held_at": null,
+          "failed_at": null,
+          "cancelled_at": null,
+          "created_at": "@string",
+          "updated_at": "@string"
+        }
+      ],
+      "meta": {
+        "current_page": "@number",
+        "last_page": "@number",
+        "per_page": "@number",
+        "total": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number",
+    "message": "@string"
+  },
+  "currencies/list-dropdown": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "name": "@string"
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "inventory/locations": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "code": "@string",
+          "tenant_id": "@number",
+          "name": "@string",
+          "type": {
+            "value": "@number",
+            "label": "@string"
+          },
+          "tenant_branch_id": null,
+          "branch_name": null,
+          "is_active": "@boolean",
+          "created_at": "@string",
+          "updated_at": "@string"
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "count": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "total_pages": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "inventory/balances": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "variant_id": "@number",
+          "variant_sku": "@string",
+          "product_id": "@number",
+          "product_name": "@string",
+          "location_id": "@number",
+          "location_name": "@string",
+          "on_hand": "@number",
+          "reserved": "@number",
+          "available": "@number",
+          "low_stock_threshold": "@number",
+          "is_low_stock": "@boolean",
+          "created_at": "@string",
+          "updated_at": "@string"
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "count": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "total_pages": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "category/categories": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "parent_id": "@number",
+          "parent_name": "@string",
+          "name": "@string",
+          "slug": "@string",
+          "description": "@string",
+          "image_url": null,
+          "icon_url": null,
+          "sort_order": "@number",
+          "image": null,
+          "icon": null,
+          "meta_title": "@string",
+          "meta_description": null,
+          "is_active": "@number",
+          "updated_at": null,
+          "created_at": "@string",
+          "parent": {
+            "id": "@number",
+            "name": "@string"
+          },
+          "translations": {
+            "en": {
+              "name": "@string",
+              "slug": "@string",
+              "meta_title": "@string",
+              "meta_description": null,
+              "description": "@string"
+            },
+            "ar": {
+              "name": "@string",
+              "slug": "@string",
+              "meta_title": "@string",
+              "meta_description": null,
+              "description": "@string"
+            }
+          }
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "invoices": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "tenant_id": "@number",
+          "invoice_number": "@string",
+          "series": "@string",
+          "invoiceable_type": null,
+          "invoiceable_id": null,
+          "user_id": "@number",
+          "currency_id": "@number",
+          "subtotal": "@string",
+          "discount_total": "@string",
+          "tax_total": "@string",
+          "shipping_total": "@string",
+          "grand_total": "@string",
+          "tax_rate": "@string",
+          "status": "@number",
+          "status_label": "@string",
+          "issued_at": "@string",
+          "due_at": null,
+          "paid_at": "@string",
+          "pdf_ready": "@boolean",
+          "created_at": "@string",
+          "billing_snapshot": null,
+          "issuer_snapshot": null,
+          "updated_at": "@string"
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number",
+    "message": "@string"
+  },
+  "reports/revenue": {
+    "data": {
+      "report_type": "@string",
+      "available": "@boolean",
+      "reason": "@string"
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "marketplace-operations/cases": {
+    "data": {
+      "items": [
+        {
+          "id": "@number",
+          "kind": "@number",
+          "status": "@number",
+          "revision": "@number",
+          "vendor_id": "@number",
+          "vendor_name": "@string",
+          "title": "@string",
+          "message": "@string",
+          "order_id": null,
+          "document_id": null,
+          "source_reference": null,
+          "due_at": null,
+          "created_at": "@string",
+          "can_appeal": "@boolean",
+          "tenant_id": "@number",
+          "tenant_name": "@string",
+          "owner_id": "@number",
+          "owner_name": "@string",
+          "owner_active": "@boolean"
+        }
+      ],
+      "pagination": {
+        "current_page": "@number",
+        "last_page": "@number",
+        "per_page": "@number",
+        "total": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "marketplace-operations/summary": {
+    "data": {
+      "cases": {
+        "open": "@number",
+        "response_received": "@number",
+        "warning": "@number",
+        "resolved": "@number",
+        "dismissed": "@number",
+        "overdue": "@number"
+      },
+      "pending_order_projections": "@number",
+      "generated_at": "@string"
+    },
+    "success": "@boolean",
+    "statusCode": "@number"
+  },
+  "subscription": {
+    "data": {
+      "test_payments_available": "@boolean",
+      "subscription": {
+        "id": "@number",
+        "tenant_id": "@number",
+        "plan": {
+          "id": "@number",
+          "slug": "@string",
+          "version": "@number",
+          "name": "@string",
+          "description": "@string",
+          "translations": {
+            "ar": {
+              "name": "@string",
+              "description": "@string"
+            },
+            "en": {
+              "name": "@string",
+              "description": "@string"
+            }
+          },
+          "billing_cycle": "@number",
+          "currency_code": "@string",
+          "price": "@string",
+          "trial_days": "@number",
+          "grace_days": "@number",
+          "max_products": null,
+          "max_vendors": null,
+          "max_staff": null,
+          "marketplace_enabled": "@boolean",
+          "is_published": "@boolean",
+          "is_active": "@boolean",
+          "is_test": "@boolean"
+        },
+        "pending_plan_id": null,
+        "pending_plan": null,
+        "status": "@number",
+        "status_label": "@string",
+        "trial_ends_at": "@string",
+        "period_starts_at": "@string",
+        "period_ends_at": "@string",
+        "grace_ends_at": null,
+        "cancel_at_period_end": "@boolean",
+        "exception_code": null,
+        "exception_invoice_id": null
+      },
+      "usage": {
+        "products": "@number",
+        "vendors": "@number",
+        "staff": "@number"
+      },
+      "legacy_access": "@boolean",
+      "new_sales_allowed": "@boolean",
+      "mode": "@number",
+      "downgrade_blockers": {
+        "approved_vendors": "@number",
+        "active_vendor_products": "@number",
+        "open_vendor_orders": "@number",
+        "vendor_return_windows": "@number",
+        "open_vendor_returns": "@number",
+        "unresolved_vendor_refunds": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number",
+    "message": "@string"
+  },
+  "subscription/plans": {
+    "data": [
+      {
+        "id": "@number",
+        "slug": "@string",
+        "version": "@number",
+        "name": "@string",
+        "description": "@string",
+        "translations": {
+          "ar": {
+            "name": "@string",
+            "description": "@string"
+          },
+          "en": {
+            "name": "@string",
+            "description": "@string"
+          }
+        },
+        "billing_cycle": "@number",
+        "currency_code": "@string",
+        "price": "@string",
+        "trial_days": "@number",
+        "grace_days": "@number",
+        "max_products": null,
+        "max_vendors": null,
+        "max_staff": null,
+        "marketplace_enabled": "@boolean",
+        "is_published": "@boolean",
+        "is_active": "@boolean",
+        "is_test": "@boolean"
+      }
+    ],
+    "success": "@boolean",
+    "statusCode": "@number",
+    "message": "@string"
+  },
+  "subscription/invoices": {
+    "data": {
+      "data": [
+        {
+          "id": "@number",
+          "tenant_id": "@number",
+          "number": "@string",
+          "plan_id": "@number",
+          "plan_snapshot": {
+            "id": "@number",
+            "slug": "@string",
+            "version": "@number",
+            "price": "@string",
+            "currency_code": "@string",
+            "billing_cycle": "@number",
+            "max_products": null,
+            "max_vendors": null,
+            "max_staff": null,
+            "marketplace_enabled": "@boolean",
+            "trial_days": "@number",
+            "grace_days": "@number"
+          },
+          "currency_code": "@string",
+          "subtotal": "@string",
+          "tax_total": "@string",
+          "total": "@string",
+          "status": "@number",
+          "status_label": "@string",
+          "is_test": "@boolean",
+          "period_starts_at": "@string",
+          "period_ends_at": "@string",
+          "paid_at": "@string",
+          "due_at": "@string",
+          "payment_reference": "@string",
+          "failure_code": null
+        }
+      ],
+      "pagination": {
+        "total": "@number",
+        "per_page": "@number",
+        "current_page": "@number",
+        "last_page": "@number",
+        "from": "@number",
+        "to": "@number"
+      }
+    },
+    "success": "@boolean",
+    "statusCode": "@number",
+    "message": "@string"
+  }
+}

@@ -1,0 +1,11 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+Platform admin. Read outstanding card balances by tenant and currency. Do not add amounts from different currencies into one total.
+
+00:00:07.000 --> 00:00:15.000
+Tenant operator. Read the masked reference, state, balance and currency. The full secret is never needed in a screenshot or support conversation.
+
+00:00:15.000 --> 00:00:23.000
+Customer. Read the masked reference, state, balance and currency. The full secret is never needed in a screenshot or support conversation.
+

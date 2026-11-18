@@ -1,0 +1,8 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Webhook deliveries. Inspect delivery attempts for webhook events.
+
+00:00:04.000 --> 00:00:13.000
+Related walkthrough. Platform admin. Match endpoint, event subscriptions, registration state and delivery history. An active registration is not evidence that the receiving system accepted an event.
+

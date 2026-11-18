@@ -1,0 +1,8 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:04.000
+Price lists. Check a price list and see which customers can buy at those prices.
+
+00:00:04.000 --> 00:00:13.000
+Related walkthrough. Platform admin. Read the price rule or list together with its currency, quantity threshold and buyer group. The server determines the eligible line amount.
+

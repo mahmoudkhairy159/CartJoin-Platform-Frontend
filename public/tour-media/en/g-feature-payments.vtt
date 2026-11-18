@@ -1,0 +1,14 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:09.000
+Platform admin. Match the purchase, method, amount and recorded state. Awaiting confirmation, pending approval and paid require different next steps; a redirect is not payment proof.
+
+00:00:09.000 --> 00:00:18.000
+Tenant operator. Match the purchase, method, amount and recorded state. Awaiting confirmation, pending approval and paid require different next steps; a redirect is not payment proof.
+
+00:00:18.000 --> 00:00:27.000
+Payment-method setup. Provider, customer label and display order are separate fields. Credentials are write-only and replaceable; this blank form was not saved.
+
+00:00:27.000 --> 00:00:36.000
+Customer. Match the purchase, method, amount and recorded state. Awaiting confirmation, pending approval and paid require different next steps; a redirect is not payment proof.
+
