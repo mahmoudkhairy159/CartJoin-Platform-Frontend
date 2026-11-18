@@ -1,0 +1,34 @@
+# Site block for the existing WSL2 origin. The public tunnel terminates HTTPS.
+:8907 {
+	root * "{$CARTJOIN_PLATFORM_ROOT:/home/administrator/my-projects/CartJoin-Platform-Frontend/dist/cartjoin-platform/browser}"
+
+	route {
+		@api path /api /api/*
+		reverse_proxy @api 127.0.0.1:8901
+
+		@demo path /product-demo /product-demo/*
+		reverse_proxy @demo 127.0.0.1:4315
+
+		@englishGuide path /docs /docs/ /docs/en /docs/en/
+		handle @englishGuide {
+			rewrite * /docs/en/index.html
+			file_server
+		}
+		@arabicGuide path /docs/ar /docs/ar/
+		handle @arabicGuide {
+			rewrite * /docs/ar/index.html
+			file_server
+		}
+
+		# Next.js has basePath /docs and expects its entire incoming path.
+		reverse_proxy /docs/* 127.0.0.1:3100
+
+		@captions path *.vtt
+		header @captions Content-Type "text/vtt; charset=utf-8"
+		@assets path /tour-media/* /tour-screens/* /guided-screens/* /media/* /font-licenses/* *.js *.css *.woff2 *.jpg *.png *.svg *.ico *.json *.mp4 *.vtt *.xml *.txt
+		file_server @assets
+
+		try_files {path}/index.html {path} /index.html
+		file_server
+	}
+}

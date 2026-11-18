@@ -18,11 +18,52 @@ The development server uses port 4304. English and Arabic URLs are `/en`, `/ar`,
 
 `bun start` runs the Angular site on port 4304 and the isolated product-demo service on port 4315. The demo uses installed Chrome or Playwright Chromium (`bunx playwright install chromium`) and the built merchant, vendor and storefront Angular bundles. See [product-demo setup](scripts/product-demo/README.md) for bundle locations and origin configuration.
 
-Serve the production build from `dist/cartjoin-platform/browser`. Use the following routing order.
+## Manual release on WSL2
 
-1. Forward `/api/**` to Laravel and `/product-demo/**` to the renderer, retaining their paths. Include the public website origin in `PRODUCT_DEMO_PUBLIC_ORIGINS`.
-2. Serve the generated indexes for `/docs/en`, `/docs/ar` and their trailing slash versions. Route deeper documentation URLs and documentation assets to the docs service. The localized roots open the product guides. Existing articles keep their original URLs.
-3. Serve localized HTML and static assets before the SPA fallback. Serve `.mp4` as `video/mp4` with byte-range support and `.vtt` as `text/vtt`. Video players request a clip when a visitor chooses to watch.
+The platform checkout is `/home/administrator/my-projects/CartJoin-Platform-Frontend`. Caddy serves `dist/cartjoin-platform/browser` on port 8907. Keep the previous working build and Caddy site block available during a release. Building in a staging checkout allows the current site to continue serving while Angular regenerates the output.
+
+```sh
+bun install --frozen-lockfile
+PLATFORM_PUBLIC_ORIGIN=https://platform-cart-join.mahmoud-khairy.com bun run build
+```
+
+Install the matching Linux browser as the WSL user `administrator` on the first release and whenever Playwright changes. The installer prompts for elevated access if Linux browser libraries are missing.
+
+```sh
+PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" bunx playwright install --with-deps chromium
+```
+
+Keep the platform dependencies installed in the renderer checkout. It reads the three sibling production bundles from their respective `dist/<angular-project>/browser` directories. When a sibling build is unavailable locally, set its static origin in the optional `/etc/cartjoin/product-demo.env` file. These are the deployed CartJoin bundle origins on this host. Set only the roles that need a fallback. An explicitly configured origin takes precedence over the local directory for that role.
+
+```ini
+PRODUCT_DEMO_TENANT_ORIGIN=https://tenant-cart-join.mahmoud-khairy.com
+PRODUCT_DEMO_VENDOR_ORIGIN=https://vendor-cart-join.mahmoud-khairy.com
+PRODUCT_DEMO_USER_ORIGIN=https://cart-join.mahmoud-khairy.com
+```
+
+The renderer fetches static files from configured origins without cookies or credentials. It intercepts the application API and uses per-visitor sample data. [Renderer settings](scripts/product-demo/README.md)
+
+Install the supplied systemd unit on the WSL host. Its service user, working directory and browser cache match the checkout above. If Node comes from a shell version manager, add its installed bin directory to the unit's `PATH` with `systemctl edit cartjoin-product-demo`. The service must be able to resolve `node` outside an interactive shell. [Renderer service unit](scripts/deploy/cartjoin-product-demo.service)
+
+```sh
+sudo install -m 0644 scripts/deploy/cartjoin-product-demo.service /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now cartjoin-product-demo
+```
+
+Restart `cartjoin-product-demo` after updating its code, dependencies or environment. It listens on `127.0.0.1:4315` and accepts the public HTTPS platform origin. A restart ends active sample sessions.
+
+Use the supplied site block in place of the existing **port 8907 block only**. Keep the sibling sites and tunnel configuration in place. Its default file root is the platform build above. To publish a staged build, set `CARTJOIN_PLATFORM_ROOT` in Caddy's environment or change the root in this block. Validate the complete active configuration with `caddy validate --config /etc/caddy/Caddyfile --adapter caddyfile`, then reload the host's running Caddy service. [Caddy site block](scripts/deploy/platform.Caddyfile)
+
+| Public path | Handler |
+| --- | --- |
+| `/api` and descendants | Laravel on 8901 |
+| `/product-demo` and descendants | Renderer on 4315, with the browser's `Origin` header |
+| `/docs`, `/docs/en`, `/docs/ar`, including their trailing slashes | Platform's generated localized guide indexes |
+| Other `/docs/*` paths, including `/docs/_next/*` and legacy media | Next.js docs on 3100 with the full path |
+| Localized pages, tour media and app assets | Caddy's file server, then the Angular fallback for client routes |
+
+Open `/docs/en`, `/docs/ar/`, a legacy article such as `/docs/en/start` and the shopper demo through the public site. Confirm the basket opens in a fresh browser. A range request for `/tour-media/en/f-user-cart.mp4` should return HTTP 206, and its matching `.vtt` should return `text/vtt`. Roll back a release by restoring the previous site block, static root and matching renderer revision, then reloading Caddy and restarting the renderer.
 
 The public tour library lives at `/en/workspace#guides` and `/ar/workspace#guides`. Its English and Arabic clip captions are built from the same steps as the interactive guides. After changing source captures or steps, regenerate videos with `python scripts/render-tour-clips.py` (Pillow and FFmpeg required for regeneration).
 

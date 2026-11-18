@@ -1,0 +1,21 @@
+[Unit]
+Description=CartJoin public product demo renderer
+After=network.target
+
+[Service]
+Type=simple
+User=administrator
+WorkingDirectory=/home/administrator/my-projects/CartJoin-Platform-Frontend
+Environment=NODE_ENV=production
+Environment=PRODUCT_DEMO_PORT=4315
+Environment=PRODUCT_DEMO_PUBLIC_ORIGINS=https://platform-cart-join.mahmoud-khairy.com
+Environment=PLAYWRIGHT_BROWSERS_PATH=/home/administrator/.cache/ms-playwright
+EnvironmentFile=-/etc/cartjoin/product-demo.env
+ExecStart=/usr/bin/env node scripts/product-demo/server.cjs
+Restart=on-failure
+RestartSec=3s
+PrivateTmp=true
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target
