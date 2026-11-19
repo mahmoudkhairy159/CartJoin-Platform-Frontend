@@ -1,8 +1,8 @@
 WEBVTT
 
 00:00:00.000 --> 00:00:04.000
-Price rules. Review the selling price of each product variant.
+Price rules. Review the selling price of each product option.
 
 00:00:04.000 --> 00:00:13.000
-Related walkthrough. Tenant operator. Read the price rule or list together with its currency, quantity threshold and buyer group. The server determines the eligible line amount.
+Related walkthrough. Store operator. Read the price rule or list together with its currency, quantity threshold and buyer group. The server determines the eligible line amount.
 

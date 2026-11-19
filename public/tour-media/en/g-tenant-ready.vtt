@@ -1,7 +1,7 @@
 WEBVTT
 
 00:00:00.000 --> 00:00:09.000
-Confirm the store identity. Confirm the tenant identity or store code before reviewing records. Branches belong to their store; they are not separate vendor workspaces.
+Confirm the store identity. Confirm the store identity or store code before reviewing records. Branches belong to their store; they are not separate vendor workspaces.
 
 00:00:09.000 --> 00:00:18.000
 Check configuration boundaries. Read editable fields and platform-controlled values separately. A displayed setting does not by itself prove a related workflow is enabled.

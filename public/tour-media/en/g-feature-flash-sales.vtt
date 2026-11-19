@@ -1,11 +1,11 @@
 WEBVTT
 
 00:00:00.000 --> 00:00:09.000
-Platform admin. Check the sale state and start/end times. Sale prices and allocated quantities belong to specific variants, not every option of a product.
+Platform admin. Check the sale state and start/end times. Sale prices and allocated quantities belong to specific product options, not every option of a product.
 
 00:00:09.000 --> 00:00:18.000
-Tenant operator. Check the sale state and start/end times. Sale prices and allocated quantities belong to specific variants, not every option of a product.
+Store operator. Check the sale state and start/end times. Sale prices and allocated quantities belong to specific product options, not every option of a product.
 
 00:00:18.000 --> 00:00:26.000
-Customer. Check the sale state and start/end times. Sale prices and allocated quantities belong to specific variants, not every option of a product.
+Customer. Check the sale state and start/end times. Sale prices and allocated quantities belong to specific product options, not every option of a product.
 

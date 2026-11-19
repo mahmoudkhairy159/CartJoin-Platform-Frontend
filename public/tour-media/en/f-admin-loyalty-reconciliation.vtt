@@ -4,5 +4,5 @@ WEBVTT
 Loyalty reconciliation. Review records used to reconcile loyalty balances.
 
 00:00:04.000 --> 00:00:13.000
-Related walkthrough. Platform admin. Outstanding and reserved point counts are liabilities in points, not money. Compare the tenant rows without inventing a points-to-currency conversion.
+Related walkthrough. Platform admin. Outstanding and reserved point counts are liabilities in points, not money. Compare the store rows without inventing a points-to-currency conversion.
 

@@ -14,8 +14,7 @@
   } @if (error()) {
   <p role="alert">
     {{ t('Unable to load your purchases. Please retry or sign in again if your
-    session expired.', 'تعذر تحميل مشترياتك. أعد المحاولة أو سجل الدخول مجددًا
-    إذا انتهت الجلسة.') }}
+    session expired.', 'تعذّر تحميل مشترياتك. أعد المحاولة أو سجل الدخول مجددًا إذا انتهت الجلسة.') }}
     <button (click)="load()" type="button">
       {{ t('Retry', 'إعادة المحاولة') }}
     </button>

@@ -4,5 +4,5 @@ WEBVTT
 Platform admin. Read label/tracking support, connection state and credential status. Stored credentials do not prove a shipment or tracking event succeeded.
 
 00:00:09.000 --> 00:00:18.000
-Tenant operator. Read label/tracking support, connection state and credential status. Stored credentials do not prove a shipment or tracking event succeeded.
+Store operator. Read label/tracking support, connection state and credential status. Stored credentials do not prove a shipment or tracking event succeeded.
 

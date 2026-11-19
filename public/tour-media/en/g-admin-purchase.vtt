@@ -1,7 +1,7 @@
 WEBVTT
 
 00:00:00.000 --> 00:00:09.000
-Match the order and its state. Platform oversight is read-only. Match the order to its invoice, tenant and vendor, then inspect payment and shipping states separately.
+Match the order and its state. Platform oversight is read-only. Match the order to its invoice, store and vendor, then inspect payment and shipping states separately.
 
 00:00:09.000 --> 00:00:18.000
 Read the purchase document. Match invoice identity, state and currency. Open the purchase for vendor orders and item snapshots; a PDF that is not ready does not mean the invoice is missing.

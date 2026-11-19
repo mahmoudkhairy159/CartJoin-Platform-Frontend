@@ -55,7 +55,7 @@
           <div class="offer-heading">
             <span>{{
               p.marketplace_enabled
-                ? t('Multi-vendor marketplace', 'سوق متعدد البائعين')
+                ? t('Multi-vendor marketplace', 'سوق إلكتروني متعدد البائعين')
                 : t('Independent store', 'متجر مستقل')
             }}</span>
             @if (p.trial_days > 0) {
@@ -75,7 +75,7 @@
           <p class="fit">
             {{
               p.translations[lang()]?.description || p.description || (p.marketplace_enabled
-                ? t('Invite sellers into your marketplace and track their orders, commissions and settlements.', 'ادعُ البائعين إلى سوقك وتابع طلباتهم وعمولاتهم وتسوياتهم.')
+                ? t('Invite sellers into your marketplace and track their orders, commissions and settlements.', 'ادعُ البائعين إلى سوقك الإلكتروني، وتابع طلباتهم وعمولاتهم وتسوياتهم المالية.')
                 : t('Your team sells from your stock and handles orders and returns in one store.', 'يبيع فريقك من مخزونك ويتابع الطلبات والمرتجعات في متجر واحد.'))
             }}
           </p>

@@ -5,7 +5,7 @@ const screens = {
   storefront: ['user:/', 'user-home', 'Storefront', 'واجهة المتجر'],
   shop: ['user:/shop', 'user-shop', 'Shop the catalog', 'تصفّح المنتجات'],
   product: ['user:/product/:slug', 'user-product-slug', 'Product details', 'تفاصيل المنتج'],
-  cart: ['user:/cart', 'user-cart', 'Shopping bag', 'سلّة التسوّق'],
+  cart: ['user:/cart', 'user-cart', 'Shopping cart', 'سلة التسوق'],
   dashboard: ['tenant:/dashboard', 'tenant-dashboard', 'Store overview', 'نظرة عامة على المتجر'],
   catalog: ['tenant:/products', 'tenant-products', 'Product catalog', 'كتالوج المنتجات'],
   listing: ['tenant:/products/:id', 'tenant-products-id', 'Product listing', 'بيانات المنتج'],

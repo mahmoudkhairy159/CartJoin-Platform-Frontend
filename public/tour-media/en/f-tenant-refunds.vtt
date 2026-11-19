@@ -4,5 +4,5 @@ WEBVTT
 Refunds. Check how much is being returned to a customer and whether the refund is complete.
 
 00:00:05.000 --> 00:00:14.000
-Related walkthrough. Tenant operator. Match the order, amount, destination and state. A pending refund is not settled; return approval alone does not prove money was returned.
+Related walkthrough. Store operator. Match the order, amount, destination and state. A pending refund is not settled; return approval alone does not prove money was returned.
 

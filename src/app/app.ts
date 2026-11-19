@@ -218,11 +218,11 @@ export class App {
   }
   statusExplanation(value: number): string {
     return [
-      this.text('We received your application to open a store.', 'استلمنا طلب فتح متجرك.'),
-      this.text('Our team is reviewing the business details you submitted.', 'يراجع فريقنا بيانات النشاط التي أرسلتها.'),
-      this.text('Your application has been approved. You can come back here to check when your store is created.', 'وافق الفريق على طلبك. يمكنك العودة هنا لمعرفة متى يتم إنشاء متجرك.'),
+      this.text('We received your store application.', 'استلمنا طلب فتح متجرك.'),
+      this.text('Our team is reviewing the business details you submitted.', 'يراجع فريقنا بيانات نشاطك التي أرسلتها.'),
+      this.text('We approved your application. Check back here to see when your store is ready.', 'وافق فريقنا على طلبك. ارجع إلى هذه الصفحة لمتابعة تجهيز متجرك.'),
       this.text('Our team reviewed your application and declined the request to open a store.', 'راجع فريقنا طلبك وقرّر عدم الموافقة على فتح المتجر.'),
-      this.text('Your store and store owner account have been created.', 'تم إنشاء متجرك وحسابك بصفتك مالك المتجر.'),
+      this.text('Your store and owner account are ready.', 'أنشأنا متجرك وحساب صاحب المتجر.'),
     ][value - 1] ?? '';
   }
   signIn(): void {
@@ -250,7 +250,7 @@ export class App {
             ? this.text('Wait a moment before trying again.', 'انتظر قليلًا قبل المحاولة مجددًا.')
             : this.text(
                 'Unable to sign in. Check your details or use account recovery below.',
-                'تعذر تسجيل الدخول. تحقق من بياناتك أو استخدم استعادة الحساب أدناه.',
+                'تعذّر تسجيل الدخول. تحقق من بياناتك أو استخدم استعادة الحساب أدناه.',
               ),
         );
       },
@@ -283,7 +283,7 @@ export class App {
           this.authError.set(
             this.text(
               'Sign-out did not finish. Please retry.',
-              'تعذر إكمال تسجيل الخروج. أعد المحاولة.',
+              'تعذّر إكمال تسجيل الخروج. أعد المحاولة.',
             ),
           );
       },

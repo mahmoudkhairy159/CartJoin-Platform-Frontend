@@ -4,5 +4,5 @@ WEBVTT
 Meta overrides. Check the title and description that a store page shares with search engines.
 
 00:00:05.000 --> 00:00:14.000
-Related walkthrough. Tenant operator. Review redirect source, destination, type and state. A permanent 301 and temporary 302 serve different purposes; confirm the intended destination before saving.
+Related walkthrough. Store operator. Review redirect source, destination, type and state. A permanent 301 and temporary 302 serve different purposes; confirm the intended destination before saving.
 

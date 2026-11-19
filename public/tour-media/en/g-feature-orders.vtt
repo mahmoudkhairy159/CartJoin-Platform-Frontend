@@ -1,10 +1,10 @@
 WEBVTT
 
 00:00:00.000 --> 00:00:08.000
-Platform admin. Platform oversight is read-only. Match the order to its invoice, tenant and vendor, then inspect payment and shipping states separately.
+Platform admin. Platform oversight is read-only. Match the order to its invoice, store and vendor, then inspect payment and shipping states separately.
 
 00:00:08.000 --> 00:00:17.000
-Tenant operator. Match the order number and invoice, then read payment and shipment states independently. One purchase can contain several separately fulfilled vendor orders.
+Store operator. Match the order number and invoice, then read payment and shipment states independently. One purchase can contain several separately fulfilled vendor orders.
 
 00:00:17.000 --> 00:00:26.000
 Vendor workspace. Check the workspace. Match the order number and invoice, then read payment and shipment states independently. One purchase can contain several separately fulfilled vendor orders.

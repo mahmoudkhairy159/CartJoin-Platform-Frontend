@@ -4,5 +4,5 @@ WEBVTT
 Gift card reconciliation. Inspect gift card reconciliation records.
 
 00:00:04.000 --> 00:00:12.000
-Related walkthrough. Platform admin. Read outstanding card balances by tenant and currency. Do not add amounts from different currencies into one total.
+Related walkthrough. Platform admin. Read outstanding card balances by store and currency. Do not add amounts from different currencies into one total.
 

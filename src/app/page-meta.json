@@ -5,8 +5,8 @@
       "description": "Sell under your own name with CartJoin. Let customers shop in Arabic or English, manage orders with your team, and add independent sellers with a marketplace plan."
     },
     "ar": {
-      "title": "متجرك الإلكتروني وسوقك",
-      "description": "بِع باسم متجرك مع كارت جوين. دع عملاءك يتسوّقون بالعربية أو الإنجليزية، وتابع الطلبات مع فريقك، وضمّ بائعين مستقلين مع باقة السوق."
+      "title": "متجرك وسوقك الإلكتروني",
+      "description": "بِع باسم متجرك على كارت جوين. يمكن لعملائك التسوق بالعربية أو الإنجليزية. تابع الطلبات مع فريقك وأضف بائعين مستقلين مع باقة السوق الإلكتروني."
     }
   },
   "features": {
@@ -15,8 +15,8 @@
       "description": "Try shopping in a store, preparing an order and checking a seller’s earnings. Explore the tools you and your team will use each day."
     },
     "ar": {
-      "title": "واجهة المتجر ولوحة التاجر وأدوات البائع",
-      "description": "جرّب الشراء من المتجر وتجهيز طلب ومراجعة مستحقات بائع. استكشف الأدوات التي ستستخدمها أنت وفريقك يوميًا."
+      "title": "واجهة المتجر ولوحة تحكم التاجر وأدوات البائع",
+      "description": "جرّب الشراء من واجهة المتجر وتجهيز طلب ومراجعة مستحقات البائع. تعرّف على الأدوات التي ستستخدمها أنت وفريقك كل يوم."
     }
   },
   "plans": {
@@ -26,7 +26,7 @@
     },
     "ar": {
       "title": "الباقات والأسعار",
-      "description": "قارن الباقات الشهرية والسنوية المنشورة لمتجرك أو سوقك. راجع حدود المنتجات وأعضاء الفريق والبائعين قبل اختيار باقة لطلب فتح المتجر."
+      "description": "قارن الباقات الشهرية والسنوية لمتجرك أو سوقك الإلكتروني. راجع عدد المنتجات وأعضاء الفريق والبائعين المتاح في كل باقة قبل التقديم."
     }
   },
   "join": {
@@ -36,7 +36,7 @@
     },
     "ar": {
       "title": "تقدّم لفتح متجر",
-      "description": "قدّم طلبًا لفتح متجر باسمك أو سوق لعدة بائعين. راجع الباقة وبيانات التواصل، وتابع طلبك برقمه بعد الإرسال."
+      "description": "قدّم طلبًا لفتح متجر باسمك أو سوق إلكتروني لعدة بائعين. راجع الباقة وبيانات التواصل، ثم تابع حالة طلبك برقمه المرجعي بعد الإرسال."
     }
   },
   "status": {
@@ -46,13 +46,13 @@
     },
     "ar": {
       "title": "متابعة طلب فتح متجر",
-      "description": "استعلم عن حالة طلب فتح متجرك أو سوقك باستخدام رقم الطلب والهاتف المسجّل عند التقديم."
+      "description": "تابع حالة طلب فتح متجرك أو سوقك الإلكتروني برقم الطلب ورقم الهاتف الذي سجّلته عند التقديم."
     }
   },
   "account": {
     "en": {
       "title": "Customer account",
-      "description": "Sign in to your CartJoin shopping account or find the store where you placed an order to check its delivery or request a return."
+      "description": "Sign in to your CartJoin account or open the store where you placed your order to track delivery or request a return."
     },
     "ar": {
       "title": "حساب العميل",
@@ -61,11 +61,11 @@
   },
   "discover": {
     "en": {
-      "title": "Stores built with CartJoin",
+      "title": "Stores on CartJoin",
       "description": "Visit independent storefronts built with CartJoin or try the sample catalog before choosing a plan for your own store."
     },
     "ar": {
-      "title": "متاجر تعمل بكارت جوين",
+      "title": "متاجر على كارت جوين",
       "description": "زُر متاجر مستقلة تعمل بكارت جوين أو تصفّح الكتالوج التجريبي قبل اختيار باقة لمتجرك."
     }
   },

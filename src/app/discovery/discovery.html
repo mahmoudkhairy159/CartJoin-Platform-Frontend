@@ -1,6 +1,6 @@
 <section class="directory" aria-labelledby="directory-heading">
   <div class="directory-intro">
-    <h1 id="directory-heading">{{ t("Stores built with CartJoin", "متاجر تعمل بكارت جوين") }}</h1>
+    <h1 id="directory-heading">{{ t("Stores on CartJoin", "متاجر على كارت جوين") }}</h1>
     <p>
       {{ t("Discover independent shops, browse their products and buy directly from the store you choose.",
       "اكتشف متاجر مستقلة، وتصفّح منتجاتها واشترِ مباشرةً من المتجر الذي تختاره.") }}
@@ -88,7 +88,7 @@
         </ul>
         } @else if (current().phase === 'ready') {
         <div class="directory-notice">
-          <h2>{{ t("No sellers listed on these products.", "لا تظهر أسماء بائعين على هذه المنتجات.") }}</h2>
+          <h2>{{ t("These listings have no independent sellers.", "لا يوجد بائعون مستقلون لهذه المنتجات.") }}</h2>
           <p>
             {{ t("When a shop shares a product from an independent seller, you’ll find the seller here.",
             "عندما ينشر متجر منتجًا لبائع مستقل، ستجد اسم البائع هنا.") }}
@@ -121,8 +121,7 @@
         <div class="sample-copy">
           <h2>{{ t("Inside the demo store", "داخل المتجر التجريبي") }}</h2>
           <p>
-            {{ t("Pick a piece of tableware and try the shopping bag.", "اختر قطعة من أدوات المائدة وجرّب
-            إضافتها إلى سلّة التسوّق.") }}
+            {{ t("Pick a piece of tableware and try the shopping cart.", "اختر قطعة من أدوات المائدة وجرّب إضافتها إلى سلة التسوق.") }}
           </p>
           <span class="sample-action"
             >{{ t("Explore the demo", "تصفّح المتجر التجريبي") }}
