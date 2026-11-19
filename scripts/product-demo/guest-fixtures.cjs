@@ -372,25 +372,38 @@ function metrics(m, period) {
   };
 }
 function cartFor(m, quantities) {
-  const items = m.products
-    .filter((p) => quantities.get(p.variants[0].id) > 0)
-    .map((p) => {
-      const variant = p.variants[0],
-        quantity = quantities.get(variant.id);
+  const items = m.products.flatMap((product) =>
+    product.variants.filter((variant) => quantities.get(variant.id) > 0).map((variant) => {
+      const quantity = quantities.get(variant.id);
+      const offer = variant.flash_sale;
+      const applied = offer && quantity <= (offer.remaining_stock ?? Infinity);
+      const price = applied ? offer.sale_price : variant.price;
       return {
         id: variant.id,
         variant,
-        product: p,
-        sku: p.sku,
-        image: p.image_url,
+        product,
+        sku: variant.sku,
+        image: variant.image_url,
         quantity,
-        unit_price: p.price,
+        unit_price: price,
         unit_discount: '0.00',
-        line_total: dec(quantity * Number(p.price)),
+        line_total: dec(quantity * Number(price)),
         is_available: true,
-        issues: []
+        issues: [],
+        flash_sale: offer ? {
+          campaign_id: offer.id,
+          enrollment_id: variant.id,
+          sale_price: offer.sale_price,
+          remaining_quantity: offer.remaining_stock,
+          per_buyer_limit: offer.per_buyer_limit,
+          starts_at: offer.starts_at,
+          ends_at: offer.ends_at,
+          applied: !!applied,
+          reason: applied ? null : 'quantity_exceeds_remaining'
+        } : null
       };
-    });
+    })
+  );
   const sum = dec(items.reduce((n, i) => n + Number(i.line_total), 0));
   return {
     id: 1,
@@ -461,17 +474,58 @@ function shopperReads(m) {
     id: 1,
     name: t('Studio table edit', 'مختارات المائدة'),
     slug: 'studio-table',
+    phase: 'active',
+    currency: 'EGP',
+    server_time: new Date().toISOString(),
     starts_at: '2026-01-01T00:00:00Z',
-    ends_at: new Date(Date.now() + 3 * 86400000).toISOString(),
-    products: [
-      {
-        variant_id: p.variants[0].id,
-        product: p,
-        sale_price: '225.00',
-        stock_limit: 10,
-        remaining_stock: 6
-      }
-    ]
+    ends_at: new Date(Date.now() + 3 * 86400000).toISOString()
+  };
+  const featuredVariant = {
+    ...p.variants[0],
+    id: 999,
+    sku: p.sku + '-OLIVE',
+    name: t('Olive glaze', 'طلاء زيتوني'),
+    attribute_values: [{ label: t('Colour', 'اللون'), value: t('Olive', 'زيتوني'), color_hex: '#71785B' }],
+    is_default: false
+  };
+  p.variants[0].attribute_values = [{ label: t('Colour', 'اللون'), value: t('Sand', 'رملي'), color_hex: '#C8AF91' }];
+  p.variants.push(featuredVariant);
+  const regularPrice = featuredVariant.price;
+  featuredVariant.flash_sale = {
+    ...sale,
+    regular_price: regularPrice,
+    sale_price: '225.00',
+    stock_limit: 10,
+    remaining_stock: 6,
+    availability: 'available',
+    per_buyer_limit: null
+  };
+  sale.products = [{
+    variant_id: featuredVariant.id,
+    product_id: p.id,
+    product_slug: p.slug,
+    product_name: p.name,
+    image_url: p.image_url,
+    regular_price: regularPrice,
+    sale_price: '225.00',
+    currency: sale.currency,
+    stock_limit: 10,
+    sold_count: 4,
+    remaining_stock: 6,
+    availability: 'available',
+    available_to_sell: true,
+    per_buyer_limit: null
+  }];
+  sale.products_pagination = pageOf(sale.products, 1, 24).pagination;
+  const upcoming = {
+    ...sale,
+    id: 2,
+    slug: 'weekend-edit',
+    name: t('Weekend edit', 'مختارات عطلة نهاية الأسبوع'),
+    phase: 'scheduled',
+    starts_at: sale.ends_at,
+    ends_at: new Date(Date.now() + 4 * 86400000).toISOString(),
+    products: []
   };
   const page = {
     id: 1,
@@ -509,7 +563,13 @@ function shopperReads(m) {
     ['vendor-addresses', addresses],
     ['cms/pages/' + page.slug, page],
     ['cms/content-blocks', content],
-    ['flash-sales/active', [sale]],
+    ['flash-sales/active', pageOf([sale], 1, 10)],
+    ['flash-sales/upcoming', pageOf([upcoming], 1, 10)],
+    ['flash-sales/' + sale.slug, sale],
+    ['flash-sales/' + sale.id, sale],
+    ['flash-sales/' + upcoming.slug, upcoming],
+    ['flash-sales/' + upcoming.id, upcoming],
+    ['flash-sales/' + upcoming.id + '/reminder', { subscribed: false }],
     ['wallet/accounts', [wallet]],
     ['wallet/accounts/studio-credit', wallet],
     ['shipments/orders/42', []],
@@ -670,7 +730,7 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
   ) {
     const body = request.postDataJSON() || {},
       id = Number(method === 'POST' ? body.variant_id : end);
-    if (!m.products.some((p) => p.variants[0].id === id)) return absent();
+    if (!m.products.some((product) => product.variants.some((variant) => variant.id === id))) return absent();
     const count =
       method === 'DELETE'
         ? 0
