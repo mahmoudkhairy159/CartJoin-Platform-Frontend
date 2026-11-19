@@ -34,13 +34,41 @@ describe('CartJoin public application',()=>{
   app.updateChoice(1, null);
   expect(new URLSearchParams(location.search).has('plan')).toBe(false);
  });
- it('removes a retired choice and tells the applicant when the catalog has changed', () => {
+ it('requires a deliberate change when the selected offer is retired', () => {
   history.replaceState({}, '', '/en/join?mode=2&plan=99');
   const app = TestBed.createComponent(App).componentInstance;
-  expect(app.selectedPlan).toBeNull();
+  expect(app.selectedPlan).toBe(99);
   expect(app.mode).toBe(2);
   expect(app.offerUnavailable()).toBe(true);
-  expect(new URLSearchParams(location.search).has('plan')).toBe(false);
+  expect(new URLSearchParams(location.search).get('plan')).toBe('99');
+  app.submit();
+  expect(api.apply).not.toHaveBeenCalled();
+  app.updateChoice(2, null);
+  expect(app.applicationOfferBlocked()).toBe(false);
+ });
+ it('retries the original request when its response is unknown and the offer has since retired', () => {
+  const plan: Plan = {
+    id: 19, slug: 'store-monthly', version: 1, name: 'Store', description: null, translations: {},
+    billing_cycle: 1, currency_code: 'EGP', price: '499.00', trial_days: 14, grace_days: 7,
+    max_products: 500, max_vendors: 0, max_staff: 3, marketplace_enabled: false, is_test: false,
+  };
+  api.plans.mockReturnValueOnce(of({ data: [plan] }));
+  api.apply.mockReturnValueOnce(throwError(() => ({ status: 0 })));
+  api.apply.mockReturnValueOnce(throwError(() => ({ status: 429 })));
+  api.apply.mockReturnValueOnce(of({ data: { reference: 'existing', status: 1 } }));
+  history.replaceState({}, '', '/en/join?mode=1&plan=19');
+  const app = TestBed.createComponent(App).componentInstance;
+  app.businessName = 'Original shop';
+  app.submit();
+  app.loadPlans();
+  expect(app.offerUnavailable()).toBe(true);
+  expect(app.canRetryApplication()).toBe(true);
+  app.submit();
+  expect(api.apply.mock.calls[0][0]).toEqual(api.apply.mock.calls[1][0]);
+  expect(app.canRetryApplication()).toBe(true);
+  app.submit();
+  expect(api.apply.mock.calls[0][0]).toEqual(api.apply.mock.calls[2][0]);
+  expect(app.receipt()).toBe('existing');
  });
  it('reuses evidence for the same retry and uses a fresh key after corrected details',()=>{
   api.apply.mockReturnValue(throwError(()=>new Error('offline')));const app=TestBed.createComponent(App).componentInstance;app.businessName='Independent store';app.ownerName='Demo owner';app.phone='+201012345678';app.submit();app.submit();const first=api.apply.mock.calls[0][0];expect(api.apply.mock.calls[1][0].idempotency_key).toBe(first.idempotency_key);expect(first).not.toHaveProperty('tenant_id');app.businessName='Corrected store';app.submit();expect(api.apply.mock.calls[2][0].idempotency_key).not.toBe(first.idempotency_key);

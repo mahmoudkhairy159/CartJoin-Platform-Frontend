@@ -228,7 +228,7 @@
               </p>
             </div>
           } @else {
-            @if (offerUnavailable()) {
+            @if (offerUnavailable() && !canRetryApplication()) {
               <p role="status">{{ text('This plan is no longer available for your store type. Choose another plan in step two, or ask us to help.', 'لم تعد هذه الباقة متاحة لنوع متجرك. اختر باقة أخرى في الخطوة الثانية أو اطلب المساعدة في الاختيار.') }}</p>
             }
             @if (step() === 1) {
@@ -282,7 +282,7 @@
               <h2>{{ text('Store type and plan', 'نوع المتجر والباقة') }}</h2>
               <label
                 >{{ text('Who will sell here?', 'من سيبيع في متجرك؟')
-                }}<select [ngModel]="mode" name="requested_mode" (ngModelChange)="updateChoice($event, null)">
+                }}<select [ngModel]="mode" name="requested_mode" (ngModelChange)="updateChoice($event, selectedPlan)">
                   <option [ngValue]="1">{{ text('Independent store', 'متجر مستقل') }}</option>
                   <option [ngValue]="2">{{ text('Marketplace', 'سوق متعدد البائعين') }}</option>
                 </select></label
@@ -290,9 +290,12 @@
               <label
                 >{{ text('Package (optional)', 'الباقة (اختياري)')
                 }}<select [ngModel]="selectedPlan" name="plan_id" (ngModelChange)="updateChoice(mode, $event)">
+                  @if (selectedPlan && !selectedOffer()) {
+                    <option [ngValue]="selectedPlan" disabled>{{ text('Your selected package', 'الباقة التي اخترتها') }}</option>
+                  }
                   <option [ngValue]="null">{{ text('Help me choose', 'ساعدني على الاختيار') }}</option>
                   @for (plan of plans(); track plan.id) {
-                    @if (mode === 1 || plan.marketplace_enabled) {
+                    @if (eligibleApplicationOffer(plan)) {
                       <option [ngValue]="plan.id">
                         {{ planTerms(plan) }}
                       </option>
@@ -333,17 +336,19 @@
                 </dd>
                 <dt>{{ text('Package', 'الباقة') }}</dt>
                 <dd>
-                  @if (selectedOffer(); as offer) {
+                  @if (offerUnavailable() && !canRetryApplication()) {
+                    {{ text('Selected package unavailable', 'الباقة المختارة غير متاحة') }}
+                  } @else if (selectedOffer(); as offer) {
                     {{ planTerms(offer) }}
                   } @else if (selectedPlan) {
-                    {{ text('Confirming your selected plan…', 'جارٍ التحقق من الباقة التي اخترتها…') }}
+                    {{ canRetryApplication() ? text('Originally selected package', 'الباقة المختارة في الطلب الأصلي') : text('Confirming your selected plan…', 'جارٍ التحقق من الباقة التي اخترتها…') }}
                   } @else {
                     {{ text('Help me choose', 'ساعدني على الاختيار') }}
                   }
                 </dd>
               </dl>
             }
-            @if (planError() && selectedPlan) {
+            @if (planError() && selectedPlan && !canRetryApplication()) {
               <p role="alert">{{ text('We couldn’t confirm the current terms for this plan.', 'تعذّر التحقق من السعر الحالي لهذه الباقة.') }}
                 <button type="button" class="text-button" (click)="loadPlans()">{{ text('Reload plans', 'أعد تحميل الباقات') }}</button>
                 <button type="button" class="text-button" (click)="updateChoice(mode, null)">{{ text('Apply without a plan', 'تابع دون اختيار باقة') }}</button>
@@ -363,7 +368,7 @@
                   {{ text('Back', 'رجوع') }}
                 </button>
               }
-              <button class="button" type="submit" [disabled]="applicationForm.invalid || busy() || (step() === 3 && selectedPlan && (planError() || plansLoading()))">
+              <button class="button" type="submit" [disabled]="applicationForm.invalid || busy() || (step() === 3 && applicationOfferBlocked())">
                 {{
                   step() < 3
                     ? text('Continue', 'متابعة')

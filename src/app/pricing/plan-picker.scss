@@ -29,16 +29,12 @@
   background: #28231e;
   color: white;
 }
-.sample-note,
 .offer-heading,
 .fit,
 .period,
 .entitlements,
 .offer details {
   font-size: 14px;
-}
-.sample-note {
-  color: #675e50;
 }
 .offers {
   display: grid;
@@ -191,9 +187,6 @@
   .offers {
     gap: 14px;
   }
-  .sample-note {
-    font-size: 12px;
-  }
 }
 
 .workflow-link {
@@ -210,18 +203,50 @@
   align-items: baseline;
 }
 
-.estimate-label {
-  margin-bottom: 5px;
-  color: #695b48;
-  font-size: 14px;
-  font-weight: 550;
-}
-.market .estimate-label {
-  color: #dbc69f;
-}
-.estimate-rate {
+.equivalent {
   line-height: 1.65;
 }
-.estimate-rate bdi {
+.equivalent bdi {
   font-variant-numeric: tabular-nums;
+}
+.unavailable button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+}
+.terms-note {
+  margin-block: 18px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.feature-comparison {
+  padding: 16px;
+  border: 1px solid #d7cfc0;
+  border-radius: 8px;
+  background: #fffdfa;
+}
+.feature-comparison summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.comparison-scroll {
+  overflow-x: auto;
+}
+.feature-comparison table {
+  width: 100%;
+  margin-block-start: 12px;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.feature-comparison :is(th, td) {
+  padding: 10px;
+  border-block-end: 1px solid #ddd6c9;
+  text-align: start;
+}
+.feature-comparison small {
+  display: block;
+  margin-block-start: 2px;
+  color: #675e50;
+  font-weight: normal;
 }

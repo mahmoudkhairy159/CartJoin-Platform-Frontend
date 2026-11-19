@@ -12,7 +12,7 @@ import { FormsModule } from '@angular/forms';
 import type { Subscription } from 'rxjs';
 import pageMeta from './page-meta.json';
 import { indexablePages, publicPageStructuredData } from './page-structured-data.mjs';
-import { PlatformApi, Plan, CustomerSession } from './platform-api';
+import { type ApplicationPayload, PlatformApi, Plan, CustomerSession } from './platform-api';
 
 type Page = 'home' | 'plans' | 'join' | 'discover' | 'features' | 'status' | 'account' | 'workspace';
 const pages: Page[] = [
@@ -83,8 +83,10 @@ export class App {
   readonly submitted = signal(false);
   selectedPlan: number | null = null;
   readonly offerUnavailable = signal(false);
+  private rejectedOfferId: number | null = null;
   private applicationKey = crypto.randomUUID();
   private lastApplicationPayload = '';
+  private uncertainApplication = '';
   readonly error = signal('');
   readonly busy = signal(false);
   businessName = '';
@@ -137,7 +139,13 @@ export class App {
   }
   previousStep = (step: number) => Math.max(1, step - 1);
   selectedOffer(): Plan | undefined {
-    return this.plans().find((item) => item.id === this.selectedPlan);
+    return this.plans().find((item) =>
+      item.id === this.selectedPlan && this.eligibleApplicationOffer(item),
+    );
+  }
+
+  eligibleApplicationOffer(plan: Plan): boolean {
+    return plan.id !== this.rejectedOfferId && (this.mode === 1 || plan.marketplace_enabled);
   }
   planTerms(plan: Plan): string {
     const price = new Intl.NumberFormat(this.arabic() ? 'ar-EG' : 'en-GB', {
@@ -147,12 +155,15 @@ export class App {
       maximumFractionDigits: 2,
     }).format(Number(plan.price));
     const period = plan.billing_cycle === 1 ? this.text('monthly', 'شهريًا') : this.text('yearly', 'سنويًا');
-    return `${this.planName(plan)} · ${price} ${period}`;
+    const version = new Intl.NumberFormat(this.arabic() ? 'ar-EG' : 'en').format(plan.version);
+    const testLabel = plan.is_test ? ' · ' + this.text('Test', 'اختبار') : '';
+    return `${this.planName(plan)} · ${price} ${period} · ${this.text('Version', 'النسخة')} ${version}${testLabel}`;
   }
   updateChoice(mode: number, plan: number | null): void {
     this.mode = mode;
     this.selectedPlan = plan;
-    this.offerUnavailable.set(false);
+    this.offerUnavailable.set(plan !== null && !this.selectedOffer() && !this.plansLoading() && !this.planError());
+    this.error.set('');
     const url = new URL(location.href);
     url.searchParams.set('mode', String(mode));
     if (plan === null) url.searchParams.delete('plan');
@@ -162,6 +173,15 @@ export class App {
   advance(): void {
     if (this.step() < 3) this.step.update((step) => step + 1);
     else this.submit();
+  }
+
+  canRetryApplication(): boolean {
+    return this.uncertainApplication === JSON.stringify(this.applicationPayload());
+  }
+
+  applicationOfferBlocked(): boolean {
+    return this.selectedPlan !== null && !this.canRetryApplication() &&
+      (this.plansLoading() || this.planError() || this.offerUnavailable() || !this.selectedOffer());
   }
   clearLookup(): void {
     this.statusResult.set(null);
@@ -370,16 +390,12 @@ export class App {
     this.planRequest?.unsubscribe();
     this.plansLoading.set(true);
     this.planError.set(false);
-    this.planRequest = this.api.plans().subscribe({
+    this.planRequest = this.api.plans(this.language()).subscribe({
       next: (r) => {
         this.plans.set(r.data);
         this.plansLoading.set(false);
         if (this.view() === 'join' && this.selectedPlan !== null) {
-          const offer = this.selectedOffer();
-          if (!offer || (this.mode === 2 && !offer.marketplace_enabled)) {
-            this.updateChoice(this.mode, null);
-            this.offerUnavailable.set(true);
-          }
+          this.offerUnavailable.set(!this.selectedOffer());
         }
       },
       error: () => {
@@ -402,37 +418,55 @@ export class App {
   }
   submit(): void {
     if (this.busy() || this.submitted()) return;
-    if (this.selectedPlan && (this.plansLoading() || this.planError() || !this.selectedOffer())) return;
+    if (this.applicationOfferBlocked()) return;
     this.busy.set(true);
     this.error.set('');
-    const payload = {
-      business_name: this.businessName.trim(),
-      owner_name: this.ownerName.trim(),
-      phone: this.phone.trim(),
-      ...(this.email.trim() ? { email: this.email.trim() } : {}),
-      requested_mode: this.mode,
-      ...(this.selectedPlan ? { plan_id: this.selectedPlan } : {}),
-    };
+    const payload = this.applicationPayload();
     const serialized = JSON.stringify(payload);
     if (this.lastApplicationPayload && this.lastApplicationPayload !== serialized)
       this.applicationKey = crypto.randomUUID();
     this.lastApplicationPayload = serialized;
     this.api.apply({ ...payload, idempotency_key: this.applicationKey }).subscribe({
       next: (r) => {
+        this.uncertainApplication = '';
         this.receipt.set(r.data.reference);
         this.submitted.set(true);
         this.busy.set(false);
       },
-      error: () => {
+      error: (response: HttpErrorResponse) => {
+        this.busy.set(false);
+        if (response.status === 422 && response.error?.errors?.code === 'offer_unavailable') {
+          this.uncertainApplication = '';
+          this.rejectedOfferId = payload.plan_id ?? null;
+          this.offerUnavailable.set(true);
+          this.step.set(2);
+          this.loadPlans();
+          return;
+        }
+        if (!response.status || response.status === 408 || response.status >= 500) {
+          this.uncertainApplication = serialized;
+        } else if (response.status !== 429 || this.uncertainApplication !== serialized) {
+          this.uncertainApplication = '';
+        }
         this.error.set(
           this.text(
             'Your application couldn’t be sent. Your details are still here. Try submitting again.',
             'تعذّر إرسال طلبك. ما زالت بياناتك موجودة هنا، ويمكنك إعادة الإرسال.',
           ),
         );
-        this.busy.set(false);
       },
     });
+  }
+
+  private applicationPayload(): Omit<ApplicationPayload, 'idempotency_key'> {
+    return {
+      business_name: this.businessName.trim(),
+      owner_name: this.ownerName.trim(),
+      phone: this.phone.trim(),
+      ...(this.email.trim() ? { email: this.email.trim() } : {}),
+      requested_mode: this.mode,
+      ...(this.selectedPlan !== null ? { plan_id: this.selectedPlan } : {}),
+    };
   }
   text(en: string, ar: string): string {
     return this.arabic() ? ar : en;
@@ -442,6 +476,7 @@ export class App {
     this.applyLanguage();
     history.replaceState({}, '', this.path(this.view()) + location.search + location.hash);
     this.updateMetadata();
+    if (['plans', 'join', 'home'].includes(this.view())) this.loadPlans();
   }
   navigate(view: Page): void {
     this.menuOpen.set(false);

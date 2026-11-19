@@ -1,5 +1,14 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component, computed, input, output, signal } from '@angular/core';
-import { Plan } from '../platform-api';
+import type { Plan, PlanFeature } from '../platform-api';
+
+type BillingCycle = Plan['billing_cycle'];
+
+interface OfferGroup {
+  key: string;
+  monthly?: Plan;
+  annual?: Plan;
+}
+
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'cj-plan-picker',
@@ -14,41 +23,60 @@ export class PlanPicker {
   readonly error = input(false);
   readonly chosen = output<Plan>();
   readonly retry = output<void>();
-  readonly cycle = signal<1 | 2>(new URLSearchParams(location.search).get('cycle') === 'year' ? 2 : 1);
+  private readonly preferredCycle = signal(this.requestedCycle());
   readonly currency = signal('');
-  readonly currencies = computed(() => {
-    const candidates =
-      this.cycle() === 2 ? this.plans() : this.plans().filter((plan) => plan.billing_cycle === 1);
-    return [...new Set(candidates.map((plan) => plan.currency_code))].sort();
-  });
+  readonly currencies = computed(() => [...new Set(this.plans().map((plan) => plan.currency_code))].sort());
   readonly activeCurrency = computed(() => {
     const available = this.currencies();
     if (available.includes(this.currency())) return this.currency();
-    const publishedCurrencies = this.plans()
-      .filter((plan) => plan.billing_cycle === this.cycle())
-      .map((plan) => plan.currency_code);
-    return available.find((code) => publishedCurrencies.includes(code)) ?? available[0];
+    return available.includes('EGP') ? 'EGP' : available[0];
   });
-  readonly offersInCurrency = computed(() =>
+  private readonly offersInCurrency = computed(() =>
     this.plans().filter((plan) => plan.currency_code === this.activeCurrency()),
   );
-  readonly annualEstimate = computed(
-    () =>
-      this.cycle() === 2 &&
-      this.offersInCurrency().some((plan) => plan.billing_cycle === 1) &&
-      !this.offersInCurrency().some((plan) => plan.billing_cycle === 2),
+  readonly cycle = computed<BillingCycle>(
+    () => this.preferredCycle() ?? (this.offersInCurrency().some((plan) => plan.billing_cycle === 1) ? 1 : 2),
   );
-  readonly visible = computed(() => {
-    const billingCycle = this.annualEstimate() ? 1 : this.cycle();
-    return this.offersInCurrency()
-      .filter((plan) => plan.billing_cycle === billingCycle)
-      .sort(
-        (a, b) =>
-          Number(a.marketplace_enabled) - Number(b.marketplace_enabled) ||
-          Number(a.price) - Number(b.price),
-      );
+  readonly cards = computed(() => {
+    const families = new Map<string, Plan[]>();
+    const offers = [...this.offersInCurrency()].sort(
+      (a, b) => Number(a.is_test) - Number(b.is_test) ||
+        Number(a.marketplace_enabled) - Number(b.marketplace_enabled) || b.version - a.version,
+    );
+    for (const plan of offers) {
+      const family = plan.package_key ?? `offer-${plan.id}`;
+      const key = `${family}-${plan.is_test}`;
+      const members = families.get(key) ?? [];
+      members.push(plan);
+      families.set(key, members);
+    }
+
+    const groups = Array.from(families, ([key, members]): OfferGroup[] => {
+      const monthly = members.filter((plan) => plan.billing_cycle === 1);
+      const annual = members.filter((plan) => plan.billing_cycle === 2);
+      if (monthly.length <= 1 && annual.length <= 1) {
+        return [{ key, monthly: monthly[0], annual: annual[0] }];
+      }
+      return members.map((plan) => plan.billing_cycle === 1
+        ? { key: `offer-${plan.id}`, monthly: plan }
+        : { key: `offer-${plan.id}`, annual: plan });
+    }).flat();
+
+    return groups.map((group) => {
+      const selected = this.cycle() === 1 ? group.monthly : group.annual;
+      const alternative = this.cycle() === 1 ? group.annual : group.monthly;
+      return { ...group, selected, alternative };
+    });
   });
-  readonly allTest = computed(() => this.visible().length > 0 && this.visible().every((p) => p.is_test));
+  readonly availableOffers = computed(() => this.cards().flatMap((card) => card.selected ? [card.selected] : []));
+  readonly features = computed(() => {
+    const features = new Map<string, PlanFeature>();
+    for (const plan of this.availableOffers()) {
+      for (const feature of plan.feature_details ?? []) features.set(feature.key, feature);
+    }
+    return [...features.values()];
+  });
+
   t(en: string, ar: string) {
     return this.lang() === 'ar' ? ar : en;
   }
@@ -61,7 +89,6 @@ export class PlanPicker {
     }).format(days);
   }
   applicationLabel(plan: Plan): string {
-    if (this.annualEstimate()) return this.t('Apply for the monthly plan', 'اطلب الاشتراك الشهري');
     const name = plan.translations[this.lang()]?.name || plan.name;
     return this.t('Choose ' + name, 'اختر باقة ' + name);
   }
@@ -73,20 +100,54 @@ export class PlanPicker {
     event.preventDefault();
     this.chosen.emit(plan);
   }
-  setCycle(cycle: 1 | 2): void {
-    this.cycle.set(cycle);
+  private requestedCycle(): BillingCycle | null {
+    const cadence = new URLSearchParams(location.search).get('cycle');
+    return cadence === 'year' ? 2 : cadence === 'month' ? 1 : null;
+  }
+
+  setCycle(cycle: BillingCycle): void {
+    this.preferredCycle.set(cycle);
     const url = new URL(location.href);
-    if (cycle === 2) url.searchParams.set('cycle', 'year');
-    else url.searchParams.delete('cycle');
+    url.searchParams.set('cycle', cycle === 2 ? 'year' : 'month');
     history.replaceState(history.state, '', url);
   }
-  price(plan: Plan, months = 1) {
+
+  private minorUnits(plan: Plan): number {
     const [whole, decimal = ''] = plan.price.split('.');
-    const cents = (Number(whole) * 100 + Number(decimal.padEnd(2, '0'))) * months;
+    return Number(whole) * 100 + Number(decimal.padEnd(2, '0'));
+  }
+
+  private amount(cents: number): string {
     return new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB', {
       minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
       maximumFractionDigits: 2,
     }).format(cents / 100);
+  }
+
+  price(plan: Plan): string {
+    return this.amount(this.minorUnits(plan));
+  }
+
+  monthlyEquivalent(plan: Plan): string {
+    return this.amount(Math.round(this.minorUnits(plan) / 12));
+  }
+
+  annualSavings(group: OfferGroup): string | null {
+    const { monthly, annual } = group;
+    if (!monthly || !annual || !monthly.feature_keys || !annual.feature_keys ||
+        monthly.marketplace_enabled !== annual.marketplace_enabled ||
+        monthly.trial_days !== annual.trial_days || monthly.grace_days !== annual.grace_days ||
+        monthly.max_products !== annual.max_products || monthly.max_staff !== annual.max_staff ||
+        monthly.max_vendors !== annual.max_vendors ||
+        monthly.feature_keys.length !== annual.feature_keys.length ||
+        !monthly.feature_keys.every((key) => annual.feature_keys?.includes(key))) return null;
+
+    const savings = this.minorUnits(monthly) * 12 - this.minorUnits(annual);
+    return savings > 0 ? this.amount(savings) : null;
+  }
+
+  includesFeature(plan: Plan, key: string): boolean {
+    return plan.feature_keys?.includes(key) ?? plan.feature_details?.some((feature) => feature.key === key) ?? false;
   }
   limit(n: number | null) {
     return n === null ? this.t('Unlimited', 'بلا حد') : this.localNumber(n);

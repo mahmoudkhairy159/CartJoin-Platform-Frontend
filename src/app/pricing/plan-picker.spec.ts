@@ -3,10 +3,13 @@ import type { Plan } from '../platform-api';
 import { PlanPicker } from './plan-picker';
 
 const monthly: Plan = {
-  id: 7, slug: 'store', version: 1, name: 'Store', description: null, translations: {},
+  id: 7, slug: 'store-monthly', package_key: 'store', version: 1, name: 'Store', description: null, translations: {},
   billing_cycle: 1, currency_code: 'EGP', price: '12.34', trial_days: 0, grace_days: 0,
   max_products: 20, max_vendors: 0, max_staff: 2, marketplace_enabled: false, is_test: false,
+  feature_keys: ['tenant.catalog.import'],
 };
+
+beforeEach(() => history.replaceState({}, '', '/en/plans'));
 
 describe('empty package catalog', () => {
   it.each(['en', 'ar'] as const)('offers the %s application without a billing switch', (lang) => {
@@ -44,15 +47,15 @@ describe('empty package catalog', () => {
 });
 
 describe('annual pricing', () => {
-  it('quotes twelve monthly payments and selects the actual monthly offer', () => {
+  it('leaves annual billing unavailable when only a monthly offer exists', () => {
     const fixture = TestBed.createComponent(PlanPicker);
     fixture.componentRef.setInput('plans', [monthly]);
     const picker = fixture.componentInstance;
-    picker.cycle.set(2);
-    expect(picker.annualEstimate()).toBe(true);
-    expect(picker.visible().map(plan => plan.id)).toEqual([monthly.id]);
-    expect(picker.price(monthly, 12)).toBe('148.08');
-    expect(picker.applicationLabel(monthly)).toContain('monthly');
+    picker.setCycle(2);
+    fixture.detectChanges();
+    expect(picker.availableOffers()).toEqual([]);
+    expect(fixture.nativeElement.querySelector('.offer.unavailable')?.textContent).toContain('Yearly billing is unavailable');
+    expect(fixture.nativeElement.querySelector('.pick')).toBeNull();
   });
 
   it('links a published yearly choice to the localized application and leaves modified clicks to the browser', () => {
@@ -61,7 +64,7 @@ describe('annual pricing', () => {
     fixture.componentRef.setInput('lang', 'ar');
     fixture.componentRef.setInput('plans', [yearly]);
     const picker = fixture.componentInstance;
-    picker.cycle.set(2);
+    expect(picker.cycle()).toBe(2);
     fixture.detectChanges();
     const link: HTMLAnchorElement = fixture.nativeElement.querySelector('.pick');
     expect(link.getAttribute('href')).toBe('/ar/join?mode=2&plan=19');
@@ -81,12 +84,37 @@ describe('annual pricing', () => {
     const fixture = TestBed.createComponent(PlanPicker);
     fixture.componentRef.setInput('plans', [monthly, yearly]);
     const picker = fixture.componentInstance;
-    picker.cycle.set(2);
+    picker.setCycle(2);
     picker.currency.set('USD');
-    expect(picker.annualEstimate()).toBe(false);
-    expect(picker.visible()).toEqual([yearly]);
+    expect(picker.availableOffers()).toEqual([yearly]);
+    expect(picker.annualSavings(picker.cards()[0])).toBeNull();
     picker.currency.set('EGP');
-    expect(picker.annualEstimate()).toBe(true);
-    expect(picker.visible()).toEqual([monthly]);
+    expect(picker.availableOffers()).toEqual([]);
+  });
+
+  it('shows actual EGP savings only when the paired offers have matching grants and limits', () => {
+    const storeMonthly: Plan = {...monthly, price: '499.00', trial_days: 14, grace_days: 7};
+    const storeAnnual: Plan = {
+      ...storeMonthly, id: 8, slug: 'store-annual', billing_cycle: 2, price: '4990.00',
+    };
+    const fixture = TestBed.createComponent(PlanPicker);
+    fixture.componentRef.setInput('plans', [storeMonthly, storeAnnual]);
+    const picker = fixture.componentInstance;
+    picker.setCycle(2);
+    fixture.detectChanges();
+    expect(picker.annualSavings(picker.cards()[0])).toBe('998');
+    expect(picker.monthlyEquivalent(storeAnnual)).toBe('415.83');
+    expect(fixture.nativeElement.querySelector('.amount')?.textContent).toContain('4,990');
+
+    fixture.componentRef.setInput('plans', [storeMonthly, {...storeAnnual, feature_keys: []}]);
+    expect(picker.annualSavings(picker.cards()[0])).toBeNull();
+  });
+
+  it('preserves a zero-priced offer in its actual billing cadence', () => {
+    const fixture = TestBed.createComponent(PlanPicker);
+    fixture.componentRef.setInput('plans', [{...monthly, price: '0.00'}]);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.amount strong')?.textContent).toBe('0');
+    expect(fixture.nativeElement.querySelector('.pick')).not.toBeNull();
   });
 });

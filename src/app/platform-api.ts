@@ -1,5 +1,13 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
+
+export interface PlanFeature {
+  key: string;
+  audience: 'tenant' | 'vendor' | 'customer';
+  label: string;
+  description: string;
+}
+
 export interface Plan {
   id: number;
   slug: string;
@@ -17,6 +25,9 @@ export interface Plan {
   max_staff: number | null;
   marketplace_enabled: boolean;
   is_test: boolean;
+  package_key?: 'store' | 'marketplace' | null;
+  feature_keys?: string[];
+  feature_details?: PlanFeature[];
 }
 export interface ApplicationPayload {
   business_name: string;
@@ -100,8 +111,10 @@ export class PlatformApi {
       params: { page },
     });
   }
-  plans() {
-    return this.http.get<Envelope<Plan[]>>("/api/platform/v1/plans");
+  plans(locale = 'en') {
+    return this.http.get<Envelope<Plan[]>>("/api/platform/v1/plans", {
+      headers: { 'Accept-Language': locale },
+    });
   }
   apply(payload: ApplicationPayload) {
     return this.http.post<Envelope<{ reference: string; status: number }>>(

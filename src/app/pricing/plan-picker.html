@@ -18,9 +18,6 @@
           </select></label
         >
       }
-      @if (allTest()) {
-        <span class="sample-note">{{ t('Test packages · no charge', 'باقات تجريبية · دون خصم') }}</span>
-      }
     </div>
   }
   @if (loading()) {
@@ -50,26 +47,10 @@
         <span aria-hidden="true">{{ t('→', '←') }}</span>
       </a>
     </div>
-  } @else if (!visible().length) {
-    <div class="empty" role="status">
-      <h3>
-        {{
-          cycle() === 2
-            ? t('No yearly packages published yet', 'لم تُنشر باقات سنوية بعد')
-            : t('No monthly packages published yet', 'لم تُنشر باقات شهرية بعد')
-        }}
-      </h3>
-      <button (click)="setCycle(cycle() === 2 ? 1 : 2)">
-        {{
-          cycle() === 2
-            ? t('See monthly packages', 'عرض الباقات الشهرية')
-            : t('See yearly packages', 'عرض الباقات السنوية')
-        }}
-      </button>
-    </div>
   } @else {
     <div class="offers">
-      @for (p of visible(); track p.id) {
+      @for (card of cards(); track card.key) {
+        @if (card.selected; as p) {
         <article class="offer" [class.market]="p.marketplace_enabled">
           <div class="offer-heading">
             <span>{{
@@ -79,8 +60,11 @@
             }}</span>
             @if (p.trial_days > 0) {
               <span
-                >{{ t('Trial', 'تجربة') }} · {{ trialDuration(p.trial_days) }}</span
+                >{{ t('Free trial', 'تجربة مجانية') }} · {{ trialDuration(p.trial_days) }}</span
               >
+            }
+            @if (p.is_test) {
+              <span>{{ t('Test package · no charge', 'باقة تجريبية · دون خصم') }}</span>
             }
           </div>
           @if (standalone()) {
@@ -95,37 +79,31 @@
                 : t('Your team sells from your stock and handles orders and returns in one store.', 'يبيع فريقك من مخزونك ويتابع الطلبات والمرتجعات في متجر واحد.'))
             }}
           </p>
-          @if (annualEstimate()) {
-            <div class="estimate-label">
-              {{ t('Estimated cost for 12 months', 'التكلفة التقديرية لمدة ١٢ شهرًا') }}
-            </div>
-          }
           <div class="amount">
-            <strong>{{ price(p, annualEstimate() ? 12 : 1) }}</strong
+            <strong>{{ price(p) }}</strong
             ><bdi>{{ p.currency_code }}</bdi>
           </div>
-          @if (annualEstimate()) {
-            <div class="period estimate-rate">
-              <bdi>{{ price(p) }} {{ p.currency_code }}</bdi> {{ t('billed monthly', 'تُدفع شهريًا') }}
+          <div class="period">
+            {{ p.billing_cycle === 1 ? t('Billed monthly', 'تُفوتر شهريًا') : t('Billed annually', 'تُفوتر سنويًا') }}
+          </div>
+          @if (p.billing_cycle === 2) {
+            <div class="period equivalent">
+              {{ t('Equivalent to', 'ما يعادل') }}
+              <bdi>{{ monthlyEquivalent(p) }} {{ p.currency_code }}</bdi>
+              {{ t('per month', 'شهريًا') }}
             </div>
-          } @else {
-            <div class="period">
-              {{
-                p.billing_cycle === 1
-                  ? t('Billed monthly', 'تُفوتر شهريًا')
-                  : t('Billed yearly', 'تُفوتر سنويًا')
-              }}
-            </div>
-          }
-          @if (!allTest() && p.is_test) {
-            <div class="period">{{ t('Test package', 'باقة تجريبية') }}</div>
+            @if (annualSavings(card); as savings) {
+              <div class="period">
+                {{ t('Save', 'وفّر') }} <bdi>{{ savings }} {{ p.currency_code }}</bdi>
+                {{ t('compared with 12 monthly payments', 'مقارنةً بـ١٢ دفعة شهرية') }}
+              </div>
+            }
           }
           <ul class="entitlements" [attr.aria-label]="t('Plan limits', 'حدود الباقة')">
             <li><span>{{ t('Products', 'المنتجات') }}</span><strong>{{ limit(p.max_products) }}</strong></li>
             <li><span>{{ t('Team members, including owner', 'أعضاء الفريق، بمن فيهم المالك') }}</span><strong>{{ limit(p.max_staff) }}</strong></li>
-            @if (p.marketplace_enabled) {
-              <li><span>{{ t('Marketplace sellers', 'البائعون في السوق') }}</span><strong>{{ limit(p.max_vendors) }}</strong></li>
-            }
+            <li><span>{{ t('Approved sellers', 'البائعون المعتمدون') }}</span><strong>{{ limit(p.max_vendors) }}</strong></li>
+            <li><span>{{ t('Billing grace period', 'مهلة الفوترة') }}</span><strong>{{ trialDuration(p.grace_days) }}</strong></li>
           </ul>
           <a class="pick" [href]="applicationUrl(p)" (click)="choose($event, p)">
             {{ applicationLabel(p) }} <span aria-hidden="true">{{ t('→', '←') }}</span>
@@ -135,7 +113,76 @@
             <span aria-hidden="true">{{ t('→', '←') }}</span>
           </a>
         </article>
+        } @else if (card.alternative; as p) {
+          <article class="offer unavailable" [class.market]="p.marketplace_enabled">
+            @if (standalone()) {
+              <h2>{{ p.translations[lang()]?.name || p.name }}</h2>
+            } @else {
+              <h3>{{ p.translations[lang()]?.name || p.name }}</h3>
+            }
+            @if (p.is_test) {
+              <p class="period">{{ t('Test package', 'باقة تجريبية') }}</p>
+            }
+            <p class="fit">
+              {{ cycle() === 2 ? t('Yearly billing is unavailable for this package.', 'الفوترة السنوية غير متاحة لهذه الباقة.') : t('Monthly billing is unavailable for this package.', 'الفوترة الشهرية غير متاحة لهذه الباقة.') }}
+            </p>
+            <button type="button" class="workflow-link" (click)="setCycle(p.billing_cycle)">
+              {{ cycle() === 2 ? t('See monthly terms', 'عرض الشروط الشهرية') : t('See yearly terms', 'عرض الشروط السنوية') }}
+            </button>
+          </article>
+        }
       }
     </div>
+    <p class="terms-note">
+      {{ t('Apply for a merchant pilot. Payment providers set their own processing fees. Marketplace operators set vendor commissions separately.', 'قدّم طلبًا للمشاركة في التجربة التشغيلية. تحدد جهات الدفع رسوم المعالجة، ويحدد مشغّلو الأسواق عمولات البائعين بشكل مستقل.') }}
+    </p>
+    <p class="terms-note">
+      {{ t(
+        'Your free trial starts when your store is approved and enrolled, with the selected package’s limits. You can sell once your store is ready. At expiry, new sales pause until you activate a paid plan. Existing orders stay available, and trial expiry does not trigger a charge.',
+        'تبدأ تجربتك المجانية عند اعتماد المتجر وتسجيله، وفق حدود الباقة المختارة. يمكنك البيع بعد تجهيز متجرك. عند انتهاء التجربة، تتوقف المبيعات الجديدة حتى تفعيل اشتراك مدفوع. تظل الطلبات الحالية متاحة، ولا يُخصم أي مبلغ عند انتهاء التجربة.'
+      ) }}
+    </p>
+    @if (availableOffers().length) {
+      <details class="feature-comparison" [open]="standalone()">
+        <summary>{{ t('Compare included features', 'قارن المزايا المتضمنة') }}</summary>
+        <div class="comparison-scroll" tabindex="0" role="region" [attr.aria-label]="t('Package feature comparison', 'مقارنة مزايا الباقات')">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{{ t('Feature', 'الميزة') }}</th>
+                @for (p of availableOffers(); track p.id) {
+                  <th scope="col">
+                    {{ p.translations[lang()]?.name || p.name }}
+                    @if (p.is_test) { <small>{{ t('Test package', 'باقة تجريبية') }}</small> }
+                  </th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">{{ t('Vendor approvals and seller workspaces', 'اعتماد البائعين ومساحات عملهم') }}</th>
+                @for (p of availableOffers(); track p.id) {
+                  <td>{{ p.marketplace_enabled ? t('Included', 'متضمنة') : t('Unavailable', 'غير متاحة') }}</td>
+                }
+              </tr>
+              <tr>
+                <th scope="row">{{ t('Vendor commissions and settlement tracking', 'عمولات البائعين ومتابعة التسويات') }}</th>
+                @for (p of availableOffers(); track p.id) {
+                  <td>{{ p.marketplace_enabled ? t('Included', 'متضمنة') : t('Unavailable', 'غير متاحة') }}</td>
+                }
+              </tr>
+              @for (feature of features(); track feature.key) {
+                <tr>
+                  <th scope="row">{{ feature.label }} <small>{{ feature.description }}</small></th>
+                  @for (p of availableOffers(); track p.id) {
+                    <td>{{ includesFeature(p, feature.key) ? t('Included', 'متضمنة') : t('Unavailable', 'غير متاحة') }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </details>
+    }
   }
 </div>
