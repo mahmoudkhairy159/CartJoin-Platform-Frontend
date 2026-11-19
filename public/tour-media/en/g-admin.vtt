@@ -1,14 +1,14 @@
 WEBVTT
 
 00:00:00.000 --> 00:00:08.000
-Check the tenant scope. This filter controls which tenants you are reviewing. Confirm it before comparing figures or investigating a record.
+Check the store scope. This filter controls which stores you are reviewing. Confirm it before comparing figures or investigating a record.
 
 00:00:08.000 --> 00:00:15.000
 Choose a reporting period. Today, 7 days and 30 days change period-based figures. Zero today does not mean there are no older orders.
 
 00:00:15.000 --> 00:00:24.000
-Connect an order to its purchase. The list links each order to its invoice, tenant and vendor. Open the record to investigate; platform order access is read-only.
+Connect an order to its purchase. The list links each order to its invoice, store and vendor. Open the record to investigate; platform order access is read-only.
 
 00:00:24.000 --> 00:00:33.000
-Review teams and partners. Customers, Tenancy and Marketplace lead to the people and organizations behind the purchase. Approval and staff access are separate workflows.
+Review teams and partners. Customers, Store management and Marketplace lead to the people and organizations behind the purchase. Approval and staff access are separate workflows.
 

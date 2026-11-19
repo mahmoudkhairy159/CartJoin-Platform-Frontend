@@ -4,5 +4,5 @@ WEBVTT
 Price lists. Check a price list and see which customers can buy at those prices.
 
 00:00:04.000 --> 00:00:13.000
-Related walkthrough. Tenant operator. Read the price rule or list together with its currency, quantity threshold and buyer group. The server determines the eligible line amount.
+Related walkthrough. Store operator. Read the price rule or list together with its currency, quantity threshold and buyer group. The server determines the eligible line amount.
 

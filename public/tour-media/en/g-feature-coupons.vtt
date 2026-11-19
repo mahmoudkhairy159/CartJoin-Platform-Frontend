@@ -1,8 +1,14 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:08.000
-Platform admin. Read the code, discount type, value, usage limits and schedule. Eligibility is recalculated when the customer applies it.
+00:00:00.000 --> 00:00:07.000
+Create a batch. Set a batch name, number of codes, and an optional prefix. All codes share the discount and eligibility rules.
 
-00:00:08.000 --> 00:00:16.000
-Tenant operator. Read the code, discount type, value, usage limits and schedule. Eligibility is recalculated when the customer applies it.
+00:00:07.000 --> 00:00:12.000
+Export the codes. Open Coupon batches and choose Download CSV on the batch you want to distribute.
+
+00:00:12.000 --> 00:00:20.000
+Track batch performance. Open the Coupon report to review reserved and confirmed uses, discount cost, and settled refunds by batch, seller, and currency.
+
+00:00:20.000 --> 00:00:28.000
+Platform admin. Read the code, discount type, value, usage limits and schedule. Eligibility is recalculated when the customer applies it.
 

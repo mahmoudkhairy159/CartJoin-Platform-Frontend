@@ -4,5 +4,5 @@ WEBVTT
 Redirects. Check where an old store link takes customers now.
 
 00:00:04.000 --> 00:00:13.000
-Related walkthrough. Tenant operator. Review redirect source, destination, type and state. A permanent 301 and temporary 302 serve different purposes; confirm the intended destination before saving.
+Related walkthrough. Store operator. Review redirect source, destination, type and state. A permanent 301 and temporary 302 serve different purposes; confirm the intended destination before saving.
 

@@ -4,5 +4,5 @@ WEBVTT
 Staff. Review staff accounts associated with a store.
 
 00:00:04.000 --> 00:00:13.000
-Related walkthrough. Tenant operator. Read each staff member’s role and active/blocked state. Staff permissions govern dashboard actions; customer groups do not grant these permissions.
+Related walkthrough. Store operator. Read each staff member’s role and active/blocked state. Staff permissions govern dashboard actions; customer groups do not grant these permissions.
 

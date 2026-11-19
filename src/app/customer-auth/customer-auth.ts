@@ -8,10 +8,10 @@ const messages = {
   codeSent: ['If this phone can receive messages, follow the code instructions. The code expires in five minutes.', 'إذا أمكن لهذا الهاتف استقبال الرسائل فاتبع تعليمات الرمز. تنتهي صلاحيته خلال خمس دقائق.'],
   recoverySent: ['If an eligible account matches, recovery instructions will be sent. This message does not confirm an account exists.', 'إذا وُجد حساب مؤهل مطابق فستُرسل تعليمات الاستعادة. لا تؤكد هذه الرسالة وجود حساب.'],
   mismatch: ['The passwords do not match.', 'كلمتا المرور غير متطابقتين.'],
-  reset: ['Your password was reset. Sign in above with your new password.', 'أُعيد تعيين كلمة المرور. سجل الدخول أعلاه بكلمتك الجديدة.'],
-  limited: ['Too many attempts. Wait before trying again.', 'محاولات كثيرة. انتظر قبل المحاولة مجددًا.'],
-  unavailable: ['Message delivery is temporarily unavailable. Please try again later.', 'إرسال الرسائل غير متاح مؤقتًا. حاول لاحقًا.'],
-  failed: ['Unable to complete this step. Check your details and code, request a new code if needed, or sign in to your existing account.', 'تعذر إكمال الخطوة. تحقق من البيانات والرمز أو اطلب رمزًا جديدًا عند الحاجة أو سجل الدخول إلى حسابك الحالي.'],
+  reset: ['Your password was reset. Sign in above with your new password.', 'تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.'],
+  limited: ['Too many attempts. Wait a moment, then try again.', 'أجريت محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.'],
+  unavailable: ['Message delivery is temporarily unavailable. Please try again later.', 'تعذّر إرسال الرسالة. حاول مرة أخرى بعد قليل.'],
+  failed: ['Couldn’t complete this step. Check your details and verification code. You can also request a new code or sign in to your account.', 'تعذّر إكمال هذه الخطوة. راجع البيانات ورمز التحقق. يمكنك طلب رمز جديد أو تسجيل الدخول إلى حسابك الحالي.'],
 } as const;
 type MessageKey = keyof typeof messages | '';
 

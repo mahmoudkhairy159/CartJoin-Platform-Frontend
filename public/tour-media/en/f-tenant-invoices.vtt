@@ -4,5 +4,5 @@ WEBVTT
 Invoices. Find an invoice and check the total billed to the customer.
 
 00:00:04.000 --> 00:00:13.000
-Related walkthrough. Tenant operator. Match invoice identity, state and currency. Open the purchase for vendor orders and item snapshots; a PDF that is not ready does not mean the invoice is missing.
+Related walkthrough. Store operator. Match invoice identity, state and currency. Open the purchase for vendor orders and item snapshots; a PDF that is not ready does not mean the invoice is missing.
 

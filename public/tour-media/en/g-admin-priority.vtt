@@ -10,5 +10,5 @@ Choose a generated report. Choose a report category here, then a generated perio
 Read the account inbox. This overview covers in-app notifications only. Its queued, delivered and read counts do not include email, SMS or push delivery.
 
 00:00:26.000 --> 00:00:35.000
-Match the actor and event. Match the event, time, affected record and actor. Use the tenant scope before investigating a record; a log entry is evidence of that event only.
+Match the actor and event. Match the event, time, affected record and actor. Use the store scope before investigating a record; a log entry is evidence of that event only.
 

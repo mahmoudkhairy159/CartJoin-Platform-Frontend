@@ -1,8 +1,11 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.000
-Coupons. Check the value of a coupon and when a shopper can use it.
+00:00:00.000 --> 00:00:08.000
+Coupons. Set shared campaign rules, generate one-time codes in batches, and download a CSV. The Coupon report shows uses, discounts, and refunds.
 
-00:00:04.000 --> 00:00:13.000
-Related walkthrough. Tenant operator. Read the code, discount type, value, usage limits and schedule. Eligibility is recalculated when the customer applies it.
+00:00:08.000 --> 00:00:16.000
+Related walkthrough. Create a batch. Set a batch name, number of codes, and an optional prefix. All codes share the discount and eligibility rules.
+
+00:00:16.000 --> 00:00:21.000
+Export the codes. Open Coupon batches and choose Download CSV on the batch you want to distribute.
 

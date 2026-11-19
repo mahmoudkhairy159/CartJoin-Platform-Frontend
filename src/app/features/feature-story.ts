@@ -21,7 +21,7 @@ const workspaces: readonly Workspace[] = [
     shortName: ['Storefront', 'المتجر'],
     task: ['Browse the catalog', 'تصفّح المنتجات'],
     cue: [
-      'Open the tea bowl to see its price and add it to the bag.',
+      'Open the tea bowl to see its price and add it to the cart.',
       'افتح وعاء الشاي لترى سعره وتضيفه إلى السلة.',
     ],
     headline: ['How customers shop', 'كيف يتسوّق عملاؤك'],
@@ -36,15 +36,15 @@ const workspaces: readonly Workspace[] = [
       },
       {
         screen: 'user-cart',
-        title: ['Review the shopping bag', 'مراجعة سلة التسوّق'],
+        title: ['Review the shopping cart', 'مراجعة سلة التسوق'],
         detail: [
           'Change a quantity and check the total before checkout.',
-          'عدّل الكمية وراجع الإجمالي قبل إتمام الشراء.',
+          'عدّل الكمية وراجع الإجمالي قبل إتمام الطلب.',
         ],
       },
       {
         screen: 'user-track',
-        title: ['Track a guest order', 'تتبّع طلب زائر'],
+        title: ['Track an order placed without an account', 'تتبّع طلبًا أُرسل من دون حساب'],
         detail: [
           'Look up an order with its reference and phone number.',
           'استعلم عن الطلب برقمه ورقم الهاتف المرتبط به.',

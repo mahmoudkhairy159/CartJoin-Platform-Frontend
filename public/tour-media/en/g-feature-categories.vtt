@@ -4,7 +4,7 @@ WEBVTT
 Platform admin. The parent column distinguishes a top-level category from a child. Check the name, slug and state before assigning products.
 
 00:00:08.000 --> 00:00:16.000
-Tenant operator. The parent column distinguishes a top-level category from a child. Check the name, slug and state before assigning products.
+Store operator. The parent column distinguishes a top-level category from a child. Check the name, slug and state before assigning products.
 
 00:00:16.000 --> 00:00:24.000
 Vendor workspace. The parent column distinguishes a top-level category from a child. Check the name, slug and state before assigning products.

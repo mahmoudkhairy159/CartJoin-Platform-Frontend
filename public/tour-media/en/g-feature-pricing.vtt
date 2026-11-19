@@ -4,5 +4,5 @@ WEBVTT
 Platform admin. Read the price rule or list together with its currency, quantity threshold and buyer group. The server determines the eligible line amount.
 
 00:00:09.000 --> 00:00:18.000
-Tenant operator. Read the price rule or list together with its currency, quantity threshold and buyer group. The server determines the eligible line amount.
+Store operator. Read the price rule or list together with its currency, quantity threshold and buyer group. The server determines the eligible line amount.
 

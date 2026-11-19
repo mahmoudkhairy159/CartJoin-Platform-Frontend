@@ -1,7 +1,7 @@
 @if (view() === 'workspace') {
   <cj-workspace [lang]="language()" />
 } @else {
-  <a class="skip" [href]="path(view()) + '#main'">{{ text('Skip to content', 'تخط إلى المحتوى') }}</a>
+  <a class="skip" [href]="path(view()) + '#main'">{{ text('Skip to content', 'انتقل إلى المحتوى') }}</a>
   <header>
     <a class="wordmark" [href]="path('home')" (click)="$event.preventDefault(); navigate('home')"
       ><img
@@ -48,12 +48,12 @@
         (click)="$event.preventDefault(); navigate('discover')"
         >{{ text('Explore stores', 'اكتشف المتاجر') }}</a
       >
-      <a [href]="demo('guides')">{{ text('Product tours', 'جولات المنتج') }}</a>
+      <a [href]="demo('guides')">{{ text('Product tours', 'جولات داخل كارت جوين') }}</a>
     </nav>
     <div class="header-actions">
       <button class="language" (click)="switchLanguage()">{{ text('العربية', 'English') }}</button>
       <a [href]="path('account')" (click)="$event.preventDefault(); navigate('account')">{{
-        customer() ? text('My account', 'حسابي') : text('Customer sign-in', 'دخول العملاء')
+        customer() ? text('My account', 'حسابي') : text('Customer sign in', 'تسجيل دخول العملاء')
       }}</a>
       <a
         class="button small"
@@ -69,7 +69,7 @@
         <div class="cover-copy">
           <h1>
             {{ text('Your own store.', 'متجر لمنتجاتك.') }}
-            <em>{{ text('Or a marketplace.', 'أو سوق لعدة بائعين.') }}</em>
+            <em>{{ text('Or a marketplace.', 'أو سوق إلكتروني لعدة بائعين.') }}</em>
           </h1>
           <p>
             {{
@@ -135,7 +135,7 @@
       </section>
       <section class="home-price" id="home-pricing" #pricing>
         <div class="price-heading">
-          <h2>{{ text('Plans for the way you sell', 'باقات تناسب طريقة بيعك') }}</h2>
+          <h2>{{ text('Plans for the way you sell', 'باقات تناسب نشاطك') }}</h2>
           <a class="line-link" [href]="path('plans')"
             >{{ text('View pricing', 'عرض الأسعار') }} {{ arabic() ? '←' : '→' }}</a
           >
@@ -284,7 +284,7 @@
                 >{{ text('Who will sell here?', 'من سيبيع في متجرك؟')
                 }}<select [ngModel]="mode" name="requested_mode" (ngModelChange)="updateChoice($event, selectedPlan)">
                   <option [ngValue]="1">{{ text('Independent store', 'متجر مستقل') }}</option>
-                  <option [ngValue]="2">{{ text('Marketplace', 'سوق متعدد البائعين') }}</option>
+                  <option [ngValue]="2">{{ text('Marketplace', 'سوق إلكتروني متعدد البائعين') }}</option>
                 </select></label
               >
               <label
@@ -308,7 +308,7 @@
                   {{
                     text(
                       'Packages could not be loaded. You can apply without one.',
-                      'تعذر تحميل الباقات. يمكنك التقديم دون اختيار باقة.'
+                      'تعذّر تحميل الباقات. يمكنك التقديم دون اختيار باقة.'
                     )
                   }}
                 </p>
@@ -332,7 +332,7 @@
                 }
                 <dt>{{ text('Store type', 'نوع المتجر') }}</dt>
                 <dd>
-                  {{ mode === 1 ? text('Independent store', 'متجر مستقل') : text('Marketplace', 'سوق متعدد البائعين') }}
+                  {{ mode === 1 ? text('Independent store', 'متجر مستقل') : text('Marketplace', 'سوق إلكتروني متعدد البائعين') }}
                 </dd>
                 <dt>{{ text('Package', 'الباقة') }}</dt>
                 <dd>

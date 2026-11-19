@@ -4,5 +4,5 @@ WEBVTT
 Platform admin. Match endpoint, event subscriptions, registration state and delivery history. An active registration is not evidence that the receiving system accepted an event.
 
 00:00:09.000 --> 00:00:18.000
-Tenant operator. Match endpoint, event subscriptions, registration state and delivery history. An active registration is not evidence that the receiving system accepted an event.
+Store operator. Match endpoint, event subscriptions, registration state and delivery history. An active registration is not evidence that the receiving system accepted an event.
 
