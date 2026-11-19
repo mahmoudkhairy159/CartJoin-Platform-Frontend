@@ -66,6 +66,7 @@ export interface PublicStore {
 export interface PurchaseSummary {
   reference: string;
   storefront_origin?: string | null;
+  invoice_id?: number | null;
   store: Record<string, string>;
   status: string | null;
   payment_status: string | null;

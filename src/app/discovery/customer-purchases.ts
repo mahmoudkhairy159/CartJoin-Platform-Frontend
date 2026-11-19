@@ -2,6 +2,7 @@ import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, effect, inject, input, s
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Subscription } from "rxjs";
 import { PlatformApi, PurchaseSummary } from "../platform-api";
+import { discoveryDestination } from "./discovery";
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -67,17 +68,13 @@ export class CustomerPurchases {
   }
   orderUrl(order: PurchaseSummary): string | null {
     if (!order.storefront_origin || !order.reference) return null;
-    try {
-      const origin = new URL(order.storefront_origin);
-      if (origin.protocol !== "https:" || origin.username || origin.password ||
-          origin.pathname !== "/" || origin.search || origin.hash) return null;
-      const url = new URL("/account/orders", origin);
-      url.searchParams.set("order", order.reference);
-      url.searchParams.set("lang", this.lang());
-      return url.href;
-    } catch {
-      return null;
-    }
+    const invoice = order.invoice_id;
+    if (invoice === null || (invoice !== undefined && (!Number.isSafeInteger(invoice) || invoice <= 0))) return null;
+    // Older summary responses lacked invoice metadata and supported an invoice search by reference.
+    const path = invoice === undefined ? "/account/orders" : `/account/invoices/${invoice}`;
+    const url = discoveryDestination(order.storefront_origin, path, this.lang(), false, "");
+    if (url && invoice === undefined) url.searchParams.set("order", order.reference);
+    return url?.href ?? null;
   }
 
   load(page = this.page(), token = this.token()) {

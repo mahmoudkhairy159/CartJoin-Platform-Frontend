@@ -141,7 +141,13 @@ describe("Opt-in discovery and private purchase summaries", () => {
     const api = {
       purchases: vi.fn().mockReturnValue(of({
         data: {
-          data: [order, { ...order, reference: "ORD-002", storefront_origin: "http://other.example.test" }],
+          data: [
+            { ...order, invoice_id: 71 },
+            { ...order, reference: "ORD-002", invoice_id: 72, storefront_origin: "http://other.example.test" },
+            { ...order, reference: "ORD-003", invoice_id: 73, storefront_origin: undefined },
+            { ...order, reference: "ORD / 004", storefront_origin: "https://another.example.test" },
+            { ...order, reference: "ORD-005", invoice_id: null },
+          ],
           pagination: { current_page: 1, last_page: 1, total: 2 },
         },
       })),
@@ -155,12 +161,17 @@ describe("Opt-in discovery and private purchase summaries", () => {
     fixture.detectChanges();
 
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>(".store-order a");
-    expect(links).toHaveLength(1);
+    expect(links).toHaveLength(2);
     const url = new URL(links[0].href);
     expect(url.origin).toBe(order.storefront_origin);
-    expect(url.pathname).toBe("/account/orders");
-    expect(Object.fromEntries(url.searchParams)).toEqual({ order: order.reference, lang: "ar" });
+    expect(url.pathname).toBe("/account/invoices/71");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ lang: "ar" });
     expect(links[0].getAttribute("referrerpolicy")).toBe("no-referrer");
+    const legacy = new URL(links[1].href);
+    expect(legacy.origin).toBe("https://another.example.test");
+    expect(legacy.pathname).toBe("/account/orders");
+    expect(Object.fromEntries(legacy.searchParams)).toEqual({ order: "ORD / 004", lang: "ar" });
+    expect(fixture.nativeElement.textContent.match(/رابط المتجر غير متاح/g)).toHaveLength(3);
   });
 
   it("rejects a non-advancing cursor without discarding already loaded offers", () => {

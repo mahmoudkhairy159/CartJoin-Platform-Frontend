@@ -35,6 +35,8 @@
         <p class="store-order">
           <a [href]="orderUrl" referrerpolicy="no-referrer">{{ t('View at store', 'عرض في المتجر') }}</a>
         </p>
+      } @else {
+        <p class="store-order">{{ t('Store link unavailable', 'رابط المتجر غير متاح') }}</p>
       }
     </div>
     <dl>
