@@ -45,7 +45,7 @@ describe('Central customer signup and recovery', () => {
     expect(component.notice()).toContain('لا تؤكد');
     component.code='123456';component.password=component.confirmation='Strong@123';component.complete();
     expect(api.resetCustomerPassword).toHaveBeenCalledWith({identity:'customer@example.test',code:'123456',password:'Strong@123',password_confirmation:'Strong@123'},'ar');
-    expect(registered).not.toHaveBeenCalled();expect(component.notice()).toContain('سجل الدخول');fixture.destroy();
+    expect(registered).not.toHaveBeenCalled();expect(component.notice()).toContain('سجّل الدخول');fixture.destroy();
   });
   it('respects Retry-After and does not render raw server details or contact existence', () => {
     const {component,fixture}=setup({registrationChallenge:vi.fn().mockReturnValue(throwError(()=>new HttpErrorResponse({status:429,headers:new HttpHeaders({'Retry-After':'120'}),error:{message:'private backend detail'}})))});

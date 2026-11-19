@@ -2,7 +2,7 @@ import { TestBed } from "@angular/core/testing";
 import { of, Subject, throwError } from "rxjs";
 import { Discovery, discoveryDestination } from "./discovery";
 import { CustomerPurchases } from "./customer-purchases";
-import { PlatformApi, PublicOffer } from "../platform-api";
+import { PlatformApi, PublicOffer, PurchaseSummary } from "../platform-api";
 
 describe("Opt-in discovery and private purchase summaries", () => {
   it("permits exact loopback store handoff only in a local development browser", () => {
@@ -125,6 +125,44 @@ describe("Opt-in discovery and private purchase summaries", () => {
     );
     expect(api.purchases).toHaveBeenLastCalledWith("second-session", 1);
   });
+
+  it("keeps the purchase reference and language when linking to a storefront", () => {
+    const order: PurchaseSummary = {
+      reference: "ORD / 001",
+      storefront_origin: "https://shop.example.test",
+      store: { en: "Approved store", ar: "متجر معتمد" },
+      status: "CONFIRMED",
+      payment_status: "PAID",
+      shipping_status: "PENDING",
+      total: "100.00",
+      currency: "EGP",
+      placed_at: null,
+    };
+    const api = {
+      purchases: vi.fn().mockReturnValue(of({
+        data: {
+          data: [order, { ...order, reference: "ORD-002", storefront_origin: "http://other.example.test" }],
+          pagination: { current_page: 1, last_page: 1, total: 2 },
+        },
+      })),
+    };
+    TestBed.configureTestingModule({
+      providers: [{ provide: PlatformApi, useValue: api }],
+    });
+    const fixture = TestBed.createComponent(CustomerPurchases);
+    fixture.componentRef.setInput("lang", "ar");
+    fixture.componentRef.setInput("token", "fixture-token");
+    fixture.detectChanges();
+
+    const links = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLAnchorElement>(".store-order a");
+    expect(links).toHaveLength(1);
+    const url = new URL(links[0].href);
+    expect(url.origin).toBe(order.storefront_origin);
+    expect(url.pathname).toBe("/account/orders");
+    expect(Object.fromEntries(url.searchParams)).toEqual({ order: order.reference, lang: "ar" });
+    expect(links[0].getAttribute("referrerpolicy")).toBe("no-referrer");
+  });
+
   it("rejects a non-advancing cursor without discarding already loaded offers", () => {
     const api = {
       discoverStores: vi.fn().mockReturnValue(of({ data: { stores: [], next_cursor: null } })),

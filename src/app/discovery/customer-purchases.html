@@ -31,6 +31,11 @@
       <p class="store">{{ name(order.store) }}</p>
       <h3><bdi>{{ order.reference }}</bdi></h3>
       <time dir="ltr">{{ order.placed_at }}</time>
+      @if (orderUrl(order); as orderUrl) {
+        <p class="store-order">
+          <a [href]="orderUrl" referrerpolicy="no-referrer">{{ t('View at store', 'عرض في المتجر') }}</a>
+        </p>
+      }
     </div>
     <dl>
       <div>

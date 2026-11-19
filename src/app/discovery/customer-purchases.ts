@@ -1,4 +1,6 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, effect, inject, input, signal } from "@angular/core";
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, effect, inject, input, signal } from "@angular/core";
+import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
+import { Subscription } from "rxjs";
 import { PlatformApi, PurchaseSummary } from "../platform-api";
 
 @Component({
@@ -16,13 +18,17 @@ export class CustomerPurchases {
   readonly error = signal(false);
   readonly page = signal(1);
   readonly lastPage = signal(1);
-  private generation = 0;
+  private readonly destroyRef = inject(DestroyRef);
+  private request?: Subscription;
   constructor() {
     effect(() => {
       const token = this.token();
-      this.generation++;
+      this.request?.unsubscribe();
       this.orders.set([]);
       this.page.set(1);
+      this.lastPage.set(1);
+      this.loading.set(false);
+      this.error.set(false);
       if (token) this.load(1, token);
     });
   }
@@ -59,20 +65,36 @@ export class CustomerPurchases {
       ? this.t(pair[0], pair[1])
       : this.t("Check with the store", "راجع المتجر");
   }
+  orderUrl(order: PurchaseSummary): string | null {
+    if (!order.storefront_origin || !order.reference) return null;
+    try {
+      const origin = new URL(order.storefront_origin);
+      if (origin.protocol !== "https:" || origin.username || origin.password ||
+          origin.pathname !== "/" || origin.search || origin.hash) return null;
+      const url = new URL("/account/orders", origin);
+      url.searchParams.set("order", order.reference);
+      url.searchParams.set("lang", this.lang());
+      return url.href;
+    } catch {
+      return null;
+    }
+  }
+
   load(page = this.page(), token = this.token()) {
-    const generation = this.generation;
+    if (!token || token !== this.token()) return;
+    this.request?.unsubscribe();
     this.loading.set(true);
     this.error.set(false);
-    this.api.purchases(token, page).subscribe({
+    this.request = this.api.purchases(token, page).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (r) => {
-        if (generation !== this.generation) return;
+        if (token !== this.token()) return;
         this.orders.set(r.data.data);
         this.page.set(r.data.pagination.current_page);
         this.lastPage.set(r.data.pagination.last_page);
         this.loading.set(false);
       },
       error: () => {
-        if (generation !== this.generation) return;
+        if (token !== this.token()) return;
         this.error.set(true);
         this.loading.set(false);
       },

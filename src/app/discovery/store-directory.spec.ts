@@ -60,7 +60,7 @@ describe("Public storefront directory", () => {
     expect(first.request.method).toBe("GET");
     expect(first.request.headers.has("Authorization")).toBe(false);
     expect(fixture.nativeElement.querySelector("h1").textContent).toContain(
-      "متاجر تعمل بكارت جوين",
+      "متاجر على كارت جوين",
     );
     expect(
       fixture.nativeElement.querySelector('[role="status"]'),
