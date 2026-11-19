@@ -104,7 +104,7 @@
     "groupAr": "الكتالوج",
     "path": "/price-lists",
     "area": "pricing",
-    "description": "Check a price list and see which customers can buy at those prices.",
+    "description": "Review the list’s audience, dates, and quantity thresholds. Check the storefront and cart for the intended buyer.",
     "descriptionAr": "راجع قائمة الأسعار واعرف العملاء الذين تسري عليهم."
   },
   {
@@ -1882,7 +1882,7 @@
     "groupAr": "العروض الترويجية",
     "path": "/price-lists",
     "area": "pricing",
-    "description": "Check a price list and see which customers can buy at those prices.",
+    "description": "Inspect the audience, effective status, and individual prices on a store’s list.",
     "descriptionAr": "راجع قائمة الأسعار واعرف العملاء الذين تسري عليهم."
   },
   {

@@ -1,5 +1,6 @@
 const fs = require('node:fs'),
   path = require('node:path');
+const { createHash } = require('node:crypto');
 const { model, dec } = require('./fixtures/model.cjs');
 const { targets, serveBundle } = require('./bundles.cjs');
 const readonlyError = {
@@ -14,6 +15,7 @@ const currency = {
   is_default: true,
   decimal_places: 2
 };
+const studioGroupPrice = { amount: '225.00', minimumQuantity: 6 };
 function pageOf(rows, p, n) {
   const per = Math.max(1, Math.min(Number(n) || 15, 200)),
     page = Math.max(1, Number(p) || 1),
@@ -224,8 +226,8 @@ function tenantCatalog(m) {
     vendor_id: m.vendor.id,
     type: 2,
     type_label: t('Wholesale', 'جملة'),
-    price: '225.00',
-    min_quantity: 6,
+    price: studioGroupPrice.amount,
+    min_quantity: studioGroupPrice.minimumQuantity,
     start_at: null,
     end_at: null,
     is_active: true,
@@ -249,6 +251,11 @@ function tenantCatalog(m) {
     name: t('Studio trade prices', 'أسعار الجملة للمتجر'),
     currency_id: 1,
     currency_code: 'EGP',
+    audience_type: 2,
+    priority: 0,
+    priority_selection_enabled: true,
+    effective_state: 'live',
+    revision: 1,
     is_active: true,
     valid_from: null,
     valid_to: null,
@@ -371,13 +378,38 @@ function metrics(m, period) {
     low_stock_items: []
   };
 }
-function cartFor(m, quantities) {
+function shopperPrice(m, variant, quantity, signedIn) {
+  const groupVariantId = m.products[0].variants[0].id;
+  const base = signedIn && variant.id === groupVariantId && quantity >= studioGroupPrice.minimumQuantity
+    ? studioGroupPrice.amount
+    : variant.price;
+  const offer = variant.flash_sale;
+  const flashApplied = !!offer && Number(offer.sale_price) < Number(base)
+    && quantity <= (offer.remaining_stock ?? Infinity);
+  return { base, payable: flashApplied ? offer.sale_price : base, flashApplied };
+}
+
+function displayQuote(m, variant, quantity, signedIn, evaluatedAt) {
+  const price = shopperPrice(m, variant, quantity, signedIn);
+  return {
+    variant_id: variant.id,
+    quantity,
+    payable_unit_amount: price.payable,
+    payable_currency: currency.code,
+    display_unit_amount: null,
+    display_currency: null,
+    evaluated_at: evaluatedAt,
+    flash_applied: price.flashApplied,
+    flash_ends_at: price.flashApplied ? variant.flash_sale.ends_at : null
+  };
+}
+
+function cartFor(m, quantities, signedIn) {
   const items = m.products.flatMap((product) =>
     product.variants.filter((variant) => quantities.get(variant.id) > 0).map((variant) => {
       const quantity = quantities.get(variant.id);
       const offer = variant.flash_sale;
-      const applied = offer && quantity <= (offer.remaining_stock ?? Infinity);
-      const price = applied ? offer.sale_price : variant.price;
+      const { base, payable, flashApplied } = shopperPrice(m, variant, quantity, signedIn);
       return {
         id: variant.id,
         variant,
@@ -385,9 +417,9 @@ function cartFor(m, quantities) {
         sku: variant.sku,
         image: variant.image_url,
         quantity,
-        unit_price: price,
-        unit_discount: '0.00',
-        line_total: dec(quantity * Number(price)),
+        unit_price: base,
+        unit_discount: dec(Number(base) - Number(payable)),
+        line_total: dec(quantity * Number(payable)),
         is_available: true,
         issues: [],
         flash_sale: offer ? {
@@ -398,19 +430,20 @@ function cartFor(m, quantities) {
           per_buyer_limit: offer.per_buyer_limit,
           starts_at: offer.starts_at,
           ends_at: offer.ends_at,
-          applied: !!applied,
-          reason: applied ? null : 'quantity_exceeds_remaining'
+          applied: flashApplied,
+          reason: flashApplied ? null : 'quantity_exceeds_remaining'
         } : null
       };
     })
   );
   const sum = dec(items.reduce((n, i) => n + Number(i.line_total), 0));
+  const subtotal = items.reduce((total, item) => total + item.quantity * Number(item.unit_price), 0);
   return {
     id: 1,
     items,
     items_count: items.reduce((n, i) => n + i.quantity, 0),
-    subtotal: sum,
-    discount_total: '0.00',
+    subtotal: dec(subtotal),
+    discount_total: dec(subtotal - Number(sum)),
     tax_total: '0.00',
     shipping_total: '0.00',
     grand_total: sum,
@@ -723,6 +756,28 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
     status: 404,
     error: t('Sample record not found.', 'لم يُعثر على السجل التجريبي.')
   });
+  const signedIn = Boolean(request.headers?.().authorization);
+  if (role === 'user') {
+    const variantById = (id) => m.products.flatMap((product) => product.variants)
+      .find((variant) => variant.id === id);
+    if (method === 'POST' && resource === 'price-quotes/display') {
+      const { variant_ids: ids, quantity = 1 } = request.postDataJSON() || {};
+      if (!Array.isArray(ids) || ids.length === 0 || ids.length > 50
+        || !Number.isSafeInteger(quantity) || quantity < 1) return unsupported();
+      const evaluatedAt = new Date().toISOString();
+      const quotes = [...new Set(ids)].map(variantById).filter(Boolean)
+        .map((variant) => displayQuote(m, variant, quantity, signedIn, evaluatedAt));
+      return ok({ quotes });
+    }
+    const quoteMatch = /^products\/(\d+)\/price-quote$/.exec(resource);
+    if (method === 'GET' && quoteMatch && query.get('mode') === 'display') {
+      const variant = variantById(Number(quoteMatch[1]));
+      const quantity = Number(query.get('quantity') ?? 1);
+      if (!variant) return absent();
+      if (!Number.isSafeInteger(quantity) || quantity < 1) return unsupported();
+      return ok(displayQuote(m, variant, quantity, signedIn, new Date().toISOString()));
+    }
+  }
   if (
     role === 'user' &&
     /^(cart\/items(?:\/\d+)?)$/.test(resource) &&
@@ -739,7 +794,7 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
           : Number(body.quantity);
     if (!Number.isSafeInteger(count) || count < 0 || count > 30) return unsupported();
     quantities.set(id, count);
-    return ok(cartFor(m, quantities));
+    return ok(cartFor(m, quantities, signedIn));
   }
   if (
     role === 'tenant' &&
@@ -766,16 +821,31 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
         token: 'd'.repeat(64),
         expires_at: new Date(Date.now() + 86400000).toISOString()
       });
-    if (resource === 'cart/shipping-estimate')
+    if (resource === 'cart/shipping-estimate') {
+      const cart = cartFor(m, quantities, signedIn);
+      const revision = createHash('sha256').update(JSON.stringify(cart.items.map((item) => [
+        item.variant.id, item.quantity, item.unit_price, item.unit_discount
+      ]))).digest('hex');
       return ok([
         {
           id: 1,
           name: t('Studio delivery', 'توصيل المتجر'),
           cost: '0.00',
           eta_min_days: 2,
-          eta_max_days: 4
+          eta_max_days: 4,
+          quote: {
+            revision,
+            subtotal: cart.subtotal,
+            discount_total: cart.discount_total,
+            coupon_discount: '0.00',
+            coupon_shipping_discount: '0.00',
+            tax_total: cart.tax_total,
+            shipping_total: cart.shipping_total,
+            grand_total: cart.grand_total
+          }
         }
       ]);
+    }
     if (/^products\/\d+\/track-view$/.test(resource)) return ok({});
     if (resource === 'cart/wallet/preview')
       return ok({
@@ -783,7 +853,7 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
         requested_amount: '0.00',
         maximum_wallet_amount: '0.00',
         wallet_amount: '0.00',
-        external_remainder: cartFor(m, quantities).grand_total,
+        external_remainder: cartFor(m, quantities, signedIn).grand_total,
         currency_id: 1,
         policy_checksum: 'fixture',
         reason_codes: []
@@ -793,7 +863,7 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
         0,
         Math.floor(Number(request.postDataJSON()?.points_requested) || 0)
       );
-      const payable = Number(cartFor(m, quantities).grand_total),
+      const payable = Number(cartFor(m, quantities, signedIn).grand_total),
         points = Math.min(requested, 50, Math.floor(payable));
       return ok({
         requested_points: requested,
@@ -926,7 +996,7 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
       const product = m.products.find((p) => p.slug === end || String(p.id) === end);
       return product ? ok({ ...product, product }) : absent();
     }
-    if (resource === 'cart') return ok(cartFor(m, quantities));
+    if (resource === 'cart') return ok(cartFor(m, quantities, signedIn));
     if (resource === 'payment/methods')
       return ok([
         {
@@ -947,14 +1017,25 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
       const balance = m.balances.find((row) => row.variant_id === Number(end));
       return balance ? ok(balance) : absent();
     }
-    if (catalog.lists.has(resource)) return ok(limits(query, catalog.lists.get(resource)));
+    if (catalog.lists.has(resource)) {
+      const page = limits(query, catalog.lists.get(resource));
+      if (resource === 'price-lists/1/items' && query.get('include_revision') === '1') {
+        return ok({ revision: catalog.lists.get('price-lists')[0].revision, page });
+      }
+      return ok(page);
+    }
     const parent = parts.slice(0, -1).join('/');
     if (catalog.lists.has(parent)) {
       const rows = catalog.lists.get(parent);
       if (end === 'list-dropdown') return ok(limits(query, rows));
       if (/^\d+$/.test(end)) {
         const record = rows.find((row) => row.id === Number(end));
-        return record ? ok(record) : absent();
+        if (!record) return absent();
+        if (parent === 'price-lists' && query.get('include_items') === '0') {
+          const { items, ...summary } = record;
+          return ok(summary);
+        }
+        return ok(record);
       }
     }
   }
