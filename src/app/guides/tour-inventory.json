@@ -570,8 +570,8 @@
     "groupAr": "التسويق",
     "path": "/flash-sales",
     "area": "flash-sales",
-    "description": "See which products are on offer and when the offer starts and ends.",
-    "descriptionAr": "راجع المنتجات المشمولة بالعرض وموعد بدايته ونهايته."
+    "description": "Schedule in your store time zone, validate discounted variants and review proposals.",
+    "descriptionAr": "اضبط موعد الحملة بتوقيت المتجر وتحقّق من المتغيرات المخفّضة وراجع المقترحات."
   },
   {
     "id": "tenant-gift-cards",
@@ -1188,6 +1188,18 @@
     "area": "products",
     "description": "Find a product and check its options and whether shoppers can see it.",
     "descriptionAr": "ابحث عن المنتج وراجع خياراته وتحقّق مما إذا كان ظاهرًا للعملاء."
+  },
+  {
+    "id": "vendor-flash-sales",
+    "role": "vendor",
+    "en": "Flash sales",
+    "ar": "العروض الخاطفة",
+    "group": "Catalogue",
+    "groupAr": "الكتالوج",
+    "path": "/flash-sales",
+    "area": "flash-sales",
+    "description": "Review campaign proposals and submit a discount you agree to fund.",
+    "descriptionAr": "راجع مقترحات الحملة وقدّم خصماً توافق على تمويله."
   },
   {
     "id": "vendor-brands",
@@ -1846,8 +1858,8 @@
     "groupAr": "العروض الترويجية",
     "path": "/flash-sales",
     "area": "flash-sales",
-    "description": "See which products are on offer and when the offer starts and ends.",
-    "descriptionAr": "راجع المنتجات المشمولة بالعرض وموعد بدايته ونهايته."
+    "description": "Review a campaign and record a reason to stop or cancel it.",
+    "descriptionAr": "راجع الحملة وسجّل سبب إيقافها أو إلغائها."
   },
   {
     "id": "admin-banners",
@@ -2818,8 +2830,8 @@
     "groupAr": "التسوق",
     "path": "/flash",
     "area": "flash-sales",
-    "description": "See which products are on sale and how long each offer lasts.",
-    "descriptionAr": "اكتشف المنتجات المخفّضة واعرف متى ينتهي كل عرض."
+    "description": "Open a live campaign, select the advertised variant and verify its price in your basket.",
+    "descriptionAr": "افتح حملة مباشرة واختر المتغير المشمول وتحقّق من سعره في سلتك."
   },
   {
     "id": "user-branches",

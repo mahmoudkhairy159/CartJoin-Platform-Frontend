@@ -1,11 +1,22 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:09.000
-Platform admin. Check the sale state and start/end times. Sale prices and allocated quantities belong to specific product options, not every option of a product.
+00:00:00.000 --> 00:00:05.000
+Moderate a campaign. Review the campaign, then enter a reason before ending or cancelling it.
 
-00:00:09.000 --> 00:00:18.000
-Store operator. Check the sale state and start/end times. Sale prices and allocated quantities belong to specific product options, not every option of a product.
+00:00:05.000 --> 00:00:12.000
+Set the campaign window. Enter start and end times in the store time zone. Use the UTC editor when a local clock time is ambiguous.
 
-00:00:18.000 --> 00:00:26.000
-Customer. Check the sale state and start/end times. Sale prices and allocated quantities belong to specific product options, not every option of a product.
+00:00:12.000 --> 00:00:21.000
+Review discounted options. Check discounted variants, units sold and reserved stock. Validate bulk entries before enrolling them and review any seller proposals.
 
+00:00:21.000 --> 00:00:30.000
+Propose a seller-funded offer. Choose the campaign in your workspace. Submit a variant price, allocation and maximum markdown per unit for store approval.
+
+00:00:30.000 --> 00:00:36.000
+Open a flash campaign. Choose a live offer or open an upcoming campaign to check its start time and reminder options.
+
+00:00:36.000 --> 00:00:42.000
+Choose the advertised variant. The offer opens the olive-glaze variant directly. Its campaign price is 225 EGP.
+
+00:00:42.000 --> 00:00:51.000
+Confirm the flash price in your basket. The basket keeps the standard and flash-sale variants on separate lines. If the checkout price changes, review the updated total before confirming.

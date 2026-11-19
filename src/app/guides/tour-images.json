@@ -108,8 +108,8 @@
     "ar": "/tour-screens/tenant-home-ar.webp"
   },
   "tenant:/flash-sales": {
-    "en": "/tour-screens/tenant-flash-sales-en.jpg",
-    "ar": "/tour-screens/tenant-flash-sales-ar.jpg"
+    "en": "/guided-screens/tenant-screen-flash-sales.jpg",
+    "ar": "/guided-screens/tenant-screen-flash-sales-ar.jpg"
   },
   "tenant:/fulfillment/orders/:id": {
     "ar": "/tour-screens/tenant-fulfillment-orders-id-guide-ar.webp",
@@ -204,8 +204,8 @@
     "ar": "/tour-screens/user-faqs-native-ar.jpg"
   },
   "user:/flash": {
-    "en": "/tour-screens/user-flash-native-en.jpg",
-    "ar": "/tour-screens/user-flash-native-ar.jpg"
+    "en": "/guided-screens/customer-screen-flash-sales.jpg",
+    "ar": "/guided-screens/customer-screen-flash-sales-ar.jpg"
   },
   "user:/journal": {
     "en": "/tour-screens/user-journal-native-en.jpg",
@@ -326,5 +326,13 @@
   "user:/account/support": {
     "en": "/tour-screens/user-account-support-native-en.jpg",
     "ar": "/tour-screens/user-account-support-native-ar.jpg"
+  },
+  "admin:/flash-sales": {
+    "en": "/guided-screens/admin-screen-flash-sales.jpg",
+    "ar": "/guided-screens/admin-screen-flash-sales-ar.jpg"
+  },
+  "vendor:/flash-sales": {
+    "en": "/guided-screens/vendor-screen-flash-sales.jpg",
+    "ar": "/guided-screens/vendor-screen-flash-sales-ar.jpg"
   }
 }
