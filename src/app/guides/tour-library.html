@@ -47,7 +47,10 @@
               rel="noopener"
               class="feature-image"
               [attr.aria-label]="t('Open full-size screen', 'فتح الشاشة بحجمها الكامل')"
-              ><img [src]="featureImage()" [alt]="t(f.en, f.ar)" loading="eager" /><span
+              ><img appImage appImagePriority appImagePlaceholder appImageFallback="/cartjoin-mark.svg"
+                [src]="featureImage()" [alt]="t(f.en, f.ar)"
+                [appImageSources]="featureImageSources()" appImageSizes="(min-width: 850px) 68vw, 100vw"
+                [width]="featureImageDimensions().width" [height]="featureImageDimensions().height" /><span
                 >{{ t('View full size', 'عرض بالحجم الكامل') }}
                 <i class="ri-arrow-right-up-line" aria-hidden="true"></i></span
               ></a

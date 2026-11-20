@@ -1,14 +1,20 @@
 import { TestBed } from '@angular/core/testing';
-import { of,throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { App } from './app';
 import { PlatformApi,ApplicationPayload,Plan } from './platform-api';
+import type { Paginated } from '@cartjoin/dashboard-core/pagination';
+
+const planPage = (items: Plan[]): Paginated<Plan> => ({ items, pagination: {
+  current_page: 1, last_page: 1, per_page: 20, total: items.length,
+  from: items.length ? 1 : null, to: items.length || null,
+} });
 describe('CartJoin public application',()=>{
  const api={
   applicationStatus: vi.fn((_reference: string, _phone: string) => of({data: {status: 2}})),
   login: vi.fn((_identity: string, _password: string) => of({data: {name: 'Demo Customer', token: 'test-session', expires_in_minutes: 20}})),
   session: vi.fn((_token: string) => of({data: {name: 'Demo Customer'}})),
   logout: vi.fn((_token: string) => of({})),
-  plans:vi.fn(()=>of({data:[] as Plan[]})),apply:vi.fn((_payload:ApplicationPayload)=>of({data:{reference:'application-reference',status:1}}))};
+  plans:vi.fn(()=>of(planPage([]))),apply:vi.fn((_payload:ApplicationPayload)=>of({data:{reference:'application-reference',status:1}}))};
  beforeEach(()=>{sessionStorage.clear();vi.clearAllMocks();history.replaceState({},'','/en');api.plans.mockClear();api.apply.mockReset();TestBed.configureTestingModule({providers:[{provide:PlatformApi,useValue:api}]});vi.spyOn(window,'scrollTo').mockImplementation(()=>{});});
  afterEach(()=>vi.restoreAllMocks());
  it('retains the Arabic route, direction and selected page across direct navigation',()=>{
@@ -16,12 +22,12 @@ describe('CartJoin public application',()=>{
  });
  it('restores the chosen published plan and store type when the application opens in another tab or language', () => {
   const yearly: Plan = {
-    id: 28, slug: 'market-year', version: 1, name: 'Market', description: null,
+    id: 28, version: 1, name: 'Market', description: null,
     translations: { ar: { name: 'السوق' } }, billing_cycle: 2, currency_code: 'EGP',
     price: '3900.00', trial_days: 0, grace_days: 0, max_products: 200,
     max_vendors: 5, max_staff: 3, marketplace_enabled: true, is_test: false,
   };
-  api.plans.mockReturnValueOnce(of({data: [yearly]}));
+  api.plans.mockReturnValueOnce(of(planPage([yearly])));
   history.replaceState({}, '', '/ar/join?mode=2&plan=28');
   const app = TestBed.createComponent(App).componentInstance;
   expect(app.mode).toBe(2);
@@ -48,11 +54,11 @@ describe('CartJoin public application',()=>{
  });
  it('retries the original request when its response is unknown and the offer has since retired', () => {
   const plan: Plan = {
-    id: 19, slug: 'store-monthly', version: 1, name: 'Store', description: null, translations: {},
+    id: 19, version: 1, name: 'Store', description: null, translations: {},
     billing_cycle: 1, currency_code: 'EGP', price: '499.00', trial_days: 14, grace_days: 7,
     max_products: 500, max_vendors: 0, max_staff: 3, marketplace_enabled: false, is_test: false,
   };
-  api.plans.mockReturnValueOnce(of({ data: [plan] }));
+  api.plans.mockReturnValueOnce(of(planPage([plan])));
   api.apply.mockReturnValueOnce(throwError(() => ({ status: 0 })));
   api.apply.mockReturnValueOnce(throwError(() => ({ status: 429 })));
   api.apply.mockReturnValueOnce(of({ data: { reference: 'existing', status: 1 } }));
@@ -120,11 +126,22 @@ describe('CartJoin public application',()=>{
   expect(app.customer()).toBe('Demo Customer');
   expect(app.password).toBe('');
   const restored = TestBed.createComponent(App).componentInstance;
+  expect(api.session).not.toHaveBeenCalled();
+  restored.navigate('account');
   expect(api.session).toHaveBeenCalledWith('test-session');
   restored.signOut();
   expect(api.logout).toHaveBeenCalledWith('test-session');
   expect(restored.customer()).toBe('');
   expect(sessionStorage.getItem('cartjoin.platform.customer')).toBeNull();
+ });
+ it('reuses the in-flight localized plan request when moving between catalog pages', () => {
+  api.plans.mockReturnValueOnce(new Subject<Paginated<Plan>>());
+  const app = TestBed.createComponent(App).componentInstance;
+  app.navigate('plans');
+  app.navigate('join');
+  expect(api.plans).toHaveBeenCalledOnce();
+  app.switchLanguage();
+  expect(api.plans).toHaveBeenCalledTimes(2);
  });
  it('accepts verified registration as the same central customer session and clears private form values', () => {
   const app = TestBed.createComponent(App).componentInstance;

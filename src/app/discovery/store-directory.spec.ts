@@ -8,6 +8,8 @@ import { of, throwError } from "rxjs";
 import { Discovery } from "./discovery";
 import { PlatformApi, PublicOffer } from "../platform-api";
 
+const cursor = (next_cursor: number | null) => ({ mode: 'cursor', per_page: 24, next_cursor, prev_cursor: null });
+
 describe("Public storefront directory", () => {
   const offer: PublicOffer = {
     reference: "1",
@@ -23,7 +25,7 @@ describe("Public storefront directory", () => {
       discoverStores: vi
         .fn()
         .mockReturnValueOnce(throwError(() => new Error("offline")))
-        .mockReturnValueOnce(of({ data: { stores: [], next_cursor: null } })),
+        .mockReturnValueOnce(of({ items: [], pagination: cursor(null) })),
     };
     TestBed.configureTestingModule({
       providers: [{ provide: PlatformApi, useValue: api }],
@@ -69,7 +71,7 @@ describe("Public storefront directory", () => {
       fixture.nativeElement.querySelector('a[href="/ar/workspace#shop"]'),
     ).not.toBeNull();
     // A page may become empty between approval checks while retaining its continuation.
-    first.flush({ data: { stores: [], next_cursor: 12 } });
+    first.flush({ data: { data: [], pagination: cursor(12) } });
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).not.toContain(
       "لا توجد متاجر منشورة",
@@ -77,7 +79,7 @@ describe("Public storefront directory", () => {
     fixture.nativeElement.querySelector(".load-more").click();
     http.expectOne("/api/platform/v1/discovery/stores?after=12").flush({
       data: {
-        stores: [
+        data: [
           {
             reference: "17",
             name: { en: "First shop", ar: "المتجر الأول" },
@@ -94,7 +96,7 @@ describe("Public storefront directory", () => {
             shop_url: "http://invalid.example.test",
           },
         ],
-        next_cursor: null,
+        pagination: cursor(null),
       },
     });
     fixture.detectChanges();
@@ -120,20 +122,18 @@ describe("Public storefront directory", () => {
     const api = {
       discoverStores: vi
         .fn()
-        .mockReturnValue(of({ data: { stores: [], next_cursor: 42 } })),
+        .mockReturnValue(of({ items: [], pagination: cursor(42) })),
       discover: vi.fn().mockReturnValue(
         of({
-          data: {
-            offers: [
+          items: [
               offer,
               {
                 ...offer,
                 reference: "2",
                 product_path: "//elsewhere.example.test/product",
               },
-            ],
-            next_cursor: null,
-          },
+          ],
+          pagination: cursor(null),
         }),
       ),
     };

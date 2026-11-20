@@ -64,11 +64,11 @@ describe('Guest tour input', () => {
 
     const root: HTMLElement = fixture.nativeElement;
     const recordedImage = () => root.querySelector('img.saved-image')?.getAttribute('src');
-    expect(recordedImage()).toBe('/tour-screens/user-shop-native-ar.jpg');
+    expect(recordedImage()).toBe('/tour-screens/user-shop-native-ar.webp');
     expect(root.querySelector('cj-screen-actions')).toBeNull();
     root.querySelector<HTMLButtonElement>('button[aria-label="الشاشة التالية"]')!.click();
     fixture.detectChanges();
-    expect(recordedImage()).toBe('/tour-screens/user-product-slug-native-ar.jpg');
+    expect(recordedImage()).toBe('/tour-screens/user-product-slug-native-ar.webp');
     root.querySelector<HTMLButtonElement>('.reconnect')!.click();
     await vi.waitFor(() => expect(viewer.ready()).toBe(true));
     fixture.detectChanges();

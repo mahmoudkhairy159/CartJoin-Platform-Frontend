@@ -1,3 +1,6 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
+import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
+import { screenImageSources } from './guides/screen-image-dimensions';
 import { CustomerPurchases } from './discovery/customer-purchases';
 import { CustomerAuth } from './customer-auth/customer-auth';
 import { Discovery } from './discovery/discovery';
@@ -10,9 +13,11 @@ import { Component, computed, signal, inject, HostListener } from '@angular/core
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import type { Subscription } from 'rxjs';
+import type { Pagination } from '@cartjoin/dashboard-core/pagination';
 import pageMeta from './page-meta.json';
 import { indexablePages, publicPageStructuredData } from './page-structured-data.mjs';
 import { type ApplicationPayload, PlatformApi, Plan, CustomerSession } from './platform-api';
+import { PlatformPagination } from './pagination';
 
 type Page = 'home' | 'plans' | 'join' | 'discover' | 'features' | 'status' | 'account' | 'workspace';
 const pages: Page[] = [
@@ -28,10 +33,12 @@ const pages: Page[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth],
+  imports: [AppImageComponent, SkeletonComponent, FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, PlatformPagination],
   templateUrl: './app.html',
 })
 export class App {
+  readonly shopSample = computed(() => '/tour-screens/user-shop-native-' + this.language() + '.webp');
+  readonly shopSampleSources = computed(() => screenImageSources(this.shopSample(), 1440));
   demo(screen: string) {
     return '/' + this.language() + '/workspace#' + screen;
   }
@@ -101,6 +108,13 @@ export class App {
   readonly plans = signal<Plan[]>([]);
   readonly plansLoading = signal(false);
   private planRequest?: Subscription;
+  private planRequestKey?: string;
+  private selectedOfferRequest?: Subscription;
+  private selectedOfferLoadingFor: number | null = null;
+  private readonly selectedPlanDetails = signal<Plan | null>(null);
+  private searchTimer?: ReturnType<typeof setTimeout>;
+  readonly planSearch = signal('');
+  readonly planPagination = signal<Pagination | null>(null);
   readonly planError = signal(false);
   readonly receipt = signal('');
   readonly submitted = signal(false);
@@ -142,29 +156,21 @@ export class App {
   readonly authBusy = signal(false);
   readonly authError = signal('');
   private readonly storageKey = 'cartjoin.platform.customer';
-  private token = '';
-  customerToken() {
-    return this.token;
-  }
+  private readonly token = signal('');
+  readonly customerToken = this.token.asReadonly();
+  readonly restoringSession = signal(false);
   constructor() {
-    this.syncRoute();
     try {
-      this.token = sessionStorage.getItem(this.storageKey) ?? '';
+      this.token.set(sessionStorage.getItem(this.storageKey) ?? '');
     } catch {
       /* Storage may be disabled. */
     }
-    if (this.token) {
-      this.api.session(this.token).subscribe({
-        next: (r) => this.customer.set(r.data.name),
-        error: () => this.clearSession(),
-      });
-    }
+    this.syncRoute();
   }
   previousStep = (step: number) => Math.max(1, step - 1);
   selectedOffer(): Plan | undefined {
-    return this.plans().find((item) =>
-      item.id === this.selectedPlan && this.eligibleApplicationOffer(item),
-    );
+    const candidate = this.plans().find((item) => item.id === this.selectedPlan) ?? this.selectedPlanDetails();
+    return candidate?.id === this.selectedPlan && this.eligibleApplicationOffer(candidate) ? candidate : undefined;
   }
 
   eligibleApplicationOffer(plan: Plan): boolean {
@@ -183,6 +189,8 @@ export class App {
     return `${this.planName(plan)} · ${price} ${period} · ${this.text('Version', 'النسخة')} ${version}${testLabel}`;
   }
   updateChoice(mode: number, plan: number | null): void {
+    const modeChanged = this.mode !== mode;
+    this.selectedPlanDetails.set(this.plans().find((item) => item.id === plan) ?? this.selectedPlanDetails());
     this.mode = mode;
     this.selectedPlan = plan;
     this.offerUnavailable.set(plan !== null && !this.selectedOffer() && !this.plansLoading() && !this.planError());
@@ -192,6 +200,7 @@ export class App {
     if (plan === null) url.searchParams.delete('plan');
     else url.searchParams.set('plan', String(plan));
     history.replaceState(history.state, '', url);
+    if (modeChanged && this.view() === 'join') this.loadPlans(false, 1);
   }
   advance(): void {
     if (this.step() < 3) this.step.update((step) => step + 1);
@@ -254,9 +263,9 @@ export class App {
     this.authError.set('');
     this.api.login(this.identity.trim(), this.password).subscribe({
       next: (r) => {
-        this.token = r.data.token;
+        this.token.set(r.data.token);
         try {
-          sessionStorage.setItem(this.storageKey, this.token);
+          sessionStorage.setItem(this.storageKey, r.data.token);
         } catch {
           /* Keep the session in memory. */
         }
@@ -280,9 +289,9 @@ export class App {
     });
   }
   acceptCustomerRegistration(session: CustomerSession): void {
-    this.token = session.token;
+    this.token.set(session.token);
     try {
-      sessionStorage.setItem(this.storageKey, this.token);
+      sessionStorage.setItem(this.storageKey, session.token);
     } catch {
       /* Keep the session in memory when storage is disabled. */
     }
@@ -294,7 +303,7 @@ export class App {
   signOut(): void {
     if (this.authBusy()) return;
     this.authBusy.set(true);
-    this.api.logout(this.token).subscribe({
+    this.api.logout(this.token()).subscribe({
       next: () => {
         this.clearSession();
         this.authBusy.set(false);
@@ -314,13 +323,29 @@ export class App {
   }
   private clearSession(): void {
     this.customer.set('');
-    this.token = '';
+    this.token.set('');
     this.authError.set('');
     try {
       sessionStorage.removeItem(this.storageKey);
     } catch {
       /* Storage may be disabled. */
     }
+  }
+  private restoreCustomerSession(): void {
+    const token = this.token();
+    if (!token || this.customer() || this.restoringSession()) return;
+
+    this.restoringSession.set(true);
+    this.api.session(token).subscribe({
+      next: (r) => {
+        if (this.token() === token) this.customer.set(r.data.name);
+        this.restoringSession.set(false);
+      },
+      error: () => {
+        if (this.token() === token) this.clearSession();
+        this.restoringSession.set(false);
+      },
+    });
   }
   private updateMetadata(): void {
     const page = this.view();
@@ -396,7 +421,7 @@ export class App {
       this.offerUnavailable.set(false);
     }
     this.updateMetadata();
-    if (['plans', 'join', 'home'].includes(this.view())) this.loadPlans();
+    this.loadRouteData();
   }
   private applyLanguage(): void {
     document.documentElement.lang = this.language();
@@ -409,23 +434,73 @@ export class App {
   path(view: Page): string {
     return '/' + this.language() + (view === 'home' ? '' : '/' + view);
   }
-  loadPlans(): void {
+  loadPlans(refresh = true, page = this.planPagination()?.current_page ?? 1): void {
+    const locale = this.language();
+    const application = this.view() === 'join';
+    const query = { page, search: application ? this.planSearch().trim() : '', marketplace: application && this.mode === 2 };
+    const requestKey = JSON.stringify([locale, query]);
+    if (!refresh && this.plansLoading() && this.planRequestKey === requestKey) return;
     this.planRequest?.unsubscribe();
+    this.planRequestKey = requestKey;
     this.plansLoading.set(true);
     this.planError.set(false);
-    this.planRequest = this.api.plans(this.language()).subscribe({
+    this.planRequest = this.api.plans(locale, refresh, query).subscribe({
       next: (r) => {
-        this.plans.set(r.data);
+        this.plans.set(r.items);
+        this.planPagination.set(r.pagination);
         this.plansLoading.set(false);
-        if (this.view() === 'join' && this.selectedPlan !== null) {
-          this.offerUnavailable.set(!this.selectedOffer());
-        }
+        this.updateOfferAvailability(refresh);
       },
       error: () => {
+        this.planRequestKey = undefined;
         this.planError.set(true);
         this.plansLoading.set(false);
       },
     });
+  }
+  private updateOfferAvailability(refresh: boolean): void {
+    const id = this.selectedPlan;
+    if (this.view() !== 'join' || id === null) return;
+    const onPage = this.plans().find((plan) => plan.id === id);
+    if (onPage || id === this.rejectedOfferId || (!refresh && this.selectedOffer())) {
+      if (onPage) this.selectedPlanDetails.set(onPage);
+      this.offerUnavailable.set(!this.selectedOffer());
+      return;
+    }
+    if (this.selectedOfferLoadingFor === id) return;
+    this.selectedOfferRequest?.unsubscribe();
+    this.selectedOfferLoadingFor = id;
+    this.selectedOfferRequest = this.api.plans(this.language(), false, { id, perPage: 1 }).subscribe({
+      next: ({ items }) => {
+        this.selectedOfferLoadingFor = null;
+        if (this.selectedPlan !== id || this.view() !== 'join') return;
+        this.selectedPlanDetails.set(items[0] ?? null);
+        this.offerUnavailable.set(!this.selectedOffer());
+      },
+      error: () => {
+        this.selectedOfferLoadingFor = null;
+        this.planError.set(true);
+      },
+    });
+  }
+  searchPlans(search: string): void {
+    this.planSearch.set(search);
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.loadPlans(false, 1), 250);
+  }
+  private loadRouteData(): void {
+    const view = this.view();
+    if (view === 'home' || view === 'plans' || view === 'join') {
+      this.loadPlans(false, 1);
+    } else {
+      clearTimeout(this.searchTimer);
+      this.planRequest?.unsubscribe();
+      this.selectedOfferRequest?.unsubscribe();
+      this.selectedOfferLoadingFor = null;
+      this.planRequestKey = undefined;
+      this.plansLoading.set(false);
+    }
+    if (view === 'account') this.restoreCustomerSession();
   }
   planName(plan: Plan): string {
     return plan.translations[this.language()]?.name ?? plan.name;
@@ -433,6 +508,7 @@ export class App {
   choosePlan(plan: Plan): void {
     this.mode = plan.marketplace_enabled ? 2 : 1;
     this.selectedPlan = plan.id;
+    this.selectedPlanDetails.set(plan);
     this.offerUnavailable.set(false);
     this.step.set(1);
     this.submitted.set(false);
@@ -499,7 +575,7 @@ export class App {
     this.applyLanguage();
     history.replaceState({}, '', this.path(this.view()) + location.search + location.hash);
     this.updateMetadata();
-    if (['plans', 'join', 'home'].includes(this.view())) this.loadPlans();
+    this.loadRouteData();
   }
   navigate(view: Page): void {
     this.menuOpen.set(false);
@@ -507,7 +583,7 @@ export class App {
     history.pushState({}, '', this.path(view));
     if (view === 'join') this.updateChoice(this.mode, this.selectedPlan);
     this.updateMetadata();
-    if (['plans', 'join', 'home'].includes(view)) this.loadPlans();
+    this.loadRouteData();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

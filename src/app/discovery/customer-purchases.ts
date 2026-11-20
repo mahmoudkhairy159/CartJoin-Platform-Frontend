@@ -1,11 +1,15 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, effect, inject, input, signal } from "@angular/core";
+import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Subscription } from "rxjs";
+import type { Pagination } from '@cartjoin/dashboard-core/pagination';
 import { PlatformApi, PurchaseSummary } from "../platform-api";
+import { PlatformPagination } from '../pagination';
 import { discoveryDestination } from "./discovery";
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [PlatformPagination, SkeletonComponent],
   selector: "cj-customer-purchases",
   templateUrl: "./customer-purchases.html",
   styleUrl: "./customer-purchases.scss",
@@ -18,7 +22,7 @@ export class CustomerPurchases {
   readonly loading = signal(false);
   readonly error = signal(false);
   readonly page = signal(1);
-  readonly lastPage = signal(1);
+  readonly pagination = signal<Pagination | null>(null);
   private readonly destroyRef = inject(DestroyRef);
   private request?: Subscription;
   constructor() {
@@ -27,7 +31,7 @@ export class CustomerPurchases {
       this.request?.unsubscribe();
       this.orders.set([]);
       this.page.set(1);
-      this.lastPage.set(1);
+      this.pagination.set(null);
       this.loading.set(false);
       this.error.set(false);
       if (token) this.load(1, token);
@@ -85,9 +89,9 @@ export class CustomerPurchases {
     this.request = this.api.purchases(token, page).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (r) => {
         if (token !== this.token()) return;
-        this.orders.set(r.data.data);
-        this.page.set(r.data.pagination.current_page);
-        this.lastPage.set(r.data.pagination.last_page);
+        this.orders.set(r.items);
+        this.page.set(r.pagination.current_page);
+        this.pagination.set(r.pagination);
         this.loading.set(false);
       },
       error: () => {

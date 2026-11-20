@@ -10,8 +10,8 @@
     "area": "dashboards",
     "description": "See recent sales, orders and the numbers your team follows each day.",
     "descriptionAr": "تابع المبيعات والطلبات الأخيرة والأرقام التي تهم فريقك كل يوم.",
-    "imageEn": "/role-tenant-en.png",
-    "imageAr": "/role-tenant-ar.png"
+    "imageEn": "/role-tenant-en.webp",
+    "imageAr": "/role-tenant-ar.webp"
   },
   {
     "id": "tenant-products",
@@ -1112,8 +1112,8 @@
     "area": "products",
     "description": "Check whether a product has been approved and when it was published.",
     "descriptionAr": "تحقّق مما إذا كان المنتج قد اعتُمد ومتى نُشر.",
-    "imageEn": "/tenant-product-publish-en.jpg",
-    "imageAr": "/tenant-product-publish-ar.jpg"
+    "imageEn": "/guided-screens/tenant-product-publish-en.webp",
+    "imageAr": "/guided-screens/tenant-product-publish-ar.webp"
   },
   {
     "id": "tenant-profile",
@@ -1210,8 +1210,8 @@
     "area": "dashboards",
     "description": "See recent sales, orders and the numbers your team follows each day.",
     "descriptionAr": "تابع المبيعات والطلبات الأخيرة والأرقام التي تهم فريقك كل يوم.",
-    "imageEn": "/role-vendor-en.png",
-    "imageAr": "/role-vendor-ar.png"
+    "imageEn": "/role-vendor-en.webp",
+    "imageAr": "/role-vendor-ar.webp"
   },
   {
     "id": "vendor-products",
@@ -1798,8 +1798,8 @@
     "area": "dashboards",
     "description": "See recent sales, orders and the numbers your team follows each day.",
     "descriptionAr": "تابع المبيعات والطلبات الأخيرة والأرقام التي تهم فريقك كل يوم.",
-    "imageEn": "/role-admin-en.png",
-    "imageAr": "/role-admin-ar.png"
+    "imageEn": "/role-admin-en.webp",
+    "imageAr": "/role-admin-ar.webp"
   },
   {
     "id": "admin-reports",
@@ -2772,8 +2772,8 @@
     "area": "storefront",
     "description": "Explore the collections your store has put together, then open a product that catches your eye.",
     "descriptionAr": "تصفّح التشكيلات التي اختارها المتجر، وافتح المنتج الذي لفت انتباهك.",
-    "imageEn": "/role-user-en.png",
-    "imageAr": "/role-user-ar.png"
+    "imageEn": "/role-user-en.webp",
+    "imageAr": "/role-user-ar.webp"
   },
   {
     "id": "user-shop",
@@ -2788,7 +2788,7 @@
     "descriptionAr": "افتح وعاء الشاي الخزفي في الكتالوج لمعرفة سعره واختيار الكمية.",
     "clipDetail": {
       "en": {
-        "image": "/tour-screens/user-product-slug-native-en.jpg",
+        "image": "/tour-screens/user-product-slug-native-en.webp",
         "caption": "One bowl costs EGP 250. Choose the quantity, then select Add to cart.",
         "focus": [
           54,
@@ -2798,7 +2798,7 @@
         ]
       },
       "ar": {
-        "image": "/tour-screens/user-product-slug-native-ar.jpg",
+        "image": "/tour-screens/user-product-slug-native-ar.webp",
         "caption": "سعر الوعاء ٢٥٠ جنيهًا. اختر الكمية، ثم اضغط على «أضف إلى السلة».",
         "focus": [
           3,

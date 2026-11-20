@@ -80,13 +80,13 @@
 <section class="selling-section" aria-labelledby="selling-heading">
   <div class="selling-spread">
     <div class="catalog-plate">
-      <img
-        [src]="'/tour-screens/user-vendor-slug-native-' + lang() + '.jpg'"
+      <img appImage appImagePlaceholder appImageFallback="/cartjoin-mark.svg"
+        [src]="catalogImage()"
+        [appImageSources]="catalogImageSources()"
+        appImageSizes="(min-width: 850px) 55vw, 100vw"
         width="1440"
         height="900"
         [alt]="t(['A seller’s page in the sample store', 'صفحة بائع في المتجر التجريبي'])"
-        loading="lazy"
-        decoding="async"
       />
     </div>
     <div class="selling-copy">

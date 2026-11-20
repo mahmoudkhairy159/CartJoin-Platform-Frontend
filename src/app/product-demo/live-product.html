@@ -34,7 +34,7 @@
         (touchend)="endSwipe($event)"
       >
         @if (frame(); as f) {
-          <img
+          <img appImage appImagePriority
             class="runtime"
             [src]="f.image"
             draggable="false"
@@ -43,9 +43,14 @@
             [height]="f.height"
           />
         } @else if (error()) {
-          <img class="saved-image" [src]="recording().image" [alt]="recording().title" draggable="false" />
+          <img appImage appImagePriority appImagePlaceholder appImageFallback="/cartjoin-mark.svg"
+            class="saved-image" [src]="recording().image" [alt]="recording().title" draggable="false"
+            [appImageSources]="recordingSources()" appImageSizes="(min-width: 1440px) 1440px, 100vw"
+            [width]="recordingDimensions().width" [height]="recordingDimensions().height" />
         } @else {
-          <img class="poster" [src]="poster()" draggable="false"
+          <img appImage appImagePriority class="poster" [src]="poster()" [appImageFallback]="recording().image" draggable="false"
+            [appImageSources]="posterSources()" appImageSizes="(min-width: 1440px) 1440px, 100vw"
+            [width]="posterDimensions().width" [height]="posterDimensions().height"
             [alt]="entry() ? t('Screenshot of ', 'لقطة شاشة من ') + entry()![lang()] : ''" />
         }
         @if (busy() && frame()) {

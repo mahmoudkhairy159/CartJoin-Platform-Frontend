@@ -200,8 +200,39 @@
   }
 }
 
-.loading-tour {
+.library-loading {
   @include site.wrap;
-  padding-block: var(--cj-space-12);
-  color: var(--cj-muted);
+  padding-block-end: var(--site-section);
+}
+
+.library-rail-placeholder {
+  margin-block-end: var(--cj-space-4);
+  --cj-skeleton-control-size: 0.6rem;
+
+  @include site.cj-up(md) {
+    margin-block-end: var(--cj-space-6);
+  }
+}
+
+.guide-overview-placeholder,
+.guide-detail-placeholder {
+  display: grid;
+  align-items: center;
+  gap: var(--cj-space-6);
+  padding: var(--cj-space-6);
+}
+
+.guide-overview-placeholder {
+  background: var(--cj-sunken);
+  border-radius: var(--cj-radius-lg);
+
+  @include site.cj-up(md) {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  }
+}
+
+.guide-cover-placeholder {
+  --cj-skeleton-card-size: auto;
+  --cj-skeleton-card-media-ratio: 16 / 9;
+  --cj-skeleton-card-padding: 0;
 }

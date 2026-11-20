@@ -93,6 +93,15 @@ h1 {
   list-style: none;
 }
 
+.directory-skeleton .store-link {
+  --cj-skeleton-avatar-size: var(--cj-thumb-md);
+
+  cj-skeleton:last-child {
+    flex: 1;
+    max-inline-size: 18rem;
+  }
+}
+
 .store-link,
 .offer-link {
   display: flex;
@@ -214,14 +223,6 @@ h1 {
   @include site.cj-up(md) {
     padding: var(--cj-space-8);
   }
-}
-
-.loading-note {
-  display: flex;
-  align-items: center;
-  gap: var(--cj-space-3);
-  padding-block: var(--cj-space-5);
-  color: var(--cj-muted);
 }
 
 .load-more {

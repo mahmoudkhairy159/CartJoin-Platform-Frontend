@@ -85,7 +85,7 @@ function model(lang) {
       'An everyday object from Cedar Studio.',
       'قطعة للاستخدام اليومي من متجر سِدر.'
     );
-    const image = '/guest-media/' + ['tea-bowl.jpg', 'linen-napkin.jpg', 'wooden-spoon.svg'][index];
+    const image = '/guest-media/' + ['tea-bowl.webp', 'linen-napkin.webp', 'wooden-spoon.svg'][index];
     const variant = {
       id: 100 + id,
       sku,

@@ -2,9 +2,20 @@
   @if (guides()) { @defer (when guides()) {
   <cj-tour-library [lang]="lang()" [hash]="hash()" />
   } @loading {
-  <main id="main" tabindex="-1" class="loading-tour" role="status">
-      <cj-page-loader aria-hidden="true"></cj-page-loader>
-      {{ t('Opening tours…', 'جارٍ فتح الجولات…') }}
+  <main id="main" tabindex="-1" class="library-loading" aria-busy="true">
+    <cj-skeleton class="library-rail-placeholder" kind="form" [columns]="4"
+      [label]="t('Opening tours…', 'جارٍ فتح الجولات…')" />
+    @if (['walk', 'screen'].includes(hash().split('/')[2])) {
+      <div class="guide-detail-placeholder">
+        <cj-skeleton kind="text" [repeat]="4" />
+        <cj-skeleton class="guide-cover-placeholder" kind="card" />
+      </div>
+    } @else {
+      <div class="guide-overview-placeholder">
+        <cj-skeleton kind="text" [repeat]="4" />
+        <cj-skeleton class="guide-cover-placeholder" kind="card" />
+      </div>
+    }
   </main>
   } } @else {
   <main id="main" tabindex="-1" class="tour-layout">

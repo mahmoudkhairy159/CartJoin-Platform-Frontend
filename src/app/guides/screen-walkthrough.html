@@ -3,6 +3,7 @@
   [attr.lang]="lang()"
   [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'"
   [attr.aria-label]="choice()?.[lang()]"
+  [attr.aria-busy]="!data() && !failed()"
 >
   @if (failed()) {
     <div class="walk-status" role="alert">
@@ -17,7 +18,13 @@
       }}</a>
     </div>
   } @else if (!data()) {
-    <p class="walk-status" role="status">{{ t('Opening the tour…', 'جارٍ فتح الجولة…') }}</p>
+    <div class="walk-title">
+      <cj-skeleton kind="text" [label]="t('Opening the tour…', 'جارٍ فتح الجولة…')" />
+    </div>
+    <div class="walk-body">
+      <div class="visual"><cj-skeleton kind="chart" /></div>
+      <div class="step-rail"><cj-skeleton kind="form" [repeat]="4" [columns]="1" /></div>
+    </div>
   } @else if (finished()) {
     <div class="walk-done" role="status">
       <span>{{ t('Tour complete', 'اكتملت الجولة') }}</span>
@@ -55,13 +62,15 @@
       </cj-tour-media>
     }
     <ng-template #walkContent>
-      <ng-template #stage>
+      <ng-template #stage let-enlarged>
         <div class="stage" dir="ltr">
-          <img
+          <img appImage appImagePlaceholder appImageFallback="/cartjoin-mark.svg"
             [src]="'/guided-screens/' + image()"
+            [appImageSources]="imageSources()"
+            [appImageSizes]="enlarged ? 'max(960px, 96vw)' : '(min-width: 850px) 66vw, 100vw'"
             [alt]="choice()?.[lang()]"
-            [attr.width]="size()?.width"
-            [attr.height]="size()?.height"
+            [attr.width]="size()?.width || 1440"
+            [attr.height]="size()?.height || 900"
           />
           <div
             class="focus-box"
@@ -141,7 +150,7 @@
             {{ t('Close', 'إغلاق') }} <i class="ri-close-line" aria-hidden="true"></i>
           </button>
         </div>
-        <div class="pan"><ng-container *ngTemplateOutlet="stage"></ng-container></div>
+        <div class="pan"><ng-container *ngTemplateOutlet="stage; context: { $implicit: true }"></ng-container></div>
         <p class="dialog-copy" aria-live="polite">{{ current.body[lang()] }}</p>
         <div class="commands">
           <button type="button" class="button secondary" (click)="select(index() - 1)" [disabled]="index() === 0">

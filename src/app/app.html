@@ -1,7 +1,7 @@
 <a class="skip" href="#main" (click)="$event.preventDefault(); focusMain()">{{ text('Skip to content', 'انتقل إلى المحتوى') }}</a>
 <header class="site-header">
   <a class="wordmark" [href]="path('home')" (click)="$event.preventDefault(); navigate('home')"
-    ><img width="32" height="32" src="/cartjoin-mark.svg" alt="" />CartJoin</a
+    ><img appImage appImagePriority width="32" height="32" src="/cartjoin-mark.svg" alt="" />CartJoin</a
   >
   <nav
     id="primary-nav"
@@ -42,7 +42,7 @@
       [attr.aria-current]="view() === 'account' ? 'page' : null"
       [href]="path('account')"
       (click)="$event.preventDefault(); navigate('account')"
-      >{{ customer() ? text('My account', 'حسابي') : text('Customer sign in', 'تسجيل دخول العملاء') }}</a
+      >{{ customerToken() ? text('My account', 'حسابي') : text('Customer sign in', 'تسجيل دخول العملاء') }}</a
     >
     <button class="icon-button language" type="button" (click)="switchLanguage()" [attr.lang]="arabic() ? 'en' : 'ar'">
       {{ text('العربية', 'English') }}
@@ -120,11 +120,12 @@
       </section>
       <section class="store-spread">
         <a class="store-photo" [href]="demo('shop')" [attr.aria-label]="text('Open the sample store', 'افتح المتجر التجريبي')"
-          ><img
-            loading="lazy"
+          ><img appImage appImagePlaceholder appImageFallback="/cartjoin-mark.svg"
             width="1440"
             height="900"
-            [src]="'/tour-screens/user-shop-native-' + language() + '.jpg'"
+            [src]="shopSample()"
+            [appImageSources]="shopSampleSources()"
+            appImageSizes="(min-width: 850px) 48vw, 100vw"
             alt=""
         /></a>
         <div>
@@ -159,6 +160,8 @@
           (retry)="loadPlans()"
           (chosen)="choosePlan($event)"
         />
+        <cj-pagination [pagination]="planPagination()" [loading]="plansLoading()" [lang]="language()"
+          [label]="text('Plan pages', 'صفحات الباقات')" (pageChange)="loadPlans(false, $event)" />
       </section>
     }
     @if (view() === 'plans') {
@@ -181,6 +184,8 @@
           (retry)="loadPlans()"
           (chosen)="choosePlan($event)"
         />
+        <cj-pagination [pagination]="planPagination()" [loading]="plansLoading()" [lang]="language()"
+          [label]="text('Plan pages', 'صفحات الباقات')" (pageChange)="loadPlans(false, $event)" />
       </section>
     }
     @if (view() === 'join') {
@@ -297,11 +302,17 @@
                   <option [ngValue]="2">{{ text('Marketplace', 'سوق إلكتروني متعدد البائعين') }}</option>
                 </select>
               </div>
-              <div class="field">
+              <div class="field" [attr.aria-busy]="plansLoading()" [class.plan-field-loading]="plansLoading() && !planPagination()">
+                <label for="join-plan-search">{{ text('Search plans', 'ابحث في الباقات') }}</label>
+                <input id="join-plan-search" type="search" [value]="planSearch()" (input)="searchPlans($any($event.target).value)" />
                 <label for="join-plan">{{ text('Plan (optional)', 'الباقة (اختياري)') }}</label>
                 <select id="join-plan" [ngModel]="selectedPlan" name="plan_id" (ngModelChange)="updateChoice(mode, $event)">
                   @if (selectedPlan && !selectedOffer()) {
                     <option [ngValue]="selectedPlan" disabled>{{ text('Your selected plan', 'الباقة التي اخترتها') }}</option>
+                  } @else if (selectedOffer(); as selected) {
+                    @if (!plans().includes(selected)) {
+                      <option [ngValue]="selected.id">{{ planTerms(selected) }}</option>
+                    }
                   }
                   <option [ngValue]="null">{{ text('Help me choose', 'ساعدني على الاختيار') }}</option>
                   @for (plan of plans(); track plan.id) {
@@ -312,6 +323,12 @@
                     }
                   }
                 </select>
+                @if (plansLoading() && !planPagination()) {
+                  <cj-skeleton class="plan-select-skeleton" kind="form" [columns]="1"
+                    [label]="text('Loading plans…', 'جارٍ تحميل الباقات…')" />
+                }
+                <cj-pagination [pagination]="planPagination()" [loading]="plansLoading()" [lang]="language()"
+                  [label]="text('Plan options pages', 'صفحات خيارات الباقات')" (pageChange)="loadPlans(false, $event)" />
               </div>
               @if (planError()) {
                 <p class="form-note" role="alert">
@@ -449,6 +466,7 @@
           <p class="lede">{{ text('Looking for an order or a return? Open the store where you bought the item to see its details.', 'تبحث عن طلب سابق أو تريد إرجاع منتج؟ راجع تفاصيله في المتجر الذي اشتريت منه.') }}</p>
           <a class="line-link" [href]="path('discover')" (click)="$event.preventDefault(); navigate('discover')">{{ text('Find your store', 'ابحث عن متجرك') }} <i class="ri-arrow-right-line" aria-hidden="true"></i></a>
         </div>
+        @if (!restoringSession()) {
         <form
           class="application-card"
           (ngSubmit)="customer() ? signOut() : signIn()"
@@ -482,13 +500,21 @@
             <p class="form-error" role="alert">{{ authError() }}</p>
           }
         </form>
+        } @else {
+          <div class="account-session-skeleton" aria-busy="true">
+            <cj-skeleton kind="form" [repeat]="2" [columns]="1"
+              [label]="text('Checking your session…', 'جارٍ التحقق من جلستك…')" />
+          </div>
+        }
       </section>
     }
-    @if (view() === 'account' && !customer()) {
+    @if (view() === 'account' && !customer() && !restoringSession()) {
       <cj-customer-auth [lang]="language()" (registered)="acceptCustomerRegistration($event)" />
     }
-    @if (view() === 'account' && customer()) {
-      <cj-customer-purchases [lang]="language()" [token]="customerToken()" />
+    @if (view() === 'account' && customerToken()) {
+      <div [hidden]="!customer()">
+        <cj-customer-purchases [lang]="language()" [token]="customerToken()" />
+      </div>
     }
     @if (view() === 'features') {
       <cj-feature-story [lang]="language()" />
@@ -500,7 +526,7 @@
 }
 <footer class="site-footer">
   <a class="wordmark" [href]="path('home')" (click)="$event.preventDefault(); navigate('home')"
-    ><img width="32" height="32" src="/cartjoin-mark.svg" alt="" />CartJoin</a
+    ><img appImage width="32" height="32" src="/cartjoin-mark.svg" alt="" />CartJoin</a
   >
   <nav [attr.aria-label]="text('Footer', 'روابط الموقع')">
     <a [href]="path('features')" (click)="$event.preventDefault(); navigate('features')">{{ text('Features', 'المزايا') }}</a>

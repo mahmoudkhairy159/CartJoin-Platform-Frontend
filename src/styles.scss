@@ -19,9 +19,24 @@
 @import '@fontsource/fraunces/latin-ext-500.css';
 @import '@fontsource/noto-naskh-arabic/arabic-600.css';
 
+.plan-field-loading > :is(select, label[for='join-plan']) {
+  visibility: hidden;
+}
+
+.plan-select-skeleton {
+  grid-area: 3 / 1 / span 2;
+  align-self: center;
+}
+
+.account-session-skeleton {
+  min-block-size: 10rem;
+}
+
 /* ---------- Tokens and theme ---------- */
 :root {
   @include site.cj-foundation;
+  --cj-skeleton-base: var(--cj-sunken);
+  --cj-skeleton-highlight: var(--cj-hairline);
   @include site.cj-light-roles;
   /* Display scale: 72 / 52 / 38 / 30 from the type scale, fluid between steps. */
   --site-display-xl: clamp(var(--cj-text-4xl), 1.6rem + 3.4vw, var(--cj-text-6xl));

@@ -1,4 +1,5 @@
 import { CUSTOM_ELEMENTS_SCHEMA, Component, computed, input, output, signal } from '@angular/core';
+import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import type { Plan, PlanFeature } from '../platform-api';
 
 type BillingCycle = Plan['billing_cycle'];
@@ -11,6 +12,7 @@ interface OfferGroup {
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [SkeletonComponent],
   selector: 'cj-plan-picker',
   templateUrl: './plan-picker.html',
   styleUrl: './plan-picker.scss',

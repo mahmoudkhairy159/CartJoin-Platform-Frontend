@@ -1,4 +1,6 @@
-import { Component, input, signal } from '@angular/core';
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
+import { screenImageSources } from '../guides/screen-image-dimensions';
+import { Component, computed, input, signal } from '@angular/core';
 import { LiveProduct } from '../product-demo/live-product';
 import type { LiveRole, ProductView } from '../product-demo/product-demo-client';
 
@@ -133,11 +135,13 @@ const workspaces: readonly Workspace[] = [
 
 @Component({
   selector: 'cj-feature-story',
-  imports: [LiveProduct],
+  imports: [AppImageComponent, LiveProduct],
   templateUrl: './feature-story.html',
   styleUrl: './feature-story.scss',
 })
 export class FeatureStory {
+  readonly catalogImage = computed(() => '/tour-screens/user-vendor-slug-native-' + this.lang() + '.webp');
+  readonly catalogImageSources = computed(() => screenImageSources(this.catalogImage(), 1440));
   readonly lang = input<'en' | 'ar'>('en');
   readonly workspaces = workspaces;
   readonly selected = signal(workspaces[0]);

@@ -1,4 +1,5 @@
 import { TourLibrary } from './tour-library';
+import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, computed, HostListener, input, signal } from '@angular/core';
 import { chapters, chapterFromHash } from './workspace-chapters';
 import { LiveProduct, type LiveRole } from '../product-demo/live-product';
@@ -7,7 +8,7 @@ import { productViews } from '../product-demo/product-demo-client';
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'cj-workspace',
-  imports: [LiveProduct, TourLibrary],
+  imports: [LiveProduct, TourLibrary, SkeletonComponent],
   templateUrl: './workspace.html',
   styleUrl: './workspace.scss',
 })

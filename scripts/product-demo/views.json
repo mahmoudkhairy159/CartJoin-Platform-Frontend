@@ -1,7 +1,7 @@
 {
-  "catalog": { "role": "tenant", "path": "/products", "component": "app-product-list", "feature": "tenant-products", "poster": "tenant-products-{lang}.jpg", "en": "Products", "ar": "المنتجات" },
-  "shop": { "role": "user", "path": "/shop", "component": "app-shop app-product-card", "feature": "user-shop", "poster": "user-shop-native-{lang}.jpg", "en": "Shop", "ar": "المتجر" },
-  "gift-cards": { "role": "user", "path": "/account/gift-cards", "component": "app-account-gift-cards", "feature": "user-account-gift-cards", "poster": "user-account-gift-cards-native-{lang}.jpg", "en": "Gift cards", "ar": "بطاقات الهدايا" },
-  "orders": { "role": "tenant", "path": "/orders", "component": "app-order-list", "feature": "tenant-orders", "poster": "tenant-orders-{lang}.jpg", "en": "Orders", "ar": "الطلبات" },
+  "catalog": { "role": "tenant", "path": "/products", "component": "app-product-list", "feature": "tenant-products", "poster": "tenant-products-{lang}.webp", "en": "Products", "ar": "المنتجات" },
+  "shop": { "role": "user", "path": "/shop", "component": "app-shop app-product-card", "feature": "user-shop", "poster": "user-shop-native-{lang}.webp", "en": "Shop", "ar": "المتجر" },
+  "gift-cards": { "role": "user", "path": "/account/gift-cards", "component": "app-account-gift-cards", "feature": "user-account-gift-cards", "poster": "user-account-gift-cards-native-{lang}.webp", "en": "Gift cards", "ar": "بطاقات الهدايا" },
+  "orders": { "role": "tenant", "path": "/orders", "component": "app-order-list", "feature": "tenant-orders", "poster": "tenant-orders-{lang}.webp", "en": "Orders", "ar": "الطلبات" },
   "settlements": { "role": "vendor", "path": "/settlements", "component": "app-settlement-list", "feature": "vendor-settlements", "poster": "vendor-settlements-{lang}.webp", "en": "Settlements", "ar": "التسويات" }
 }

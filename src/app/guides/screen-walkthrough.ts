@@ -1,23 +1,13 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
+import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, effect, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import manifest from './screen-walkthroughs.json';
+import { Step, TourData, TourDocuments } from './tour-documents';
 import { TourMedia } from './tour-media';
+import { screenImageSources } from './screen-image-dimensions';
 
 type Locale = 'en' | 'ar';
-type Copy = Record<Locale, string>;
-type Focus = [number, number, number, number];
-export interface Step {
-  image: string;
-  imageAr?: string;
-  focus: Focus;
-  focusAr?: Focus;
-  title: Copy;
-  body: Copy;
-}
-export interface TourData {
-  steps: Step[];
-  sizes: Record<string, { width: number; height: number }>;
-}
 export const walkthroughs: { id: string; en: string; ar: string; roles: string[] }[] = manifest;
 
 const surfaceLabels = {
@@ -43,11 +33,12 @@ export function posterInEnglish(step: Step | undefined, lang: Locale) {
 
 @Component({
   selector: 'cj-screen-walkthrough',
-  imports: [NgTemplateOutlet, TourMedia],
+  imports: [AppImageComponent, SkeletonComponent, NgTemplateOutlet, TourMedia],
   templateUrl: './screen-walkthrough.html',
   styleUrl: './screen-walkthrough.scss',
 })
 export class ScreenWalkthrough {
+  private readonly documents = inject(TourDocuments);
   readonly lang = input<Locale>('en');
   readonly tourId = input.required<string>();
   readonly entryRole = input('');
@@ -75,6 +66,9 @@ export class ScreenWalkthrough {
     return s ? this.imageFor(s) : '';
   });
   readonly size = computed(() => this.data()?.sizes[this.image()]);
+  readonly imageSources = computed(() =>
+    this.size() ? screenImageSources('/guided-screens/' + this.image(), this.size()!.width) : [],
+  );
   readonly focus = computed(() => {
     const s = this.step();
     return s ? this.focusFor(s) : [0, 0, 0, 0];
@@ -100,22 +94,16 @@ export class ScreenWalkthrough {
       this.index.set(0);
       this.finished.set(false);
       if (!choice) return;
-      const controller = new AbortController();
-      onCleanup(() => controller.abort());
-      fetch('/guided-screens/' + encodeURIComponent(choice.id) + '.json', { signal: controller.signal })
-        .then((response) => {
-          if (!response.ok) throw new Error('Unavailable');
-          return response.json() as Promise<TourData>;
-        })
-        .then((data) => {
-          if (controller.signal.aborted) return;
-          const first = data.steps.findIndex((step) => screenRole(step) === requestedRole);
-          this.index.set(Math.max(0, first));
-          this.data.set(data);
-        })
-        .catch(() => {
-          if (!controller.signal.aborted) this.failed.set(true);
-        });
+      const accept = (data: TourData) => {
+        const first = data.steps.findIndex((step) => screenRole(step) === requestedRole);
+        this.index.set(Math.max(0, first));
+        this.data.set(data);
+      };
+      const request = this.documents.read(choice.id).subscribe({
+        next: accept,
+        error: () => this.failed.set(true),
+      });
+      onCleanup(() => request.unsubscribe());
     });
   }
   t(en: string, ar: string) {
