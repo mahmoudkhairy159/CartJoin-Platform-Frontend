@@ -16,6 +16,9 @@ const currency = {
   decimal_places: 2
 };
 const studioGroupPrice = { amount: '225.00', minimumQuantity: 6 };
+const sampleCardId = 'a0000000-0000-4000-8000-000000000011';
+const samplePurchaseId = 'a0000000-0000-4000-8000-000000000012';
+const sampleGiftOfferId = 'a0000000-0000-4000-8000-000000000013';
 function pageOf(rows, p, n) {
   const per = Math.max(1, Math.min(Number(n) || 15, 200)),
     page = Math.max(1, Number(p) || 1),
@@ -450,6 +453,8 @@ function cartFor(m, quantities, signedIn) {
     currency_id: 1,
     currency: 'EGP',
     gift_card_applications: [],
+    gift_card_total: '0.00',
+    external_payment_due: sum,
     loyalty_redemption: null
   };
 }
@@ -462,6 +467,25 @@ function sampleWallet(m) {
     held_balance: '0.00',
     available_balance: '50.00',
     status: { value: 1, name: 'ACTIVE', label: m.t('Active', 'نشطة') }
+  };
+}
+
+function sampleGiftCard(m) {
+  return {
+    public_id: sampleCardId, masked_code: '•••• 2640', initial_balance: '100.00',
+    current_balance: '75.00', currency_id: 1, currency: 'EGP', status: 'active',
+    transactions: [
+      { type: 'redemption_debit', type_id: 3, amount: '-25.00', balance_after: '75.00', effective_at: m.stamp },
+      { type: 'activation_credit', type_id: 1, amount: '100.00', balance_after: '100.00', effective_at: m.stamp }
+    ]
+  };
+}
+
+function sampleGiftPurchase(m) {
+  return {
+    public_id: samplePurchaseId, status: 'active', invoice_id: m.invoices[0].id,
+    order_id: m.orders[0].id, amount: '100.00', currency_id: 1, currency_code: 'EGP',
+    deliver_at: null, payment: null
   };
 }
 
@@ -678,20 +702,8 @@ function shopperReads(m) {
         }
       ]
     ],
-    [
-      'gift-cards',
-      [
-        {
-          public_id: 'studio-gift',
-          masked_code: '•••• 2640',
-          initial_balance: '100.00',
-          current_balance: '100.00',
-          currency: 'EGP',
-          status: 'active',
-          transactions: []
-        }
-      ]
-    ],
+    ['gift-cards', [sampleGiftCard(m)]],
+    ['gift-card-purchases', [sampleGiftPurchase(m)]],
     ['notifications', [note]],
     [
       'payments',
@@ -1038,13 +1050,27 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
       return product ? ok({ ...product, product }) : absent();
     }
     if (resource === 'cart') return ok(cartFor(m, quantities, signedIn));
+    if (resource === `gift-cards/${sampleCardId}`) return ok(sampleGiftCard(m));
+    if (resource === `gift-card-purchases/${samplePurchaseId}`) return ok(sampleGiftPurchase(m));
+    if (resource === 'gift-card-offers')
+      return ok([{
+        public_id: sampleGiftOfferId, name: t('Studio gift card', 'بطاقة هدية المتجر'),
+        amount: '100.00', currency_id: 1, currency_code: 'EGP'
+      }]);
     if (resource === 'payment/methods')
       return ok([
         {
           id: 1,
           code: 'cash_on_delivery',
           name: t('Pay on delivery', 'الدفع عند الاستلام'),
+          provider: 'cod',
+          label: t('Pay on delivery', 'الدفع عند الاستلام'),
           is_active: true
+        },
+        {
+          provider: 'paymob',
+          label: t('Online card payment', 'دفع إلكتروني بالبطاقة'),
+          is_test_adapter: true
         }
       ]);
     if (/related|frequently-bought|recommendations|reviews\/summary/.test(resource))

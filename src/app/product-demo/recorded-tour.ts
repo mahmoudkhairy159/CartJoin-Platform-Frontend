@@ -6,6 +6,7 @@ const screens = {
   shop: ['user:/shop', 'user-shop', 'Shop the catalog', 'تصفّح المنتجات'],
   product: ['user:/product/:slug', 'user-product-slug', 'Product details', 'تفاصيل المنتج'],
   cart: ['user:/cart', 'user-cart', 'Shopping cart', 'سلة التسوق'],
+  giftCards: ['user:/account/gift-cards', 'user-account-gift-cards', 'Gift cards', 'بطاقات الهدايا'],
   dashboard: ['tenant:/dashboard', 'tenant-dashboard', 'Store overview', 'نظرة عامة على المتجر'],
   catalog: ['tenant:/products', 'tenant-products', 'Product catalog', 'كتالوج المنتجات'],
   listing: ['tenant:/products/:id', 'tenant-products-id', 'Product listing', 'بيانات المنتج'],
@@ -19,6 +20,7 @@ const screens = {
 
 const sequences = {
   shop: ['shop', 'product', 'cart'],
+  'gift-cards': ['giftCards', 'cart'],
   catalog: ['catalog', 'listing', 'orders'],
   orders: ['orders', 'order', 'shipments'],
   settlements: ['settlements', 'profit'],

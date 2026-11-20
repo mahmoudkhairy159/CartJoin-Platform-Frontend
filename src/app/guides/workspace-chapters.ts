@@ -22,6 +22,16 @@ export const chapters = [
     cueAr: 'افتح أحد المنتجات في المتجر للاطّلاع على السعر والخيارات المتاحة للعميل.',
   },
   {
+    id: 'gift-cards',
+    role: 'user',
+    en: 'Gift cards',
+    ar: 'بطاقات الهدايا',
+    action: 'Review a card and its activity',
+    actionAr: 'راجع البطاقة وحركاتها',
+    cue: 'Open a sample card’s activity, review a purchase, or open the form to see the recipient and delivery fields. The sample uses no real cards or payments.',
+    cueAr: 'افتح حركات بطاقة تجريبية أو تفاصيل عملية شراء، أو افتح النموذج للاطّلاع على حقول المستلم والإرسال. تستخدم الجولة بيانات ومدفوعات تجريبية فقط.',
+  },
+  {
     id: 'orders',
     role: 'tenant',
     en: 'Orders',
@@ -55,6 +65,7 @@ export const chapters = [
 export function chapterFromHash(hash: string) {
   const token = hash.split('/').pop();
   if (token === 'user' || token === 'shop' || token === 'account') return 'shop';
+  if (token === 'gift-cards') return 'gift-cards';
   if (token === 'orders') return 'orders';
   if (token === 'vendor' || token === 'settlements') return 'settlements';
   return 'catalog';

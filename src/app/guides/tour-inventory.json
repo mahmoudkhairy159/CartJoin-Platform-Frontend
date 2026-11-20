@@ -582,8 +582,8 @@
     "groupAr": "التسويق",
     "path": "/gift-cards",
     "area": "gift-cards",
-    "description": "Review issued gift cards and their balances.",
-    "descriptionAr": "راجع بطاقات الهدايا الصادرة وأرصدتها."
+    "description": "Issue value, check masked card balances and follow delivery or approval.",
+    "descriptionAr": "أصدر القيمة وراجع أرصدة البطاقات بمراجع مخفية، وتابع الإرسال أو الموافقة."
   },
   {
     "id": "tenant-gift-cards-liability",
@@ -596,6 +596,42 @@
     "area": "gift-cards",
     "description": "Inspect the outstanding value of issued gift cards.",
     "descriptionAr": "راجع قيمة أرصدة بطاقات الهدايا غير المستخدمة."
+  },
+  {
+    "id": "tenant-gift-cards-reconciliation",
+    "role": "tenant",
+    "en": "Gift card reconciliation",
+    "ar": "مطابقة حسابات بطاقات الهدايا",
+    "group": "Marketing",
+    "groupAr": "التسويق",
+    "path": "/gift-cards/reconciliation",
+    "area": "gift-cards",
+    "description": "Check the latest completed run and follow up on the differences assigned to your store.",
+    "descriptionAr": "راجع آخر مطابقة مكتملة وتابع حالات الفروق المعيّنة لمتجرك."
+  },
+  {
+    "id": "tenant-gift-cards-security",
+    "role": "tenant",
+    "en": "Gift card security cases",
+    "ar": "حالات أمان بطاقات الهدايا",
+    "group": "Marketing",
+    "groupAr": "التسويق",
+    "path": "/gift-cards/security",
+    "area": "gift-cards",
+    "description": "Acknowledge a security case, investigate the masked evidence and record what happened.",
+    "descriptionAr": "أكّد استلام حالة الأمان وافحص الأدلة المخفية ثم سجّل النتيجة."
+  },
+  {
+    "id": "tenant-gift-cards-purchases",
+    "role": "tenant",
+    "en": "Gift card offers and purchases",
+    "ar": "عروض بطاقات الهدايا ومشترياتها",
+    "group": "Marketing",
+    "groupAr": "التسويق",
+    "path": "/gift-cards/purchases",
+    "area": "gift-cards",
+    "description": "Manage digital offers and review purchases flagged after a payment reversal.",
+    "descriptionAr": "أدِر عروض البطاقات الرقمية وراجع المشتريات التي أُحيلت إلى المراجعة بعد عكس الدفع."
   },
   {
     "id": "tenant-gift-card-policies",
@@ -2074,8 +2110,8 @@
     "groupAr": "المالية",
     "path": "/gift-cards/reconciliation",
     "area": "gift-cards",
-    "description": "Inspect gift card reconciliation records.",
-    "descriptionAr": "اطّلع على سجلات مطابقة بطاقات الهدايا."
+    "description": "Review saved reconciliation runs and investigate differences in card, order, payment or refund evidence.",
+    "descriptionAr": "راجع عمليات المطابقة المحفوظة وافحص الفروق بين أدلة البطاقات والطلبات والمدفوعات والاسترداد."
   },
   {
     "id": "admin-gift-cards-security-alerts",
@@ -2086,8 +2122,8 @@
     "groupAr": "المالية",
     "path": "/gift-cards/security-alerts",
     "area": "gift-cards",
-    "description": "Review gift card activity flagged for inspection.",
-    "descriptionAr": "راجع حركات بطاقات الهدايا التي أُشير إلى ضرورة فحصها."
+    "description": "Review and assign gift-card security cases, investigate masked evidence and record the decision.",
+    "descriptionAr": "راجع حالات أمان بطاقات الهدايا وعيّن مسؤولها، ثم افحص الأدلة المخفية وسجّل القرار."
   },
   {
     "id": "admin-loyalty-overview",
@@ -3034,8 +3070,20 @@
     "groupAr": "الحساب",
     "path": "/account/gift-cards",
     "area": "gift-cards",
-    "description": "See the balance on your gift cards and enter a gift code to claim credit at this store.",
-    "descriptionAr": "راجع الرصيد المتبقّي في بطاقات هداياك، وأدخل رمز الهدية لإضافة قيمتها إلى رصيدك في المتجر."
+    "description": "Claim a gift card, check its activity, apply it to your cart or buy one for a recipient where offers are available.",
+    "descriptionAr": "أضِف بطاقة هدية إلى حسابك وراجع حركاتها أو استخدمها في السلة. يمكنك شراء بطاقة لمستلم عند توفر العروض."
+  },
+  {
+    "id": "user-buy-gift-card",
+    "role": "user",
+    "en": "Buy a gift card",
+    "ar": "شراء بطاقة هدية",
+    "group": "Account",
+    "groupAr": "الحساب",
+    "path": "/account/gift-cards/buy",
+    "area": "gift-cards",
+    "description": "Choose an amount, add the recipient and schedule delivery after payment.",
+    "descriptionAr": "حدّد القيمة وأدخِل بيانات المستلم وجدول الإرسال بعد الدفع."
   },
   {
     "id": "user-account-payments",
