@@ -84,8 +84,8 @@ const workspaces: readonly Workspace[] = [
         screen: 'tenant-returns',
         title: ['Follow a return', 'متابعة المرتجعات'],
         detail: [
-          'Review a return request alongside its original order.',
-          'راجع طلب الإرجاع وتفاصيل الطلب الأصلي.',
+          'Review received parcels, stock decisions, and refund progress from the original order.',
+          'راجع الطرود المستلمة وقرارات المخزون وحالة الاسترداد من الطلب الأصلي.',
         ],
       },
     ],
