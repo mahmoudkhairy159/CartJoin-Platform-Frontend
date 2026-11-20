@@ -81,3 +81,27 @@ test('buyer display and cart fixtures apply the same quantity-qualified price', 
   assert.equal(checkoutQuote.grand_total, basket.grand_total);
   assert.match(checkoutQuote.revision, /^[a-f0-9]{64}$/);
 });
+
+test('CMS demo returns localized page content and a typed nested menu like the live API', async () => {
+  const route = await fixtureRouter('user');
+  const api = targets.user + '/api/user/v1/cms';
+  const headers = { 'accept-language': 'ar' };
+  const data = async (path) => JSON.parse((await route(api + path, 'fetch', { headers })).body).data;
+
+  const page = await data('/pages/an-almatjar');
+  assert.equal(page.content_locale, 'ar');
+  assert.equal(page.localized_paths.en, '/page/about-the-studio');
+  assert.match(page.content, /متجر سِدر/);
+  assert.equal(page.body, undefined);
+  assert.match(page.blocks[0].rendered_html, /<strong>/);
+
+  const header = await data('/navigation-menus/header');
+  assert.equal(header.tree[0].href, null);
+  const nested = header.tree[0].children[0];
+  assert.equal(nested.href, page.localized_paths.ar);
+  assert.equal(nested.url, null);
+  assert.equal(nested.parent_id, header.tree[0].id);
+
+  assert.equal((await data('/content-blocks?placement=journal'))[0].key, 'journal_studio_notes');
+  assert.deepEqual(await data('/content-blocks?placement=unassigned'), []);
+});

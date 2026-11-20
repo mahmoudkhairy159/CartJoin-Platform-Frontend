@@ -497,17 +497,6 @@ function shopperReads(m) {
     city = t('Cairo', 'القاهرة'),
     country = t('Egypt', 'مصر');
   const addresses = [{ id: 1, type: 'office', address_line_1: pickup, city, country }];
-  const content = [
-    {
-      key: 'studio-notes',
-      title: t('The making of a tea bowl', 'كيف يُصنع وعاء الشاي'),
-      body: t(
-        'From a first turn on the wheel to the final glaze.',
-        'من أول دورة على عجلة الخزاف إلى طبقة الطلاء الأخيرة.'
-      ),
-      image_url: photo
-    }
-  ];
   const tier = {
       id: 1,
       name: t('Studio member', 'عضو المتجر'),
@@ -588,16 +577,6 @@ function shopperReads(m) {
     ends_at: new Date(Date.now() + 4 * 86400000).toISOString(),
     products: []
   };
-  const page = {
-    id: 1,
-    slug: 'about-the-studio',
-    title: t('About Cedar Studio', 'عن متجر سِدر'),
-    body: t(
-      '<p>Cedar Studio brings small-batch ceramics and table linens together for everyday meals.</p><p>Meet the makers, browse the collection, and choose delivery or studio pickup at checkout.</p>',
-      '<p>يجمع متجر سِدر بين الخزف المصنوع بكميات محدودة ومفروشات المائدة للوجبات اليومية.</p><p>تعرّف على الصنّاع وتصفّح المجموعة، ثم اختر التوصيل أو الاستلام من المتجر عند إتمام الطلب.</p>'
-    ),
-    updated_at: stamp
-  };
   const direct = new Map([
     [
       'configs/web',
@@ -622,8 +601,6 @@ function shopperReads(m) {
       }
     ],
     ['vendor-addresses', addresses],
-    ['cms/pages/' + page.slug, page],
-    ['cms/content-blocks', content],
     ['flash-sales/active', pageOf([sale], 1, 10)],
     ['flash-sales/upcoming', pageOf([upcoming], 1, 10)],
     ['flash-sales/' + sale.slug, sale],
@@ -759,6 +736,81 @@ function shopperReads(m) {
   ]);
   return { direct, lists };
 }
+function shopperCms(resource, query, locale, model) {
+  const t = (en, ar) => locale === 'ar' ? ar : en;
+  const paths = { en: '/page/about-the-studio', ar: '/page/an-almatjar?lang=ar' };
+  const content = t(
+    '<p>Cedar Studio brings small-batch ceramics and table linens together for everyday meals.</p><p>Meet the makers, browse the collection, and choose delivery or studio pickup at checkout.</p>',
+    '<p>يجمع متجر سِدر بين الخزف المصنوع بكميات محدودة ومفروشات المائدة للوجبات اليومية.</p><p>تعرّف على الصنّاع وتصفّح المجموعة، ثم اختر التوصيل أو الاستلام من المتجر عند إتمام الطلب.</p>'
+  );
+  const block = {
+    id: 1,
+    key: 'journal_studio_notes',
+    type: 3,
+    format: 'markdown',
+    title: t('The making of a tea bowl', 'كيف يُصنع وعاء الشاي'),
+    body: t('From the wheel to the **glaze**.', 'من العجلة إلى **الطلاء**.'),
+    rendered_html: t('<p>From the wheel to the <strong>glaze</strong>.</p>', '<p>من العجلة إلى <strong>الطلاء</strong>.</p>'),
+    image_url: model.products[0].image_url,
+    image_alt: t('Ceramic tea bowl', 'وعاء شاي خزفي')
+  };
+  const page = {
+    id: 1,
+    slug: 'about-the-studio',
+    title: t('About Cedar Studio', 'عن متجر سِدر'),
+    content,
+    rendered_html: content,
+    content_locale: locale,
+    canonical_path: paths[locale],
+    localized_paths: paths,
+    seo: {
+      title: t('About Cedar Studio', 'عن متجر سِدر'),
+      description: t('Meet our makers and discover studio pickup.', 'تعرّف على الصنّاع وخيارات الاستلام من المتجر.'),
+      canonical_url: paths[locale],
+      noindex: false
+    },
+    blocks: [block],
+    revision: 1,
+    updated_at: model.stamp
+  };
+  if (resource === 'cms/pages') return [page];
+  if (resource === 'cms/pages/about-the-studio' || resource === 'cms/pages/an-almatjar') return page;
+  if (resource === 'cms/content-blocks') {
+    return !query.has('placement') || query.get('placement') === 'journal' ? [block] : [];
+  }
+  if (resource === 'cms/content-blocks/' + block.key) return block;
+
+  const pageItem = {
+    id: 2, parent_id: null, label: t('About the studio', 'عن المتجر'), sort_order: 1,
+    target: '_self', is_active: 1, link_type: 1, entity_type: 1, entity_id: page.id,
+    url: null, link_target: paths[locale].split('?')[0].split('/').at(-1), href: paths[locale]
+  };
+  const menuLocations = ['header', 'footer', 'mobile'];
+  if (resource === 'cms/navigation-menus') {
+    return {
+      ...Object.fromEntries(menuLocations.map((location) =>
+        [location, shopperCms('cms/navigation-menus/' + location, query, locale, model)])),
+      policies: { terms: null, privacy: null }
+    };
+  }
+  const location = resource.split('/').at(-1);
+  if (resource.startsWith('cms/navigation-menus/') && menuLocations.includes(location)) {
+    const group = {
+      id: 1, parent_id: null, label: t('Our studio', 'متجرنا'), sort_order: 0,
+      target: '_self', is_active: 1, link_type: 4, entity_type: null, entity_id: null,
+      url: null, link_target: null, href: null
+    };
+    const header = location === 'header';
+    const child = { ...pageItem, parent_id: header ? group.id : null };
+    return {
+      location,
+      items: header ? [group, child] : [child],
+      tree: header ? [{ ...group, children: [{ ...child, children: [] }] }] : [{ ...child, children: [] }]
+    };
+  }
+  return null;
+}
+
 function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, shopper) {
   const prefix = '/api/' + role + '/v1/';
   const unsupported = () => ({ status: 422, error: readonlyError[lang] });
@@ -980,6 +1032,12 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
     return ok(widget(k, values, period, m));
   }
   if (role === 'user') {
+    if (method === 'GET' && resource.startsWith('cms/')) {
+      const requested = request.headers?.()['accept-language'];
+      const locale = requested === 'ar' || requested === 'en' ? requested : lang;
+      const cms = shopperCms(resource, query, locale, m);
+      return cms === null ? absent() : ok(cms);
+    }
     if (shopper.direct.has(resource)) return ok(shopper.direct.get(resource));
     if (shopper.lists.has(resource)) return ok(limits(query, shopper.lists.get(resource)));
     if (/^support-tickets\/\d+$/.test(resource)) {
@@ -1042,7 +1100,6 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
         attributes: [],
         price_range: { min: '180.00', max: '340.00' }
       });
-    if (resource.startsWith('cms/navigation-menus/')) return ok({ location: end, items: [] });
     if (resource === 'storefront/products' || resource === 'search/products')
       return ok(limits(query, m.products));
     if (resource.startsWith('storefront/products/')) {
