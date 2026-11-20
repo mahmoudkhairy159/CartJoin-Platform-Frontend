@@ -1,35 +1,22 @@
 <div class="guide-page">
-  <nav class="guide-toolbar" [attr.aria-label]="t('Guide navigation', 'التنقّل في الدليل')">
-    <a [href]="'/' + lang()" class="brand" [attr.aria-label]="t('CartJoin home', 'كارت جوين، الرئيسية')"
-      ><img src="/cartjoin-mark.svg" alt="" width="32" height="32" /><span class="brand-name">CartJoin</span></a
-    ><span class="toolbar-divider" aria-hidden="true"></span
-    ><a [href]="route('guides')"
-      >{{ guides() ? t('CartJoin guides', 'أدلة كارت جوين') : t('All guides', 'كل الأدلة') }}</a
-    ><a class="plans-link" [href]="'/' + lang() + '/plans'">{{ t('Pricing', 'الأسعار') }}</a
-    ><a
-      class="locale"
-      [href]="route(guides() ? hash() || 'guides' : chapter(), lang() === 'en' ? 'ar' : 'en')"
-      >{{ t('العربية', 'English') }}</a
-    >
-  </nav>
   @if (guides()) { @defer (when guides()) {
   <cj-tour-library [lang]="lang()" [hash]="hash()" />
   } @loading {
-  <main class="loading-tour" role="status">
+  <main id="main" tabindex="-1" class="loading-tour" role="status">
       <cj-page-loader aria-hidden="true"></cj-page-loader>
-      {{ t('Opening guides…', 'جارٍ فتح الأدلة…') }}
+      {{ t('Opening tours…', 'جارٍ فتح الجولات…') }}
   </main>
   } } @else {
-  <main class="tour-layout">
+  <main id="main" tabindex="-1" class="tour-layout">
     <div class="tour-guide">
       <p class="tour-context">{{ t('Product tour · Sample data', 'جولة في النظام · بيانات تجريبية') }}</p>
       <h1>{{ t(current().action, current().actionAr) }}</h1>
       <p class="guide-cue">{{ demo.error()
         ? t('Use the arrows below the saved screens to follow this tour.', 'استخدم الأسهم أسفل اللقطات المحفوظة لمتابعة الجولة.')
         : t(current().cue, current().cueAr) }}</p>
-      <a class="screen-guide-link" [href]="screenGuide()"
-        >{{ t('Open the screen guide', 'افتح دليل هذه الشاشة') }}
-        <span aria-hidden="true">{{ t('→', '←') }}</span></a
+      <a class="line-link screen-guide-link" [href]="screenGuide()"
+        >{{ t('Tour this screen', 'جولة في هذه الشاشة') }}
+        <i class="ri-arrow-right-line" aria-hidden="true"></i></a
       >
       <nav class="chapter-list" aria-labelledby="tour-steps-label">
         <h2 id="tour-steps-label">{{ t('Tour steps', 'خطوات الجولة') }}</h2>
@@ -64,13 +51,13 @@
           stepNumber().format(chapters.length) }}</span
         >
         @if (next(); as following) {
-        <a [href]="route(following.id)"
+        <a class="line-link" [href]="route(following.id)"
           >{{ t('Next', 'التالي') }} · {{ t(following.en, following.ar) }}
-          <span aria-hidden="true">{{ t('→', '←') }}</span></a
+          <i class="ri-arrow-right-line" aria-hidden="true"></i></a
         >
         } @else {
-        <a [href]="'/' + lang() + '/plans'"
-          >{{ t('Compare store plans', 'قارن باقات المتجر') }} <span aria-hidden="true">{{ t('→', '←') }}</span></a
+        <a class="line-link" [href]="'/' + lang() + '/plans'"
+          >{{ t('Compare store plans', 'قارن باقات المتجر') }} <i class="ri-arrow-right-line" aria-hidden="true"></i></a
         >
         }
       </div>

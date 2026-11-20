@@ -14,11 +14,9 @@
     (keydown)="key($event)"
     (blur)="close()"
   >
-    <span class="mark"
-      ><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="selected().icon" /></svg
-    ></span>
+    <span class="mark"><i [class]="selected().icon" aria-hidden="true"></i></span>
     <span class="name">{{ t(selected().en, selected().ar) }}</span>
-    <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="m4 6 4 4 4-4" /></svg>
+    <i class="arrow ri-arrow-down-s-line" aria-hidden="true"></i>
   </button>
   @if (expanded()) {
     <div class="menu" role="listbox" [id]="listId" [attr.aria-label]="t('Workspaces', 'مساحات العمل')">
@@ -34,15 +32,13 @@
           (mousedown)="$event.preventDefault()"
           (click)="pick(item.id)"
         >
-          <span class="mark"
-            ><svg viewBox="0 0 24 24" aria-hidden="true"><path [attr.d]="item.icon" /></svg
-          ></span>
+          <span class="mark"><i [class]="item.icon" aria-hidden="true"></i></span>
           <span class="copy"
             ><strong>{{ t(item.en, item.ar) }}</strong
             ><small>{{ t(item.hint, item.hintAr) }}</small></span
           >
           @if (role() === item.id) {
-            <svg class="check" viewBox="0 0 16 16" aria-hidden="true"><path d="m3 8 3 3 7-7" /></svg>
+            <i class="check ri-check-line" aria-hidden="true"></i>
           }
         </div>
       }

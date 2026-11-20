@@ -10,7 +10,7 @@ const messages = {
   mismatch: ['The passwords do not match.', 'كلمتا المرور غير متطابقتين.'],
   reset: ['Your password was reset. Sign in above with your new password.', 'تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.'],
   limited: ['Too many attempts. Wait a moment, then try again.', 'أجريت محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.'],
-  unavailable: ['Message delivery is temporarily unavailable. Please try again later.', 'تعذّر إرسال الرسالة. حاول مرة أخرى بعد قليل.'],
+  unavailable: ['We can’t send messages right now. Try again in a few minutes.', 'تعذّر إرسال الرسالة. حاول مرة أخرى بعد قليل.'],
   failed: ['Couldn’t complete this step. Check your details and verification code. You can also request a new code or sign in to your account.', 'تعذّر إكمال هذه الخطوة. راجع البيانات ورمز التحقق. يمكنك طلب رمز جديد أو تسجيل الدخول إلى حسابك الحالي.'],
 } as const;
 type MessageKey = keyof typeof messages | '';

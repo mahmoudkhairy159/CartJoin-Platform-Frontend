@@ -33,7 +33,7 @@ export type { LiveRole } from './product-demo-client';
 const workspaces = [
   { id: 'tenant', en: 'Merchant dashboard', ar: 'لوحة التاجر' },
   { id: 'user', en: 'Customer storefront', ar: 'واجهة المتجر' },
-  { id: 'vendor', en: 'Vendor portal', ar: 'بوابة البائع' },
+  { id: 'vendor', en: 'Seller portal', ar: 'بوابة البائع' },
 ] as const;
 
 async function decodeFrame(frame: Frame) {

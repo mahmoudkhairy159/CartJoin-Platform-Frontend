@@ -56,7 +56,7 @@ const roles = [
   },
   {
     id: 'vendor',
-    en: 'Vendor portal',
+    en: 'Seller portal',
     ar: 'بوابة البائع',
     lead: 'What did you sell, and how much did you earn?',
     leadAr: 'ماذا بعت، وكم بلغت مستحقاتك؟',

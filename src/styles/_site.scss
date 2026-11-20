@@ -1,0 +1,53 @@
+// Shared helpers for the platform site. Components use: @use 'site';
+// Every value comes from the Noir & Ivory tokens (_cartjoin-tokens.scss, generated — do not edit that file).
+@forward 'cartjoin-tokens';
+@use 'cartjoin-tokens' as cj;
+
+/// Display heading: Fraunces 500 (Latin) / Noto Naskh Arabic 600 (Arabic).
+/// $size: xl (home hero), lg (page h1), md (section h2).
+@mixin display($size: md) {
+  margin: 0;
+  color: var(--cj-ink);
+  font-family: var(--cj-font-display);
+  font-weight: var(--site-display-weight);
+  font-size: var(--site-display-#{$size});
+  line-height: var(--site-display-leading);
+  letter-spacing: var(--cj-tracking-display);
+  text-wrap: balance;
+}
+
+/// Noir band: switches the role tokens to the dark set inside the element, on one ground.
+@mixin noir {
+  @include cj.cj-dark-roles;
+  background: var(--cj-canvas);
+  color: var(--cj-text);
+}
+
+/// The one form control (input / select / textarea).
+@mixin field-control {
+  inline-size: 100%;
+  min-inline-size: 0;
+  min-block-size: var(--cj-size-control-lg);
+  padding: 0 var(--cj-space-3);
+  border: 1px solid var(--cj-control);
+  border-radius: var(--cj-radius-sm);
+  background: var(--cj-surface);
+  color: var(--cj-ink);
+  font: var(--cj-weight-regular) var(--cj-text-base) / var(--cj-leading-normal) var(--cj-font-sans);
+  transition: border-color var(--cj-duration-fast) var(--cj-ease-out);
+
+  &:hover:not(:disabled, [readonly]) {
+    border-color: var(--cj-ink);
+  }
+
+  &[aria-invalid='true'],
+  &.ng-invalid.ng-touched {
+    border-color: var(--cj-danger);
+    box-shadow: inset 0 0 0 1px var(--cj-danger);
+  }
+}
+
+/// Section inner padding that lines every page up on the same edges.
+@mixin wrap {
+  padding-inline: var(--site-inline);
+}

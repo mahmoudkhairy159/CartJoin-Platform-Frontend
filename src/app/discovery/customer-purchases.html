@@ -1,42 +1,41 @@
 <section class="purchases" [attr.aria-busy]="loading()">
   <h2>{{ t('Your purchases, across stores', 'مشترياتك عبر المتاجر') }}</h2>
-  <p>
-    {{ t('Only your signed-in account can see this summary. Each store handles
-    its own payments, delivery, returns and support. Balances remain separate.',
-    'لا يرى هذا الملخص إلا صاحب الحساب المسجل دخوله. يدير كل متجر الدفع والتوصيل
-    والإرجاع والدعم الخاص به، وتبقى الأرصدة مستقلة.') }}
+  <p class="purchases-intro">
+    {{ t('Only you can see this summary. Each store handles its own payments, delivery, returns and support, and balances stay with each store.',
+    'لا يرى هذا الملخص إلا صاحب الحساب المسجل دخوله. يدير كل متجر الدفع والتوصيل والإرجاع والدعم الخاص به، وتبقى الأرصدة مستقلة.') }}
   </p>
   @if (loading()) {
-  <p role="status">
+  <p class="purchases-state" role="status">
       <cj-page-loader aria-hidden="true"></cj-page-loader>
     {{ t('Loading your purchases…', 'جارٍ تحميل مشترياتك…') }}
   </p>
   } @if (error()) {
-  <p role="alert">
-    {{ t('Unable to load your purchases. Please retry or sign in again if your
-    session expired.', 'تعذّر تحميل مشترياتك. أعد المحاولة أو سجل الدخول مجددًا إذا انتهت الجلسة.') }}
-    <button (click)="load()" type="button">
-      {{ t('Retry', 'إعادة المحاولة') }}
+  <div class="purchases-error" role="alert">
+    <p>
+      {{ t('Couldn’t load your purchases. Try again, or sign in again if your session ended.', 'تعذّر تحميل مشترياتك. أعد المحاولة أو سجل الدخول مجددًا إذا انتهت الجلسة.') }}
+    </p>
+    <button class="button secondary" (click)="load()" type="button">
+      <i class="ri-refresh-line" aria-hidden="true"></i>{{ t('Try again', 'إعادة المحاولة') }}
     </button>
-  </p>
+  </div>
   } @if (!loading() && !error() && !orders().length) {
-  <p>
-    {{ t('No purchases are linked to this account yet. Guest purchases are not
-    merged automatically.', 'لم ترتبط مشتريات بهذا الحساب بعد. لا تُدمج مشتريات
-    الضيف تلقائيًا.') }}
+  <p class="purchases-state">
+    {{ t('No purchases are linked to this account yet. Purchases made as a guest are not added automatically.', 'لم ترتبط مشتريات بهذا الحساب بعد. لا تُدمج مشتريات الضيف تلقائيًا.') }}
   </p>
   } @for (order of orders(); track order.reference + ':' + $index) {
-  <article>
-    <div>
+  <article class="purchase card">
+    <div class="purchase-heading">
       <p class="store">{{ name(order.store) }}</p>
       <h3><bdi>{{ order.reference }}</bdi></h3>
       <time dir="ltr">{{ order.placed_at }}</time>
       @if (orderUrl(order); as orderUrl) {
         <p class="store-order">
-          <a [href]="orderUrl" referrerpolicy="no-referrer">{{ t('View at store', 'عرض في المتجر') }}</a>
+          <a class="line-link" [href]="orderUrl" referrerpolicy="no-referrer"
+            >{{ t('View at store', 'عرض في المتجر') }} <i class="ri-arrow-right-up-line" aria-hidden="true"></i
+          ></a>
         </p>
       } @else {
-        <p class="store-order">{{ t('Store link unavailable', 'رابط المتجر غير متاح') }}</p>
+        <p class="store-order unavailable">{{ t('Store link unavailable', 'رابط المتجر غير متاح') }}</p>
       }
     </div>
     <dl>
@@ -54,25 +53,27 @@
       </div>
       <div>
         <dt>{{ t('Purchase total', 'إجمالي الشراء') }}</dt>
-        <dd><bdi>{{ order.total }} {{ order.currency }}</bdi></dd>
+        <dd class="total"><bdi>{{ order.total }} {{ order.currency }}</bdi></dd>
       </div>
     </dl>
   </article>
   } @if (lastPage() > 1) {
   <nav [attr.aria-label]="t('Purchase pages', 'صفحات المشتريات')">
     <button
+      class="button secondary"
       type="button"
       [disabled]="loading() || page() <= 1"
       (click)="load(page() - 1)"
     >
-      {{ t('Previous', 'السابق') }}</button
+      <i class="ri-arrow-left-line" aria-hidden="true"></i>{{ t('Previous', 'السابق') }}</button
     ><span>{{ page() }} / {{ lastPage() }}</span
     ><button
+      class="button secondary"
       type="button"
       [disabled]="loading() || page() >= lastPage()"
       (click)="load(page() + 1)"
     >
-      {{ t('Next', 'التالي') }}
+      {{ t('Next', 'التالي') }}<i class="ri-arrow-right-line" aria-hidden="true"></i>
     </button>
   </nav>
   }

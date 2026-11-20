@@ -1,99 +1,89 @@
+@use 'site';
+
 .merchant-status {
-  width: min(100% - 2.5rem, 38rem);
-  margin: clamp(2.25rem, 5vw, 4.75rem) auto clamp(3.5rem, 7vw, 6rem);
-  color: var(--ink);
+  @include site.wrap;
+  padding-block: var(--cj-space-12) var(--site-section);
+  color: var(--cj-text);
+
+  > * {
+    max-inline-size: 38rem;
+  }
 
   h1 {
-    margin: 0;
-    font: 400 clamp(2.8rem, 5.4vw, 4rem)/1.05 'Instrument Serif', Georgia, serif;
-    letter-spacing: -0.025em;
-    text-wrap: balance;
+    @include site.display(lg);
   }
 
   .status-intro {
     max-inline-size: 51ch;
-    margin: 0.85rem 0 1.75rem;
-    color: var(--muted);
-    font-size: 1.0625rem;
-    line-height: 1.6;
+    margin: var(--cj-space-4) 0 var(--cj-space-8);
+    font-size: var(--cj-text-lg);
+    line-height: var(--cj-leading-relaxed);
   }
 
   form {
     display: grid;
-    gap: 1.35rem;
-    padding-block: 1.65rem;
-    border-block: 1px solid var(--line);
+    gap: var(--cj-space-5);
+    padding-block: var(--cj-space-8);
+    border-block: 1px solid var(--cj-hairline);
   }
 
   .status-field {
     display: grid;
-    gap: 0.4rem;
+    gap: var(--cj-space-2);
     min-inline-size: 0;
+
+    label {
+      color: var(--cj-ink);
+      font-size: var(--cj-text-sm);
+      font-weight: var(--cj-weight-medium);
+    }
+
+    input {
+      @include site.field-control;
+      font-family: var(--cj-font-mono);
+    }
   }
 
-  label, strong {
-    font-weight: 600;
+  strong {
+    color: var(--cj-ink);
+    font-weight: var(--cj-weight-semibold);
   }
 
-  .status-field p, .status-help p, .status-response p, .status-issue {
+  .status-field p:not(.field-error),
+  .status-help p,
+  .status-response p {
     margin: 0;
-    color: var(--muted);
-    font-size: 0.925rem;
-    line-height: 1.6;
+    color: var(--cj-muted);
+    font-size: var(--cj-text-md);
   }
 
-  input {
-    width: 100%;
-    min-inline-size: 0;
-    min-block-size: 3rem;
-    padding: 0.65rem 0.8rem;
-    border: 1px solid #bdb3a6;
-    border-radius: 6px;
-    background: #fffdfa;
-    color: var(--ink);
-    font-size: 1rem;
-  }
-
-  input[aria-invalid='true'] {
-  }
-
-  .status-field .field-error, .status-issue {
-    color: #90302a;
-  }
-
-  button {
+  .button {
     justify-self: start;
-    min-block-size: 3rem;
-    padding: 0.65rem 1.2rem;
   }
 
-  .status-response, .status-issue {
-    padding: 0.85rem 1rem;
-    background: #f3eee5;
+  .status-response,
+  .status-issue {
+    margin: 0;
+    padding: var(--cj-space-3) var(--cj-space-4);
+    border-radius: var(--cj-radius-sm);
+    background: var(--cj-info-soft);
+    color: var(--cj-info);
+  }
+
+  .status-response p {
+    margin-block-start: var(--cj-space-1);
+    color: var(--cj-text);
   }
 
   .status-issue {
-    background: #f8efeb;
+    background: var(--cj-danger-soft);
+    color: var(--cj-danger);
   }
 
   .status-help {
     display: grid;
-    gap: 0.4rem;
-    margin-block-start: 1.2rem;
-  }
-
-  .status-help a {
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: #9b7f48;
-    text-underline-offset: 0.2em;
-  }
-
-  &:dir(rtl) h1 {
-    font-family: 'IBM Plex Sans Arabic', sans-serif;
-    font-size: clamp(2rem, 4.5vw, 3rem);
-    letter-spacing: 0;
-    line-height: 1.4;
+    gap: var(--cj-space-2);
+    margin-block-start: var(--cj-space-6);
   }
 
   &:dir(rtl) input {
@@ -101,8 +91,8 @@
   }
 }
 
-@media (max-width: 36rem) {
-  .merchant-status button {
+@include site.cj-down(sm) {
+  .merchant-status .button {
     justify-self: stretch;
   }
 }

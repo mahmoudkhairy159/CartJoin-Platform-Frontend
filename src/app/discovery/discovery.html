@@ -26,11 +26,13 @@
           @for (store of stores(); track store.reference) {
           <li>
             <a class="store-link" [href]="store.url">
-              <span class="identity-mark" aria-hidden="true">{{ store.name.slice(0, 1) }}</span>
+              <span class="identity-mark thing" aria-hidden="true"><i class="ri-store-2-line"></i></span>
               <span class="identity"
-                ><strong>{{ store.name }}</strong><bdi dir="ltr">{{ store.host }}</bdi></span
+                ><strong [title]="store.name">{{ store.name }}</strong><bdi dir="ltr">{{ store.host }}</bdi></span
               >
-              <span class="visit">{{ t("Visit store", "زُر المتجر") }} <i aria-hidden="true">↗</i></span>
+              <span class="visit"
+                >{{ t("Visit store", "زُر المتجر") }} <i class="ri-arrow-right-up-line" aria-hidden="true"></i
+              ></span>
             </a>
           </li>
           }
@@ -39,26 +41,37 @@
         <div class="directory-notice">
           <h2>{{ t("There are no published stores yet.", "لا توجد متاجر منشورة بعد.") }}</h2>
           <p>
-            {{ t("Shops appear here once their owners choose to list them and CartJoin approves them.", "يظهر
-            المتجر هنا بعد أن يختار صاحبه إدراجه ويحصل على موافقة كارت جوين.") }}
+            {{ t("Shops appear here once their owners choose to list them and CartJoin approves them.", "يظهر المتجر هنا بعد أن يختار صاحبه إدراجه ويحصل على موافقة كارت جوين.") }}
           </p>
         </div>
         } } @case ('offers') { @if (offers().length) {
         <p class="section-note">
-          {{ t("Visit the store for current prices and availability.", "افتح صفحة المنتج في متجره لمعرفة السعر
-          والتوافر.") }}
+          {{ t("Visit the store for current prices and availability.", "افتح صفحة المنتج في متجره لمعرفة السعر والتوافر.") }}
         </p>
         <ul class="offer-list">
           @for (offer of offers(); track offer.reference) {
           <li>
             <a class="offer-link" [href]="offer.url">
-              @if (offer.image) { <img [src]="offer.image" width="160" height="128" loading="lazy" alt="" /> }
+              <span class="identity-mark thing thumb" aria-hidden="true">
+                <i class="ri-shopping-bag-3-line"></i>
+                @if (offer.image) {
+                <img
+                  [src]="offer.image"
+                  width="160"
+                  height="160"
+                  loading="lazy"
+                  decoding="async"
+                  alt=""
+                  (error)="$any($event.target).hidden = true"
+                />
+                }
+              </span>
               <span class="identity">
                 <small>{{ name(offer.store) }}</small>
                 <strong>{{ name(offer.name) || t("View product", "عرض المنتج") }}</strong>
                 @if (offer.seller) { <small>{{ t("Sold by", "البائع") }} {{ name(offer.seller) }}</small> }
               </span>
-              <i class="visit" aria-hidden="true">↗</i>
+              <i class="visit ri-arrow-right-up-line" aria-hidden="true"></i>
             </a>
           </li>
           }
@@ -67,9 +80,7 @@
         <div class="directory-notice">
           <h2>{{ t("No products have been shared yet.", "لم تُنشر منتجات في الدليل بعد.") }}</h2>
           <p>
-            {{ t("Each store chooses which products to share here. You can still browse its catalog from the
-            Stores tab.", "يختار كل متجر المنتجات التي ينشرها هنا. يمكنك تصفّح الكتالوج في أي متجر مُدرج ضمن
-            «المتاجر».") }}
+            {{ t("Each store chooses which products to share here. You can still browse its catalog from the Stores tab.", "يختار كل متجر المنتجات التي ينشرها هنا. يمكنك تصفّح الكتالوج في أي متجر مُدرج ضمن «المتاجر».") }}
           </p>
         </div>
         } } @case ('sellers') { @if (groups().length) {
@@ -77,11 +88,13 @@
           @for (seller of groups(); track seller.key) {
           <li>
             <a class="store-link" [href]="seller.url">
-              <span class="identity-mark" aria-hidden="true">{{ seller.name.slice(0, 1) }}</span>
+              <span class="identity-mark person" aria-hidden="true">{{ seller.name.slice(0, 1) }}</span>
               <span class="identity"
-                ><strong>{{ seller.name }}</strong><small>{{ seller.store }}</small></span
+                ><strong [title]="seller.name">{{ seller.name }}</strong><small>{{ seller.store }}</small></span
               >
-              <span class="visit">{{ t("Visit store", "زُر المتجر") }} <i aria-hidden="true">↗</i></span>
+              <span class="visit"
+                >{{ t("Visit store", "زُر المتجر") }} <i class="ri-arrow-right-up-line" aria-hidden="true"></i
+              ></span>
             </a>
           </li>
           }
@@ -103,21 +116,34 @@
       } @if (current().phase === 'error') {
       <div class="directory-notice retry">
         <h2 role="alert">{{ t("The directory couldn’t load.", "تعذّر تحميل الدليل.") }}</h2>
-        <button type="button" (click)="load(current().cursor !== null)">
-          {{ t("Try again", "أعد المحاولة") }} <span aria-hidden="true">↻</span>
+        <button class="button secondary small" type="button" (click)="load(current().cursor !== null)">
+          <i class="ri-refresh-line" aria-hidden="true"></i>{{ t("Try again", "أعد المحاولة") }}
         </button>
       </div>
       } @else if (current().cursor !== null) {
-      <button class="load-more" type="button" [disabled]="current().phase === 'loading'" (click)="load(true)">
-        {{ view() === 'stores' ? t("More stores", "المزيد من المتاجر") : t("More products", "المزيد من
-        المنتجات") }}
+      <button
+        class="load-more button secondary"
+        type="button"
+        [disabled]="current().phase === 'loading'"
+        (click)="load(true)"
+      >
+        {{ view() === 'stores' ? t("More stores", "المزيد من المتاجر") : t("More products", "المزيد من المنتجات") }}
       </button>
       }
     </div>
 
     <aside class="sample-shop">
-      <a class="sample-link" [href]="'/' + lang() + '/workspace#shop'">
-        <div class="sample-photo"><img src="/tour-teabowl.jpg" width="820" height="556" alt="" /></div>
+      <a class="sample-link card" [href]="'/' + lang() + '/workspace#shop'">
+        <div class="sample-photo">
+          <img
+            [src]="'/tour-screens/user-shop-native-' + lang() + '.jpg'"
+            width="1440"
+            height="900"
+            alt=""
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
         <div class="sample-copy">
           <h2>{{ t("Inside the demo store", "داخل المتجر التجريبي") }}</h2>
           <p>
@@ -125,8 +151,8 @@
           </p>
           <span class="sample-action"
             >{{ t("Explore the demo", "تصفّح المتجر التجريبي") }}
-            <i aria-hidden="true">{{ t("→", "←") }}</i></span
-          >
+            <i class="ri-arrow-right-line" aria-hidden="true"></i
+          ></span>
         </div>
       </a>
     </aside>
@@ -134,8 +160,8 @@
 
   <div class="merchant-note">
     <h2>{{ t("Thinking of opening your own store?", "تفكّر في فتح متجرك؟") }}</h2>
-    <a [href]="'/' + lang() + '/plans'"
-      >{{ t("Compare store plans", "قارن باقات المتاجر") }} <i aria-hidden="true">{{ t("→", "←") }}</i></a
-    >
+    <a class="line-link" [href]="'/' + lang() + '/plans'"
+      >{{ t("Compare store plans", "قارن باقات المتاجر") }} <i class="ri-arrow-right-line" aria-hidden="true"></i
+    ></a>
   </div>
 </section>
