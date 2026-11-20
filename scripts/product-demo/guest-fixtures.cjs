@@ -453,6 +453,18 @@ function cartFor(m, quantities, signedIn) {
     loyalty_redemption: null
   };
 }
+function sampleWallet(m) {
+  return {
+    public_id: 'a0000000-0000-4000-8000-000000000001',
+    label: m.t('Store credit', 'رصيد المتجر'),
+    currency: { id: 1, code: 'EGP' },
+    posted_balance: '50.00',
+    held_balance: '0.00',
+    available_balance: '50.00',
+    status: { value: 1, name: 'ACTIVE', label: m.t('Active', 'نشطة') }
+  };
+}
+
 function shopperReads(m) {
   const { t, stamp, products, vendor } = m,
     p = products[0],
@@ -484,15 +496,7 @@ function shopperReads(m) {
       threshold_points: 250,
       multiplier: '1.25'
     };
-  const wallet = {
-    public_id: 'studio-credit',
-    label: t('Store credit', 'رصيد المتجر'),
-    currency: 'EGP',
-    posted_balance: '50.00',
-    held_balance: '0.00',
-    available_balance: '50.00',
-    status: 'active'
-  };
+  const wallet = sampleWallet(m);
   const faq = t('Where can I collect my order?', 'أين أستلم طلبي؟');
   const note = {
     id: 'demo-order-41',
@@ -603,8 +607,8 @@ function shopperReads(m) {
     ['flash-sales/' + upcoming.slug, upcoming],
     ['flash-sales/' + upcoming.id, upcoming],
     ['flash-sales/' + upcoming.id + '/reminder', { subscribed: false }],
-    ['wallet/accounts', [wallet]],
-    ['wallet/accounts/studio-credit', wallet],
+    [`wallet/accounts/${wallet.public_id}`, {account: wallet}],
+    ['wallet/cashback', {items: [], current_page: 1, last_page: 1}],
     ['shipments/orders/42', []],
     ['loyalty/expiring-points', []],
     [
@@ -644,16 +648,20 @@ function shopperReads(m) {
     ]
   ]);
   const lists = new Map([
+    ['wallet/accounts', [wallet]],
     [
-      'wallet/accounts/studio-credit/ledger',
+      `wallet/accounts/${wallet.public_id}/ledger`,
       [
         {
           id: 1,
-          type: 'credit',
+          public_id: 'a0000000-0000-4000-8000-000000000002',
+          entry_type: {value: 3, name: 'GOODWILL_CREDIT', label: t('Goodwill credit', 'رصيد تعويضي')},
           direction: 'credit',
+          balance_after: '50.00',
+          effective_at: stamp,
           amount: '50.00',
           description: t('Welcome credit', 'رصيد الترحيب'),
-          posted_at: stamp
+          created_at: stamp
         }
       ]
     ],
@@ -875,6 +883,39 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
     }
   }
   if (method !== 'GET' && method !== 'HEAD') return unsupported();
+  if (role === 'tenant' && resource.startsWith('wallet/')) {
+    const wallet = sampleWallet(m);
+    const runId = 'a0000000-0000-4000-8000-000000000003';
+    const run = { public_id: runId, tenant_id: 1, status: 3, scanned_accounts: 1, mismatched_accounts: 0,
+      unowned_sources: 0, finding_count: 0, findings: [], created_at: m.stamp, completed_at: m.stamp };
+    if (resource === 'wallet/accounts') return ok(limits(query, [wallet]));
+    if (resource === `wallet/accounts/${wallet.public_id}`) return ok({account: wallet});
+    if (resource === `wallet/accounts/${wallet.public_id}/ledger`) {
+      const rows = shopperReads(m).lists.get(resource);
+      return ok(limits(query, rows));
+    }
+    if (resource === 'wallet/reconciliation-runs') return ok(limits(query, [run]));
+    if (resource === `wallet/reconciliation-runs/${runId}`) return ok({run});
+    if (['wallet/reconciliation-cases', 'wallet/adjustments'].includes(resource)) return ok(limits(query, []));
+    if (resource === 'wallet/cashback-policy' && Number(query.get('currency_id')) === wallet.currency.id) {
+      return ok({ currency_id: wallet.currency.id, basis_points: 0 });
+    }
+    if (resource === 'wallet/liability') {
+      const from = query.get('date_from') ?? m.stamp.slice(0, 7) + '-01';
+      const to = query.get('date_to') ?? m.stamp.slice(0, 10);
+      const day = m.stamp.slice(0, 10);
+      const cutoff = to >= day ? m.stamp : to + 'T23:59:59Z';
+      const closing = to < day ? '0.00' : wallet.posted_balance;
+      const inPeriod = from <= day && to >= day;
+      const matching = !query.has('currency_id') || Number(query.get('currency_id')) === wallet.currency.id;
+      return ok({ tenant_id: 1, date_from: from, cutoff_at: cutoff, reconciliation_run_public_id: to >= day ? runId : null,
+        rows: matching && to >= day ? [{ currency_id: wallet.currency.id, currency_code: wallet.currency.code,
+          opening_balance: from > day ? wallet.posted_balance : '0.00', credits: inPeriod ? wallet.posted_balance : '0.00',
+          debits: '0.00', closing_balance: closing, posted_liability: closing, held_amount: '0.00',
+          available_liability: closing, active_accounts: 1, open_cases: 0, as_of: cutoff }] : [] });
+    }
+    return absent();
+  }
   if (resource === 'auth/get-info') return ok(m.actor);
   if (resource === 'me/get') return ok(m.customer);
   if (resource === 'tenant-workspaces')
