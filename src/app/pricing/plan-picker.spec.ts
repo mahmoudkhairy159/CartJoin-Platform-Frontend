@@ -118,3 +118,40 @@ describe('annual pricing', () => {
     expect(fixture.nativeElement.querySelector('.pick')).not.toBeNull();
   });
 });
+
+describe('minor-unit math per currency', () => {
+  const fixture = (plans: Plan[]) => {
+    const f = TestBed.createComponent(PlanPicker);
+    f.componentInstance.setCycle(2);
+    f.componentRef.setInput('plans', plans);
+    return f.componentInstance;
+  };
+
+  it('formats EGP with two decimals', () => {
+    const picker = fixture([monthly]);
+    expect(picker.price(monthly)).toBe('12.34');
+    expect(picker.price({...monthly, price: '0.00'})).toBe('0');
+    expect(picker.monthlyEquivalent({...monthly, price: '4990.00'})).toBe('415.83');
+  });
+
+  it('keeps KWD arithmetic in three-decimal fils', () => {
+    const kwd: Plan = {...monthly, currency_code: 'KWD', price: '12.5'};
+    const annual: Plan = {...kwd, id: 9, slug: 'store-annual', billing_cycle: 2, price: '118.125'};
+    const picker = fixture([kwd, annual]);
+    picker.currency.set('KWD');
+    expect(picker.price(kwd)).toBe('12.500');
+    expect(picker.monthlyEquivalent(annual)).toBe('9.844');
+    expect(picker.annualSavings(picker.cards()[0])).toBe('31.875');
+  });
+
+  it('renders JPY without decimal places', () => {
+    const jpy: Plan = {...monthly, currency_code: 'JPY', price: '999'};
+    const annual: Plan = {...jpy, id: 9, slug: 'store-annual', billing_cycle: 2, price: '9600'};
+    const picker = fixture([jpy, annual]);
+    picker.currency.set('JPY');
+    expect(picker.price(jpy)).toBe('999');
+    expect(picker.price({...jpy, price: '1234'})).toBe('1,234');
+    expect(picker.monthlyEquivalent(annual)).toBe('800');
+    expect(picker.annualSavings(picker.cards()[0])).toBe('2,388');
+  });
+});

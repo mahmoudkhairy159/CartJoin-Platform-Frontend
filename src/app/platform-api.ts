@@ -63,13 +63,22 @@ export interface PublicStore {
   name: Record<string, string>;
   shop_url: string;
 }
+export type PaymentStatus =
+  | 'PENDING'
+  | 'AWAITING_CONFIRMATION'
+  | 'PENDING_APPROVAL'
+  | 'PAID'
+  | 'FAILED'
+  | 'REFUNDED'
+  | 'PARTIAL_REFUND'
+  | 'EXPIRED';
 export interface PurchaseSummary {
   reference: string;
   storefront_origin?: string | null;
   invoice_id?: number | null;
   store: Record<string, string>;
   status: string | null;
-  payment_status: string | null;
+  payment_status: PaymentStatus | null;
   shipping_status: string | null;
   total: string;
   currency: string;

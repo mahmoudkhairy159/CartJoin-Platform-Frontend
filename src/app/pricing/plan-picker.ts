@@ -112,24 +112,42 @@ export class PlanPicker {
     history.replaceState(history.state, '', url);
   }
 
-  private minorUnits(plan: Plan): number {
-    const [whole, decimal = ''] = plan.price.split('.');
-    return Number(whole) * 100 + Number(decimal.padEnd(2, '0'));
+  private readonly currencyDigits = new Map<string, number>();
+
+  private minorDigits(currency: string): number {
+    const cached = this.currencyDigits.get(currency);
+    if (cached !== undefined) return cached;
+    let digits = 2;
+    try {
+      digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions()
+        .maximumFractionDigits ?? 2;
+    } catch {
+      digits = 2;
+    }
+    this.currencyDigits.set(currency, digits);
+    return digits;
   }
 
-  private amount(cents: number): string {
+  private minorUnits(plan: Plan): number {
+    const digits = this.minorDigits(plan.currency_code);
+    const [whole, fraction = ''] = plan.price.split('.');
+    return Number(whole) * 10 ** digits + Number(fraction.padEnd(digits, '0').slice(0, digits));
+  }
+
+  private amount(minor: number, digits: number): string {
+    const scale = 10 ** digits;
     return new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB', {
-      minimumFractionDigits: cents % 100 === 0 ? 0 : 2,
-      maximumFractionDigits: 2,
-    }).format(cents / 100);
+      minimumFractionDigits: minor % scale === 0 ? 0 : digits,
+      maximumFractionDigits: digits,
+    }).format(minor / scale);
   }
 
   price(plan: Plan): string {
-    return this.amount(this.minorUnits(plan));
+    return this.amount(this.minorUnits(plan), this.minorDigits(plan.currency_code));
   }
 
   monthlyEquivalent(plan: Plan): string {
-    return this.amount(Math.round(this.minorUnits(plan) / 12));
+    return this.amount(Math.round(this.minorUnits(plan) / 12), this.minorDigits(plan.currency_code));
   }
 
   annualSavings(group: OfferGroup): string | null {
@@ -143,7 +161,7 @@ export class PlanPicker {
         !monthly.feature_keys.every((key) => annual.feature_keys?.includes(key))) return null;
 
     const savings = this.minorUnits(monthly) * 12 - this.minorUnits(annual);
-    return savings > 0 ? this.amount(savings) : null;
+    return savings > 0 ? this.amount(savings, this.minorDigits(monthly.currency_code)) : null;
   }
 
   includesFeature(plan: Plan, key: string): boolean {

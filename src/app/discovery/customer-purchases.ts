@@ -59,6 +59,7 @@ export class CustomerPurchases {
       PARTIAL_REFUND: ["Partly refunded", "مسترد جزئيًا"],
       AWAITING_CONFIRMATION: ["Awaiting confirmation", "بانتظار التأكيد"],
       PENDING_APPROVAL: ["Awaiting approval", "بانتظار الموافقة"],
+      EXPIRED: ["Expired", "منتهي"],
       RETURNED: ["Returned", "مرتجع"],
     };
     const pair = statuses[status ?? ""];
