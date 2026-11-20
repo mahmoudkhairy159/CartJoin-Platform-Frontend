@@ -136,7 +136,7 @@ describe('minor-unit math per currency', () => {
 
   it('keeps KWD arithmetic in three-decimal fils', () => {
     const kwd: Plan = {...monthly, currency_code: 'KWD', price: '12.5'};
-    const annual: Plan = {...kwd, id: 9, slug: 'store-annual', billing_cycle: 2, price: '118.125'};
+    const annual: Plan = {...kwd, id: 9, billing_cycle: 2, price: '118.125'};
     const picker = fixture([kwd, annual]);
     picker.currency.set('KWD');
     expect(picker.price(kwd)).toBe('12.500');
@@ -146,7 +146,7 @@ describe('minor-unit math per currency', () => {
 
   it('renders JPY without decimal places', () => {
     const jpy: Plan = {...monthly, currency_code: 'JPY', price: '999'};
-    const annual: Plan = {...jpy, id: 9, slug: 'store-annual', billing_cycle: 2, price: '9600'};
+    const annual: Plan = {...jpy, id: 9, billing_cycle: 2, price: '9600'};
     const picker = fixture([jpy, annual]);
     picker.currency.set('JPY');
     expect(picker.price(jpy)).toBe('999');
