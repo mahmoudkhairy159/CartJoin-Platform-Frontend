@@ -1,3 +1,5 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
+import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import {
   Component, CUSTOM_ELEMENTS_SCHEMA,
   computed,
@@ -12,6 +14,7 @@ import {
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { map, Observable } from "rxjs";
 import { PlatformApi, PublicOffer, PublicStore } from "../platform-api";
+import { screenImageSources } from '../guides/screen-image-dimensions';
 
 type View = "stores" | "offers" | "sellers";
 type Phase = "idle" | "loading" | "ready" | "error";
@@ -62,12 +65,15 @@ export function discoveryDestination(
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
+  imports: [AppImageComponent, SkeletonComponent],
   selector: "cj-discovery",
   templateUrl: "./discovery.html",
   styleUrl: "./discovery.scss",
 })
 export class Discovery implements OnInit {
   readonly lang = input<"en" | "ar">("en");
+  readonly sampleImage = computed(() => '/tour-screens/user-shop-native-' + this.lang() + '.webp');
+  readonly sampleSources = computed(() => screenImageSources(this.sampleImage(), 1440));
   private readonly api = inject(PlatformApi);
   private readonly destroyRef = inject(DestroyRef);
   readonly view = signal<View>("stores");
@@ -148,7 +154,7 @@ export class Discovery implements OnInit {
         this.api
           .discoverStores(after)
           .pipe(
-            map((r) => ({ rows: r.data.stores, cursor: r.data.next_cursor })),
+            map((r) => ({ rows: r.items, cursor: r.pagination?.next_cursor as number | null })),
           ),
       );
     } else {
@@ -156,7 +162,7 @@ export class Discovery implements OnInit {
         this.api
           .discover(after)
           .pipe(
-            map((r) => ({ rows: r.data.offers, cursor: r.data.next_cursor })),
+            map((r) => ({ rows: r.items, cursor: r.pagination?.next_cursor as number | null })),
           ),
       );
     }

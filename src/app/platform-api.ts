@@ -1,16 +1,18 @@
 import { Injectable, inject } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
+import { ReferenceCache } from "@cartjoin/dashboard-core/reference-cache";
+import type { ImageSource } from '@cartjoin/dashboard-core/image';
+import { CursorPaginated, Paginated, normalizePaginationEnvelope, offsetPageParams } from '@cartjoin/dashboard-core/pagination';
+import { map } from 'rxjs';
 
 export interface PlanFeature {
   key: string;
-  audience: 'tenant' | 'vendor' | 'customer';
   label: string;
   description: string;
 }
 
 export interface Plan {
   id: number;
-  slug: string;
   version: number;
   name: string;
   description: string | null;
@@ -55,6 +57,7 @@ export interface PublicOffer {
   store: Record<string, string>;
   seller: Record<string, string> | null;
   image: string | null;
+  image_variants?: ImageSource[];
   shop_url: string;
   product_path: string;
 }
@@ -84,9 +87,18 @@ export interface PurchaseSummary {
   currency: string;
   placed_at: string | null;
 }
+
+export interface PlanPageQuery {
+  page?: number;
+  perPage?: number;
+  search?: string;
+  id?: number;
+  marketplace?: boolean;
+}
 @Injectable({ providedIn: "root" })
 export class PlatformApi {
   private readonly http = inject(HttpClient);
+  private readonly referenceCache = inject(ReferenceCache);
   registrationChallenge(phone: string, locale: string) {
     return this.http.post<Envelope<{ challenge_id: string; expires_in_seconds: number; resend_after_seconds: number }>>(
       '/api/platform/v1/customer/registration/challenges', { phone }, { headers: { 'Accept-Language': locale } },
@@ -102,30 +114,33 @@ export class PlatformApi {
     return this.http.post<Envelope<unknown>>('/api/platform/v1/customer/reset-password', payload, { headers: { 'Accept-Language': locale } });
   }
   discoverStores(after = 0) {
-    return this.http.get<
-      Envelope<{ stores: PublicStore[]; next_cursor: number | null }>
-    >("/api/platform/v1/discovery/stores", { params: { after } });
+    return this.http.get<Envelope<unknown>>("/api/platform/v1/discovery/stores", { params: { after } }).pipe(
+      map((response) => normalizePaginationEnvelope(response.data) as CursorPaginated<PublicStore>),
+    );
   }
   discover(after = 0) {
-    return this.http.get<
-      Envelope<{ offers: PublicOffer[]; next_cursor: number | null }>
-    >("/api/platform/v1/discovery", { params: { after } });
+    return this.http.get<Envelope<unknown>>("/api/platform/v1/discovery", { params: { after } }).pipe(
+      map((response) => normalizePaginationEnvelope(response.data) as CursorPaginated<PublicOffer>),
+    );
   }
   purchases(token: string, page = 1) {
-    return this.http.get<
-      Envelope<{
-        data: PurchaseSummary[];
-        pagination: { current_page: number; last_page: number; total: number };
-      }>
-    >("/api/platform/v1/customer/purchases", {
+    return this.http.get<Envelope<unknown>>("/api/platform/v1/customer/purchases", {
       headers: { Authorization: "Bearer " + token },
-      params: { page },
-    });
+      params: offsetPageParams(page),
+    }).pipe(map((response) => normalizePaginationEnvelope(response.data) as Paginated<PurchaseSummary>));
   }
-  plans(locale = 'en') {
-    return this.http.get<Envelope<Plan[]>>("/api/platform/v1/plans", {
-      headers: { 'Accept-Language': locale },
-    });
+  plans(locale = 'en', refresh = false, query: PlanPageQuery = {}) {
+    if (refresh) this.referenceCache.invalidate('public-plans', { scope: 'platform' });
+    const params = { ...offsetPageParams(query.page, query.perPage),
+      ...(query.search ? { search: query.search } : {}),
+      ...(query.id ? { id: query.id } : {}),
+      ...(query.marketplace ? { marketplace_enabled: 1 } : {}),
+    };
+    return this.referenceCache.read({ domain: 'public-plans', scope: 'platform', locale, params },
+      () => this.http.get<Envelope<unknown>>("/api/platform/v1/plans", {
+        headers: { 'Accept-Language': locale },
+        params,
+      }).pipe(map((response) => normalizePaginationEnvelope(response.data) as Paginated<Plan>)));
   }
   apply(payload: ApplicationPayload) {
     return this.http.post<Envelope<{ reference: string; status: number }>>(

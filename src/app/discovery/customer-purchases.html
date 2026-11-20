@@ -4,11 +4,15 @@
     {{ t('Only you can see this summary. Each store handles its own payments, delivery, returns and support, and balances stay with each store.',
     'لا يرى هذا الملخص إلا صاحب الحساب المسجل دخوله. يدير كل متجر الدفع والتوصيل والإرجاع والدعم الخاص به، وتبقى الأرصدة مستقلة.') }}
   </p>
-  @if (loading()) {
-  <p class="purchases-state" role="status">
-      <cj-page-loader aria-hidden="true"></cj-page-loader>
-    {{ t('Loading your purchases…', 'جارٍ تحميل مشترياتك…') }}
-  </p>
+  @if (loading() && !orders().length) {
+    @for (slot of [0, 1]; track slot) {
+      <article class="purchase card">
+        <div class="purchase-heading">
+          <cj-skeleton kind="text" [repeat]="3" [label]="slot === 0 ? t('Loading your purchases…', 'جارٍ تحميل مشترياتك…') : ''" />
+        </div>
+        <cj-skeleton kind="table-row" [columns]="4" />
+      </article>
+    }
   } @if (error()) {
   <div class="purchases-error" role="alert">
     <p>
@@ -57,24 +61,7 @@
       </div>
     </dl>
   </article>
-  } @if (lastPage() > 1) {
-  <nav [attr.aria-label]="t('Purchase pages', 'صفحات المشتريات')">
-    <button
-      class="button secondary"
-      type="button"
-      [disabled]="loading() || page() <= 1"
-      (click)="load(page() - 1)"
-    >
-      <i class="ri-arrow-left-line" aria-hidden="true"></i>{{ t('Previous', 'السابق') }}</button
-    ><span>{{ page() }} / {{ lastPage() }}</span
-    ><button
-      class="button secondary"
-      type="button"
-      [disabled]="loading() || page() >= lastPage()"
-      (click)="load(page() + 1)"
-    >
-      {{ t('Next', 'التالي') }}<i class="ri-arrow-right-line" aria-hidden="true"></i>
-    </button>
-  </nav>
   }
+  <cj-pagination [pagination]="pagination()" [loading]="loading()" [lang]="lang()"
+    [label]="t('Purchase pages', 'صفحات المشتريات')" (pageChange)="load($event)" />
 </section>

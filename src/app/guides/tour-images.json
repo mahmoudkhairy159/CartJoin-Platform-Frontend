@@ -1,23 +1,23 @@
 {
   "admin:/brands": {
-    "en": "/tour-screens/admin-brands-en.jpg",
-    "ar": "/tour-screens/admin-brands-ar.jpg"
+    "en": "/tour-screens/admin-brands-en.webp",
+    "ar": "/tour-screens/admin-brands-ar.webp"
   },
   "admin:/categories": {
-    "en": "/tour-screens/admin-categories-en.jpg",
-    "ar": "/tour-screens/admin-categories-ar.jpg"
+    "en": "/tour-screens/admin-categories-en.webp",
+    "ar": "/tour-screens/admin-categories-ar.webp"
   },
   "admin:/cms/pages": {
-    "en": "/tour-screens/admin-cms-pages-en.jpg",
-    "ar": "/tour-screens/admin-cms-pages-ar.jpg"
+    "en": "/tour-screens/admin-cms-pages-en.webp",
+    "ar": "/tour-screens/admin-cms-pages-ar.webp"
   },
   "admin:/colors": {
-    "en": "/tour-screens/admin-colors-en.jpg",
-    "ar": "/tour-screens/admin-colors-ar.jpg"
+    "en": "/tour-screens/admin-colors-en.webp",
+    "ar": "/tour-screens/admin-colors-ar.webp"
   },
   "admin:/commissions/reports": {
-    "en": "/tour-screens/admin-commissions-reports-en.jpg",
-    "ar": "/tour-screens/admin-commissions-reports-ar.jpg"
+    "en": "/tour-screens/admin-commissions-reports-en.webp",
+    "ar": "/tour-screens/admin-commissions-reports-ar.webp"
   },
   "admin:/dashboard": {
     "en": "/tour-screens/admin-home-en.webp",
@@ -28,116 +28,116 @@
     "en": "/tour-screens/admin-fulfillment-orders-id-guide-en.webp"
   },
   "admin:/gift-cards/overview": {
-    "en": "/tour-screens/admin-gift-cards-overview-en.jpg",
-    "ar": "/tour-screens/admin-gift-cards-overview-ar.jpg"
+    "en": "/tour-screens/admin-gift-cards-overview-en.webp",
+    "ar": "/tour-screens/admin-gift-cards-overview-ar.webp"
   },
   "admin:/inventory/balances": {
-    "en": "/tour-screens/admin-inventory-balances-en.jpg",
-    "ar": "/tour-screens/admin-inventory-balances-ar.jpg"
+    "en": "/tour-screens/admin-inventory-balances-en.webp",
+    "ar": "/tour-screens/admin-inventory-balances-ar.webp"
   },
   "admin:/loyalty/overview": {
-    "en": "/tour-screens/admin-loyalty-overview-en.jpg",
-    "ar": "/tour-screens/admin-loyalty-overview-ar.jpg"
+    "en": "/tour-screens/admin-loyalty-overview-en.webp",
+    "ar": "/tour-screens/admin-loyalty-overview-ar.webp"
   },
   "admin:/marketplace-operations": {
     "ar": "/tour-screens/admin-marketplace-operations-guide-ar.webp",
     "en": "/tour-screens/admin-marketplace-operations-guide-en.webp"
   },
   "admin:/orders": {
-    "en": "/tour-screens/admin-orders-en.jpg",
-    "ar": "/tour-screens/admin-orders-ar.jpg"
+    "en": "/tour-screens/admin-orders-en.webp",
+    "ar": "/tour-screens/admin-orders-ar.webp"
   },
   "admin:/price-lists": {
-    "en": "/tour-screens/admin-price-lists-en.jpg",
-    "ar": "/tour-screens/admin-price-lists-ar.jpg"
+    "en": "/tour-screens/admin-price-lists-en.webp",
+    "ar": "/tour-screens/admin-price-lists-ar.webp"
   },
   "admin:/products": {
-    "en": "/tour-screens/admin-products-en.jpg",
-    "ar": "/tour-screens/admin-products-ar.jpg"
+    "en": "/tour-screens/admin-products-en.webp",
+    "ar": "/tour-screens/admin-products-ar.webp"
   },
   "admin:/products/:id": {
     "ar": "/tour-screens/admin-products-id-guide-ar.webp",
     "en": "/tour-screens/admin-products-id-guide-en.webp"
   },
   "admin:/shipping-providers": {
-    "en": "/tour-screens/admin-shipping-providers-en.jpg",
-    "ar": "/tour-screens/admin-shipping-providers-ar.jpg"
+    "en": "/tour-screens/admin-shipping-providers-en.webp",
+    "ar": "/tour-screens/admin-shipping-providers-ar.webp"
   },
   "admin:/subscription-plans": {
-    "en": "/tour-screens/admin-subscription-plans-en.jpg",
-    "ar": "/tour-screens/admin-subscription-plans-ar.jpg"
+    "en": "/tour-screens/admin-subscription-plans-en.webp",
+    "ar": "/tour-screens/admin-subscription-plans-ar.webp"
   },
   "admin:/tags": {
-    "en": "/tour-screens/admin-tags-en.jpg",
-    "ar": "/tour-screens/admin-tags-ar.jpg"
+    "en": "/tour-screens/admin-tags-en.webp",
+    "ar": "/tour-screens/admin-tags-ar.webp"
   },
   "admin:/taxes": {
-    "en": "/tour-screens/admin-taxes-en.jpg",
-    "ar": "/tour-screens/admin-taxes-ar.jpg"
+    "en": "/tour-screens/admin-taxes-en.webp",
+    "ar": "/tour-screens/admin-taxes-ar.webp"
   },
   "tenant:/attributes": {
-    "en": "/tour-screens/tenant-attributes-en.jpg",
-    "ar": "/tour-screens/tenant-attributes-ar.jpg"
+    "en": "/tour-screens/tenant-attributes-en.webp",
+    "ar": "/tour-screens/tenant-attributes-ar.webp"
   },
   "tenant:/banners": {
-    "en": "/tour-screens/tenant-banners-en.jpg",
-    "ar": "/tour-screens/tenant-banners-ar.jpg"
+    "en": "/tour-screens/tenant-banners-en.webp",
+    "ar": "/tour-screens/tenant-banners-ar.webp"
   },
   "tenant:/brands": {
-    "en": "/tour-screens/tenant-brands-en.jpg",
-    "ar": "/tour-screens/tenant-brands-ar.jpg"
+    "en": "/tour-screens/tenant-brands-en.webp",
+    "ar": "/tour-screens/tenant-brands-ar.webp"
   },
   "tenant:/categories": {
-    "en": "/tour-screens/tenant-categories-en.jpg",
-    "ar": "/tour-screens/tenant-categories-ar.jpg"
+    "en": "/tour-screens/tenant-categories-en.webp",
+    "ar": "/tour-screens/tenant-categories-ar.webp"
   },
   "tenant:/cms/navigation-menus": {
-    "en": "/tour-screens/tenant-cms-navigation-menus-en.jpg",
-    "ar": "/tour-screens/tenant-cms-navigation-menus-ar.jpg"
+    "en": "/tour-screens/tenant-cms-navigation-menus-en.webp",
+    "ar": "/tour-screens/tenant-cms-navigation-menus-ar.webp"
   },
   "tenant:/cms/pages": {
-    "en": "/tour-screens/tenant-cms-pages-en.jpg",
-    "ar": "/tour-screens/tenant-cms-pages-ar.jpg"
+    "en": "/tour-screens/tenant-cms-pages-en.webp",
+    "ar": "/tour-screens/tenant-cms-pages-ar.webp"
   },
   "tenant:/coupons": {
-    "en": "/tour-screens/tenant-coupons-en.jpg",
-    "ar": "/tour-screens/tenant-coupons-ar.jpg"
+    "en": "/tour-screens/tenant-coupons-en.webp",
+    "ar": "/tour-screens/tenant-coupons-ar.webp"
   },
   "tenant:/dashboard": {
     "en": "/tour-screens/tenant-home-en.webp",
     "ar": "/tour-screens/tenant-home-ar.webp"
   },
   "tenant:/flash-sales": {
-    "en": "/guided-screens/tenant-screen-flash-sales.jpg",
-    "ar": "/guided-screens/tenant-screen-flash-sales-ar.jpg"
+    "en": "/guided-screens/tenant-screen-flash-sales.webp",
+    "ar": "/guided-screens/tenant-screen-flash-sales-ar.webp"
   },
   "tenant:/fulfillment/orders/:id": {
     "ar": "/tour-screens/tenant-fulfillment-orders-id-guide-ar.webp",
     "en": "/tour-screens/tenant-fulfillment-orders-id-guide-en.webp"
   },
   "tenant:/inventory/balances": {
-    "en": "/tour-screens/tenant-inventory-balances-en.jpg",
-    "ar": "/tour-screens/tenant-inventory-balances-ar.jpg"
+    "en": "/tour-screens/tenant-inventory-balances-en.webp",
+    "ar": "/tour-screens/tenant-inventory-balances-ar.webp"
   },
   "tenant:/invoices": {
-    "en": "/tour-screens/tenant-invoices-en.jpg",
-    "ar": "/tour-screens/tenant-invoices-ar.jpg"
+    "en": "/tour-screens/tenant-invoices-en.webp",
+    "ar": "/tour-screens/tenant-invoices-ar.webp"
   },
   "tenant:/marketplace-operations": {
     "ar": "/tour-screens/tenant-marketplace-operations-guide-ar.webp",
     "en": "/tour-screens/tenant-marketplace-operations-guide-en.webp"
   },
   "tenant:/orders": {
-    "en": "/tour-screens/tenant-orders-en.jpg",
-    "ar": "/tour-screens/tenant-orders-ar.jpg"
+    "en": "/tour-screens/tenant-orders-en.webp",
+    "ar": "/tour-screens/tenant-orders-ar.webp"
   },
   "tenant:/payments": {
-    "en": "/tour-screens/tenant-payments-en.jpg",
-    "ar": "/tour-screens/tenant-payments-ar.jpg"
+    "en": "/tour-screens/tenant-payments-en.webp",
+    "ar": "/tour-screens/tenant-payments-ar.webp"
   },
   "tenant:/products": {
-    "en": "/tour-screens/tenant-products-en.jpg",
-    "ar": "/tour-screens/tenant-products-ar.jpg"
+    "en": "/tour-screens/tenant-products-en.webp",
+    "ar": "/tour-screens/tenant-products-ar.webp"
   },
   "tenant:/products/:id": {
     "ar": "/tour-screens/tenant-products-id-guide-ar.webp",
@@ -152,12 +152,12 @@
     "en": "/tour-screens/tenant-promotions-guide-en.webp"
   },
   "tenant:/returns": {
-    "en": "/tour-screens/tenant-returns-en.jpg",
-    "ar": "/tour-screens/tenant-returns-ar.jpg"
+    "en": "/tour-screens/tenant-returns-en.webp",
+    "ar": "/tour-screens/tenant-returns-ar.webp"
   },
   "tenant:/shipments": {
-    "en": "/tour-screens/tenant-shipments-en.jpg",
-    "ar": "/tour-screens/tenant-shipments-ar.jpg"
+    "en": "/tour-screens/tenant-shipments-en.webp",
+    "ar": "/tour-screens/tenant-shipments-ar.webp"
   },
   "tenant:/shipping-providers": {
     "ar": "/tour-screens/tenant-shipping-providers-guide-ar.webp",
@@ -172,60 +172,60 @@
     "en": "/tour-screens/tenant-subscription-guide-en.webp"
   },
   "tenant:/taxes": {
-    "en": "/tour-screens/tenant-taxes-en.jpg",
-    "ar": "/tour-screens/tenant-taxes-ar.jpg"
+    "en": "/tour-screens/tenant-taxes-en.webp",
+    "ar": "/tour-screens/tenant-taxes-ar.webp"
   },
   "user:/": {
-    "en": "/tour-screens/user-home-native-en.jpg",
-    "ar": "/tour-screens/user-home-native-ar.jpg"
+    "en": "/tour-screens/user-home-native-en.webp",
+    "ar": "/tour-screens/user-home-native-ar.webp"
   },
   "user:/branches": {
-    "en": "/tour-screens/user-branches-native-en.jpg",
-    "ar": "/tour-screens/user-branches-native-ar.jpg"
+    "en": "/tour-screens/user-branches-native-en.webp",
+    "ar": "/tour-screens/user-branches-native-ar.webp"
   },
   "user:/brands": {
-    "en": "/tour-screens/user-brands-native-en.jpg",
-    "ar": "/tour-screens/user-brands-native-ar.jpg"
+    "en": "/tour-screens/user-brands-native-en.webp",
+    "ar": "/tour-screens/user-brands-native-ar.webp"
   },
   "user:/cart": {
-    "en": "/tour-screens/user-cart-native-en.jpg",
-    "ar": "/tour-screens/user-cart-native-ar.jpg"
+    "en": "/tour-screens/user-cart-native-en.webp",
+    "ar": "/tour-screens/user-cart-native-ar.webp"
   },
   "user:/checkout": {
-    "en": "/tour-screens/user-checkout-native-en.jpg",
-    "ar": "/tour-screens/user-checkout-native-ar.jpg"
+    "en": "/tour-screens/user-checkout-native-en.webp",
+    "ar": "/tour-screens/user-checkout-native-ar.webp"
   },
   "user:/checkout/confirm/:invoiceId": {
-    "en": "/tour-screens/user-checkout-confirm-invoiceId-native-en.jpg",
-    "ar": "/tour-screens/user-checkout-confirm-invoiceId-native-ar.jpg"
+    "en": "/tour-screens/user-checkout-confirm-invoiceId-native-en.webp",
+    "ar": "/tour-screens/user-checkout-confirm-invoiceId-native-ar.webp"
   },
   "user:/faqs": {
-    "en": "/tour-screens/user-faqs-native-en.jpg",
-    "ar": "/tour-screens/user-faqs-native-ar.jpg"
+    "en": "/tour-screens/user-faqs-native-en.webp",
+    "ar": "/tour-screens/user-faqs-native-ar.webp"
   },
   "user:/flash": {
-    "en": "/guided-screens/customer-screen-flash-sales.jpg",
-    "ar": "/guided-screens/customer-screen-flash-sales-ar.jpg"
+    "en": "/guided-screens/customer-screen-flash-sales.webp",
+    "ar": "/guided-screens/customer-screen-flash-sales-ar.webp"
   },
   "user:/journal": {
-    "en": "/tour-screens/user-journal-native-en.jpg",
-    "ar": "/tour-screens/user-journal-native-ar.jpg"
+    "en": "/tour-screens/user-journal-native-en.webp",
+    "ar": "/tour-screens/user-journal-native-ar.webp"
   },
   "user:/product/:slug": {
-    "en": "/tour-screens/user-product-slug-native-en.jpg",
-    "ar": "/tour-screens/user-product-slug-native-ar.jpg"
+    "en": "/tour-screens/user-product-slug-native-en.webp",
+    "ar": "/tour-screens/user-product-slug-native-ar.webp"
   },
   "user:/shop": {
-    "en": "/tour-screens/user-shop-native-en.jpg",
-    "ar": "/tour-screens/user-shop-native-ar.jpg"
+    "en": "/tour-screens/user-shop-native-en.webp",
+    "ar": "/tour-screens/user-shop-native-ar.webp"
   },
   "user:/track": {
-    "en": "/tour-screens/user-track-native-en.jpg",
-    "ar": "/tour-screens/user-track-native-ar.jpg"
+    "en": "/tour-screens/user-track-native-en.webp",
+    "ar": "/tour-screens/user-track-native-ar.webp"
   },
   "user:/vendor": {
-    "en": "/tour-screens/user-vendor-native-en.jpg",
-    "ar": "/tour-screens/user-vendor-native-ar.jpg"
+    "en": "/tour-screens/user-vendor-native-en.webp",
+    "ar": "/tour-screens/user-vendor-native-ar.webp"
   },
   "vendor:/dashboard": {
     "en": "/tour-screens/vendor-home-en.webp",
@@ -236,16 +236,16 @@
     "en": "/tour-screens/vendor-fulfillment-orders-id-guide-en.webp"
   },
   "vendor:/inventory": {
-    "en": "/tour-screens/vendor-inventory-en.jpg",
-    "ar": "/tour-screens/vendor-inventory-ar.jpg"
+    "en": "/tour-screens/vendor-inventory-en.webp",
+    "ar": "/tour-screens/vendor-inventory-ar.webp"
   },
   "vendor:/marketplace-operations": {
     "ar": "/tour-screens/vendor-marketplace-operations-guide-ar.webp",
     "en": "/tour-screens/vendor-marketplace-operations-guide-en.webp"
   },
   "vendor:/products": {
-    "en": "/tour-screens/vendor-products-en.jpg",
-    "ar": "/tour-screens/vendor-products-ar.jpg"
+    "en": "/tour-screens/vendor-products-en.webp",
+    "ar": "/tour-screens/vendor-products-ar.webp"
   },
   "vendor:/products/:id": {
     "ar": "/tour-screens/vendor-products-id-guide-ar.webp",
@@ -256,83 +256,83 @@
     "ar": "/tour-screens/vendor-settlements-ar.webp"
   },
   "vendor:/reports/products": {
-    "en": "/tour-screens/vendor-reports-products-en.jpg",
-    "ar": "/tour-screens/vendor-reports-products-ar.jpg"
+    "en": "/tour-screens/vendor-reports-products-en.webp",
+    "ar": "/tour-screens/vendor-reports-products-ar.webp"
   },
   "vendor:/reports/profit": {
-    "en": "/tour-screens/vendor-reports-profit-en.jpg",
-    "ar": "/tour-screens/vendor-reports-profit-ar.jpg"
+    "en": "/tour-screens/vendor-reports-profit-en.webp",
+    "ar": "/tour-screens/vendor-reports-profit-ar.webp"
   },
   "user:/vendor/:slug": {
-    "en": "/tour-screens/user-vendor-slug-native-en.jpg",
-    "ar": "/tour-screens/user-vendor-slug-native-ar.jpg"
+    "en": "/tour-screens/user-vendor-slug-native-en.webp",
+    "ar": "/tour-screens/user-vendor-slug-native-ar.webp"
   },
   "user:/page/:slug": {
-    "en": "/tour-screens/user-page-slug-native-en.jpg",
-    "ar": "/tour-screens/user-page-slug-native-ar.jpg"
+    "en": "/tour-screens/user-page-slug-native-en.webp",
+    "ar": "/tour-screens/user-page-slug-native-ar.webp"
   },
   "user:/account/orders": {
-    "en": "/tour-screens/user-account-orders-native-en.jpg",
-    "ar": "/tour-screens/user-account-orders-native-ar.jpg"
+    "en": "/tour-screens/user-account-orders-native-en.webp",
+    "ar": "/tour-screens/user-account-orders-native-ar.webp"
   },
   "user:/account": {
-    "en": "/tour-screens/user-account-native-en.jpg",
-    "ar": "/tour-screens/user-account-native-ar.jpg"
+    "en": "/tour-screens/user-account-native-en.webp",
+    "ar": "/tour-screens/user-account-native-ar.webp"
   },
   "user:/account/invoices/:id": {
-    "en": "/tour-screens/user-account-invoices-id-native-en.jpg",
-    "ar": "/tour-screens/user-account-invoices-id-native-ar.jpg"
+    "en": "/tour-screens/user-account-invoices-id-native-en.webp",
+    "ar": "/tour-screens/user-account-invoices-id-native-ar.webp"
   },
   "user:/account/wishlist": {
-    "en": "/tour-screens/user-account-wishlist-native-en.jpg",
-    "ar": "/tour-screens/user-account-wishlist-native-ar.jpg"
+    "en": "/tour-screens/user-account-wishlist-native-en.webp",
+    "ar": "/tour-screens/user-account-wishlist-native-ar.webp"
   },
   "user:/account/returns": {
-    "en": "/tour-screens/user-account-returns-native-en.jpg",
-    "ar": "/tour-screens/user-account-returns-native-ar.jpg"
+    "en": "/tour-screens/user-account-returns-native-en.webp",
+    "ar": "/tour-screens/user-account-returns-native-ar.webp"
   },
   "user:/account/reviews": {
-    "en": "/tour-screens/user-account-reviews-native-en.jpg",
-    "ar": "/tour-screens/user-account-reviews-native-ar.jpg"
+    "en": "/tour-screens/user-account-reviews-native-en.webp",
+    "ar": "/tour-screens/user-account-reviews-native-ar.webp"
   },
   "user:/account/loyalty": {
-    "en": "/tour-screens/user-account-loyalty-native-en.jpg",
-    "ar": "/tour-screens/user-account-loyalty-native-ar.jpg"
+    "en": "/tour-screens/user-account-loyalty-native-en.webp",
+    "ar": "/tour-screens/user-account-loyalty-native-ar.webp"
   },
   "user:/account/wallet": {
-    "en": "/tour-screens/user-account-wallet-native-en.jpg",
-    "ar": "/tour-screens/user-account-wallet-native-ar.jpg"
+    "en": "/tour-screens/user-account-wallet-native-en.webp",
+    "ar": "/tour-screens/user-account-wallet-native-ar.webp"
   },
   "user:/account/gift-cards": {
-    "en": "/tour-screens/user-account-gift-cards-native-en.jpg",
-    "ar": "/tour-screens/user-account-gift-cards-native-ar.jpg"
+    "en": "/tour-screens/user-account-gift-cards-native-en.webp",
+    "ar": "/tour-screens/user-account-gift-cards-native-ar.webp"
   },
   "user:/account/profile": {
-    "en": "/tour-screens/user-account-profile-native-en.jpg",
-    "ar": "/tour-screens/user-account-profile-native-ar.jpg"
+    "en": "/tour-screens/user-account-profile-native-en.webp",
+    "ar": "/tour-screens/user-account-profile-native-ar.webp"
   },
   "user:/account/payments": {
-    "en": "/tour-screens/user-account-payments-native-en.jpg",
-    "ar": "/tour-screens/user-account-payments-native-ar.jpg"
+    "en": "/tour-screens/user-account-payments-native-en.webp",
+    "ar": "/tour-screens/user-account-payments-native-ar.webp"
   },
   "user:/account/notifications": {
-    "en": "/tour-screens/user-account-notifications-native-en.jpg",
-    "ar": "/tour-screens/user-account-notifications-native-ar.jpg"
+    "en": "/tour-screens/user-account-notifications-native-en.webp",
+    "ar": "/tour-screens/user-account-notifications-native-ar.webp"
   },
   "user:/auth/forgot": {
-    "en": "/tour-screens/user-auth-forgot-native-en.jpg",
-    "ar": "/tour-screens/user-auth-forgot-native-ar.jpg"
+    "en": "/tour-screens/user-auth-forgot-native-en.webp",
+    "ar": "/tour-screens/user-auth-forgot-native-ar.webp"
   },
   "user:/account/support": {
-    "en": "/tour-screens/user-account-support-native-en.jpg",
-    "ar": "/tour-screens/user-account-support-native-ar.jpg"
+    "en": "/tour-screens/user-account-support-native-en.webp",
+    "ar": "/tour-screens/user-account-support-native-ar.webp"
   },
   "admin:/flash-sales": {
-    "en": "/guided-screens/admin-screen-flash-sales.jpg",
-    "ar": "/guided-screens/admin-screen-flash-sales-ar.jpg"
+    "en": "/guided-screens/admin-screen-flash-sales.webp",
+    "ar": "/guided-screens/admin-screen-flash-sales-ar.webp"
   },
   "vendor:/flash-sales": {
-    "en": "/guided-screens/vendor-screen-flash-sales.jpg",
-    "ar": "/guided-screens/vendor-screen-flash-sales-ar.jpg"
+    "en": "/guided-screens/vendor-screen-flash-sales.webp",
+    "ar": "/guided-screens/vendor-screen-flash-sales-ar.webp"
   }
 }

@@ -1,5 +1,5 @@
-<div class="picker">
-  @if (!loading() && !error() && plans().length) {
+<div class="picker" [attr.aria-busy]="loading()">
+  @if (plans().length) {
     <div class="billing-tools">
       <div class="billing-switch" role="group" [attr.aria-label]="t('Billing period', 'فترة الفوترة')">
         <button type="button" [attr.aria-pressed]="cycle() === 1" (click)="setCycle(1)">
@@ -20,18 +20,29 @@
       }
     </div>
   }
-  @if (loading()) {
-    <div class="empty" role="status">
-      <cj-page-loader aria-hidden="true"></cj-page-loader>
-      {{ t('Loading plans…', 'جارٍ تحميل الباقات…') }}</div>
-  } @else if (error()) {
+  @if (loading() && !plans().length) {
+    <div class="billing-tools">
+      <cj-skeleton kind="text" style="inline-size: 10rem" [label]="t('Loading plans…', 'جارٍ تحميل الباقات…')" />
+    </div>
+    <div class="offers" aria-hidden="true">
+      @for (slot of [0, 1]; track slot) {
+        <article class="offer offer-skeleton">
+          <cj-skeleton kind="text" [repeat]="4" />
+          <cj-skeleton kind="table-row" [repeat]="4" [columns]="2" />
+          <cj-skeleton kind="form" [columns]="1" />
+        </article>
+      }
+    </div>
+  }
+  @if (error()) {
     <div class="empty" role="alert">
       <h3>{{ t('Pricing is temporarily unavailable', 'الأسعار غير متاحة مؤقتًا') }}</h3>
       <button class="button secondary small" type="button" (click)="retry.emit()">
         <i class="ri-refresh-line" aria-hidden="true"></i>{{ t('Try again', 'حاول مجددًا') }}
       </button>
     </div>
-  } @else if (!plans().length) {
+  }
+  @if (!plans().length && !loading() && !error()) {
     <div class="empty request-pricing">
       @if (standalone()) {
         <h2>{{ t('Request pricing for your store', 'اطلب أسعار الباقات لمتجرك') }}</h2>
@@ -49,7 +60,7 @@
         <i class="ri-arrow-right-line" aria-hidden="true"></i>
       </a>
     </div>
-  } @else {
+  } @else if (plans().length) {
     <div class="offers">
       @for (card of cards(); track card.key) {
         @if (card.selected; as p) {

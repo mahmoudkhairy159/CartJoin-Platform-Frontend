@@ -983,7 +983,7 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
   if (resource === 'auth/get-info') return ok(m.actor);
   if (resource === 'me/get') return ok(m.customer);
   if (resource === 'tenant-workspaces')
-    return ok([
+    return ok(pageOf([
       {
         tenant_vendor_id: 7,
         status: 2,
@@ -991,7 +991,9 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
         approved_at: m.stamp,
         tenant: m.store
       }
-    ]);
+    ], query.get('page'), query.get('per_page')));
+  if (role === 'user' && resource === 'storefront/purchase-availability')
+    return ok({ new_purchases_available: true });
   if (resource === 'me/suspension-state')
     return ok({ status: 'active', reason: null, remediation: null });
   if (resource === 'me') return ok(m.store);
@@ -1249,11 +1251,11 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
 }
 function spoonTile(photo) {
   // Fit the full museum piece within the storefront's portrait product card.
-  const jpeg = fs.readFileSync(photo).toString('base64');
+  const webp = fs.readFileSync(photo).toString('base64');
   return (
     '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">' +
-    '<rect width="600" height="800" fill="#f6f6e8"/><image href="data:image/jpeg;base64,' +
-    jpeg +
+    '<rect width="600" height="800" fill="#f6f6e8"/><image href="data:image/webp;base64,' +
+    webp +
     '" x="0" y="16" width="600" height="768" preserveAspectRatio="xMidYMid meet"/></svg>'
   );
 }
@@ -1268,9 +1270,9 @@ async function prepareGuest(context, role, lang = 'en') {
     shopper = role === 'user' ? shopperReads(m) : null;
   const quantities = new Map([[118, 1]]),
     media = new Set([
-      '/guest-media/tea-bowl.jpg',
-      '/guest-media/linen-napkin.jpg',
-      '/guest-media/wooden-spoon.jpg'
+      '/guest-media/tea-bowl.webp',
+      '/guest-media/linen-napkin.webp',
+      '/guest-media/wooden-spoon.webp'
     ]);
   await context.addInitScript(
     ({ origin, role, lang }) => {
@@ -1325,13 +1327,13 @@ async function prepareGuest(context, role, lang = 'en') {
     if (url.origin !== origin && !remoteApi) return route.abort('blockedbyclient');
     if (url.pathname === '/guest-media/wooden-spoon.svg')
       return route.fulfill({
-        body: spoonTile(path.join(__dirname, 'fixtures', 'wooden-spoon.jpg')),
+        body: spoonTile(path.join(__dirname, 'fixtures', 'wooden-spoon.webp')),
         contentType: 'image/svg+xml'
       });
     if (media.has(url.pathname))
       return route.fulfill({
         path: path.join(__dirname, 'fixtures', path.basename(url.pathname)),
-        contentType: 'image/jpeg'
+        contentType: 'image/webp'
       });
     if (/^\/api(?:\/|$)/i.test(url.pathname)) {
       const result = apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, shopper);

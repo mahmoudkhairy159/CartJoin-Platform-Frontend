@@ -4,6 +4,31 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { PlatformApi } from '../platform-api';
 
 describe('Central customer API contract', () => {
+  it('reuses localized plans and bypasses the cache when availability needs rechecking', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const api = TestBed.inject(PlatformApi);
+    const http = TestBed.inject(HttpTestingController);
+    const path = '/api/platform/v1/plans?page=1&per_page=20';
+    const response = { data: { data: [], pagination: {
+      mode: 'offset', current_page: 1, last_page: 1, total: 0, per_page: 20, from: null, to: null,
+    } } };
+
+    api.plans('en').subscribe();
+    api.plans('en').subscribe();
+    http.expectOne(path).flush(response);
+    api.plans('en').subscribe();
+    http.expectNone(path);
+
+    api.plans('ar').subscribe();
+    const arabicPlans = http.expectOne(path);
+    expect(arabicPlans.request.headers.get('Accept-Language')).toBe('ar');
+    arabicPlans.flush(response);
+
+    api.plans('en', true).subscribe();
+    http.expectOne(path).flush(response);
+    http.verify();
+  });
+
   it('posts proof-bound signup and independent recovery to central endpoints with locale headers', () => {
     TestBed.configureTestingModule({providers:[provideHttpClient(),provideHttpClientTesting()]});
     const api=TestBed.inject(PlatformApi);const http=TestBed.inject(HttpTestingController);

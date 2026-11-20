@@ -25,7 +25,7 @@
 
 		@captions path *.vtt
 		header @captions Content-Type "text/vtt; charset=utf-8"
-		@assets path /tour-media/* /tour-screens/* /guided-screens/* /media/* /font-licenses/* *.js *.css *.woff2 *.jpg *.png *.svg *.ico *.json *.mp4 *.vtt *.xml *.txt
+		@assets path /tour-media/* /tour-screens/* /guided-screens/* /media/* /font-licenses/* *.js *.css *.woff2 *.webp *.svg *.ico *.json *.mp4 *.vtt *.xml *.txt
 		file_server @assets
 
 		try_files {path}/index.html {path} /index.html

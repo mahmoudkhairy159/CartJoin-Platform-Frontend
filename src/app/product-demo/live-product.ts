@@ -1,3 +1,4 @@
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   afterRenderEffect,
@@ -16,6 +17,7 @@ import {
 import { WorkspacePicker } from './workspace-picker';
 import { ScreenActions } from './screen-actions';
 import { recordedTour } from './recorded-tour';
+import { screenImageDimensions, screenImageSources } from '../guides/screen-image-dimensions';
 
 import {
   guestDemo,
@@ -43,7 +45,7 @@ async function decodeFrame(frame: Frame) {
 }
 @Component({
   selector: 'cj-live-product',
-  imports: [NgTemplateOutlet, WorkspacePicker, ScreenActions],
+  imports: [AppImageComponent, NgTemplateOutlet, WorkspacePicker, ScreenActions],
   templateUrl: './live-product.html',
   styleUrl: './live-product.scss',
 })
@@ -65,6 +67,8 @@ export class LiveProduct implements OnDestroy {
   readonly recordedIndex = signal(0);
   readonly recordings = computed(() => recordedTour(this.entry() ? this.startView()! : this.role(), this.lang()));
   readonly recording = computed(() => this.recordings()[this.recordedIndex()] ?? this.recordings()[0]);
+  readonly recordingDimensions = computed(() => screenImageDimensions(this.recording().image));
+  readonly recordingSources = computed(() => screenImageSources(this.recording().image, this.recordingDimensions().width));
   readonly recordedPosition = computed(() => {
     const number = new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en');
     return number.format(this.recordedIndex() + 1) + ' / ' + number.format(this.recordings().length);
@@ -84,9 +88,11 @@ export class LiveProduct implements OnDestroy {
       this.current().id +
       '-' +
       this.lang() +
-      '.png';
+      '.webp';
     },
   );
+  readonly posterDimensions = computed(() => screenImageDimensions(this.poster()));
+  readonly posterSources = computed(() => screenImageSources(this.poster(), this.posterDimensions().width));
   readonly options = computed(
     () => this.frame()?.actions.filter((action) => action.label?.trim()) ?? [],
   );

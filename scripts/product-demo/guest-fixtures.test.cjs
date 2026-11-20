@@ -43,7 +43,7 @@ test('foreign documents, scripts, media, other guards and unrelated endpoints st
   for (const [path, type] of [
     ['/api/tenant/v1/auth/get-info', 'document'],
     ['/api/tenant/v1/auth/get-info', 'script'],
-    ['/guest-media/tea-bowl.jpg', 'image'],
+    ['/guest-media/tea-bowl.webp', 'image'],
     ['/api/vendor/v1/auth/get-info', 'fetch'],
     ['/api/admin/v1/auth/get-info', 'xhr'],
     ['/session', 'fetch']

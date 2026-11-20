@@ -1,6 +1,8 @@
-import { Component, computed, effect, input, signal } from '@angular/core';
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
 import inventory from './tour-inventory.json';
 import imageMap from './tour-images.json';
+import { screenImageDimensions, screenImageSources } from './screen-image-dimensions';
 import {
   ScreenWalkthrough,
   guidePoster,
@@ -8,7 +10,7 @@ import {
   screenRole,
   walkthroughs,
 } from './screen-walkthrough';
-import type { TourData } from './screen-walkthrough';
+import { TourData, TourDocuments } from './tour-documents';
 import { TourMedia } from './tour-media';
 
 type Role = 'tenant' | 'vendor' | 'user' | 'admin';
@@ -89,11 +91,12 @@ function normalize(value: string) {
 }
 @Component({
   selector: 'cj-tour-library',
-  imports: [ScreenWalkthrough, TourMedia],
+  imports: [AppImageComponent, ScreenWalkthrough, TourMedia],
   templateUrl: './tour-library.html',
   styleUrl: './tour-library.scss',
 })
 export class TourLibrary {
+  private readonly documents = inject(TourDocuments);
   readonly lang = input<'en' | 'ar'>('en');
   readonly hash = input('guides');
   readonly roles = roles;
@@ -120,6 +123,10 @@ export class TourLibrary {
       captures[f.role + ':' + f.path] ?? captures[f.role + ':/' + f.path.replace(/^\/+/, '')];
     return (this.lang() === 'ar' ? exact?.ar || f.imageAr : exact?.en || f.imageEn) ?? '';
   });
+  readonly featureImageDimensions = computed(() => screenImageDimensions(this.featureImage()));
+  readonly featureImageSources = computed(() =>
+    screenImageSources(this.featureImage(), this.featureImageDimensions().width),
+  );
   readonly relevantGuide = computed(() => {
     const f = this.currentFeature();
     if (!f) return undefined;
@@ -180,16 +187,13 @@ export class TourLibrary {
     effect((onCleanup) => {
       const id = this.posterGuide();
       if (!id) return;
-      const controller = new AbortController();
-      onCleanup(() => controller.abort());
-      fetch('/guided-screens/' + encodeURIComponent(id) + '.json', { signal: controller.signal })
-        .then((response) => (response.ok ? (response.json() as Promise<TourData>) : undefined))
-        .then((data) => {
-          if (data && !controller.signal.aborted) this.posterData.set({ id, data });
-        })
-        .catch(() => {
+      const request = this.documents.read(id).subscribe({
+        next: (data) => this.posterData.set({ id, data }),
+        error: () => {
           /* Native playback remains available without its cover image. */
-        });
+        },
+      });
+      onCleanup(() => request.unsubscribe());
     });
   }
   t(en: string, ar: string) {

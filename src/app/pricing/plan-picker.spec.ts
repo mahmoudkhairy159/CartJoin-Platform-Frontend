@@ -3,7 +3,7 @@ import type { Plan } from '../platform-api';
 import { PlanPicker } from './plan-picker';
 
 const monthly: Plan = {
-  id: 7, slug: 'store-monthly', package_key: 'store', version: 1, name: 'Store', description: null, translations: {},
+  id: 7, package_key: 'store', version: 1, name: 'Store', description: null, translations: {},
   billing_cycle: 1, currency_code: 'EGP', price: '12.34', trial_days: 0, grace_days: 0,
   max_products: 20, max_vendors: 0, max_staff: 2, marketplace_enabled: false, is_test: false,
   feature_keys: ['tenant.catalog.import'],
@@ -95,7 +95,7 @@ describe('annual pricing', () => {
   it('shows actual EGP savings only when the paired offers have matching grants and limits', () => {
     const storeMonthly: Plan = {...monthly, price: '499.00', trial_days: 14, grace_days: 7};
     const storeAnnual: Plan = {
-      ...storeMonthly, id: 8, slug: 'store-annual', billing_cycle: 2, price: '4990.00',
+      ...storeMonthly, id: 8, billing_cycle: 2, price: '4990.00',
     };
     const fixture = TestBed.createComponent(PlanPicker);
     fixture.componentRef.setInput('plans', [storeMonthly, storeAnnual]);

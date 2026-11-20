@@ -21,6 +21,17 @@
         </button>
       </div>
       <div class="directory-results" [attr.aria-busy]="current().phase === 'loading'">
+        @if (current().phase === 'loading' && !current().rows.length) {
+          <div class="store-list directory-skeleton">
+            @for (slot of [0, 1, 2, 3]; track slot) {
+              <div class="store-link">
+                <cj-skeleton kind="avatar" />
+                <cj-skeleton kind="text" [repeat]="2"
+                  [label]="slot === 0 ? t('Loading listings…', 'جارٍ تحميل الدليل…') : ''" />
+              </div>
+            }
+          </div>
+        }
         @switch (view()) { @case ('stores') { @if (stores().length) {
         <ul class="store-list">
           @for (store of stores(); track store.reference) {
@@ -55,14 +66,14 @@
               <span class="identity-mark thing thumb" aria-hidden="true">
                 <i class="ri-shopping-bag-3-line"></i>
                 @if (offer.image) {
-                <img
+                <img appImage appImagePlaceholder
                   [src]="offer.image"
+                  [appImageSources]="offer.image_variants"
+                  appImageSizes="56px"
                   width="160"
                   height="160"
-                  loading="lazy"
-                  decoding="async"
                   alt=""
-                  (error)="$any($event.target).hidden = true"
+                  (appImageFailed)="$any($event.target).hidden = true"
                 />
                 }
               </span>
@@ -109,11 +120,7 @@
         </div>
         } } }
       </div>
-      @if (current().phase === 'loading') {
-      <p class="loading-note" role="status">
-        <cj-page-loader aria-hidden="true"></cj-page-loader>{{ t("Loading listings…", "جارٍ تحميل الدليل…") }}
-      </p>
-      } @if (current().phase === 'error') {
+      @if (current().phase === 'error') {
       <div class="directory-notice retry">
         <h2 role="alert">{{ t("The directory couldn’t load.", "تعذّر تحميل الدليل.") }}</h2>
         <button class="button secondary small" type="button" (click)="load(current().cursor !== null)">
@@ -135,13 +142,13 @@
     <aside class="sample-shop">
       <a class="sample-link card" [href]="'/' + lang() + '/workspace#shop'">
         <div class="sample-photo">
-          <img
-            [src]="'/tour-screens/user-shop-native-' + lang() + '.jpg'"
+          <img appImage appImagePlaceholder appImageFallback="/cartjoin-mark.svg"
+            [src]="sampleImage()"
+            [appImageSources]="sampleSources()"
+            appImageSizes="(min-width: 900px) 360px, 100vw"
             width="1440"
             height="900"
             alt=""
-            loading="lazy"
-            decoding="async"
           />
         </div>
         <div class="sample-copy">

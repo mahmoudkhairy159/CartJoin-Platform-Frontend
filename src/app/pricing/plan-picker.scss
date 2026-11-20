@@ -73,6 +73,11 @@
   }
 }
 
+.offer-skeleton {
+  gap: var(--cj-space-5);
+  min-block-size: 360px;
+}
+
 .offer {
   display: flex;
   flex-direction: column;

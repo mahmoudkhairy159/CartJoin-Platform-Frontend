@@ -4,6 +4,13 @@ import { Discovery, discoveryDestination } from "./discovery";
 import { CustomerPurchases } from "./customer-purchases";
 import { PlatformApi, PublicOffer, PurchaseSummary } from "../platform-api";
 
+const cursorPage = <T>(items: T[], next_cursor: number | null) => ({
+  items, pagination: { mode: 'cursor', per_page: 24, next_cursor, prev_cursor: null },
+});
+const firstPage = <T>(items: T[]) => ({
+  items, pagination: { current_page: 1, last_page: 1, total: items.length, per_page: 20 },
+});
+
 describe("Opt-in discovery and private purchase summaries", () => {
   it("permits exact loopback store handoff only in a local development browser", () => {
     for (const host of ["localhost", "127.0.0.1", "[::1]"]) {
@@ -38,11 +45,11 @@ describe("Opt-in discovery and private purchase summaries", () => {
     const api = {
       discoverStores: vi
         .fn()
-        .mockReturnValue(of({ data: { stores: [], next_cursor: null } })),
+        .mockReturnValue(of(cursorPage([], null))),
       discover: vi
         .fn()
-        .mockReturnValueOnce(of({ data: { offers: [offer], next_cursor: 25 } }))
-        .mockReturnValueOnce(of({ data: { offers: [], next_cursor: null } })),
+        .mockReturnValueOnce(of(cursorPage([offer], 25)))
+        .mockReturnValueOnce(of(cursorPage([], null))),
     };
     TestBed.configureTestingModule({
       providers: [{ provide: PlatformApi, useValue: api }],
@@ -68,7 +75,7 @@ describe("Opt-in discovery and private purchase summaries", () => {
       discoverStores: vi
         .fn()
         .mockReturnValueOnce(throwError(() => new Error("offline")))
-        .mockReturnValueOnce(of({ data: { stores: [], next_cursor: null } })),
+        .mockReturnValueOnce(of(cursorPage([], null))),
     };
     TestBed.configureTestingModule({
       providers: [{ provide: PlatformApi, useValue: api }],
@@ -107,18 +114,8 @@ describe("Opt-in discovery and private purchase summaries", () => {
     fixture.detectChanges();
     fixture.componentRef.setInput("token", "second-session");
     fixture.detectChanges();
-    second.next({
-      data: {
-        data: [],
-        pagination: { current_page: 1, last_page: 1, total: 0 },
-      },
-    });
-    first.next({
-      data: {
-        data: [{ reference: "private-first-customer" }],
-        pagination: { current_page: 1, last_page: 1, total: 1 },
-      },
-    });
+    second.next(firstPage([]));
+    first.next(firstPage([{ reference: "private-first-customer" }]));
     fixture.detectChanges();
     expect(fixture.nativeElement.textContent).not.toContain(
       "private-first-customer",
@@ -139,18 +136,13 @@ describe("Opt-in discovery and private purchase summaries", () => {
       placed_at: null,
     };
     const api = {
-      purchases: vi.fn().mockReturnValue(of({
-        data: {
-          data: [
+      purchases: vi.fn().mockReturnValue(of(firstPage([
             { ...order, invoice_id: 71 },
             { ...order, reference: "ORD-002", invoice_id: 72, storefront_origin: "http://other.example.test" },
             { ...order, reference: "ORD-003", invoice_id: 73, storefront_origin: undefined },
             { ...order, reference: "ORD / 004", storefront_origin: "https://another.example.test" },
             { ...order, reference: "ORD-005", invoice_id: null },
-          ],
-          pagination: { current_page: 1, last_page: 1, total: 2 },
-        },
-      })),
+      ]))),
     };
     TestBed.configureTestingModule({
       providers: [{ provide: PlatformApi, useValue: api }],
@@ -176,10 +168,10 @@ describe("Opt-in discovery and private purchase summaries", () => {
 
   it("rejects a non-advancing cursor without discarding already loaded offers", () => {
     const api = {
-      discoverStores: vi.fn().mockReturnValue(of({ data: { stores: [], next_cursor: null } })),
+      discoverStores: vi.fn().mockReturnValue(of(cursorPage([], null))),
       discover: vi.fn()
-        .mockReturnValueOnce(of({ data: { offers: [offer], next_cursor: 25 } }))
-        .mockReturnValueOnce(of({ data: { offers: [{ ...offer, reference: "2" }], next_cursor: 25 } })),
+        .mockReturnValueOnce(of(cursorPage([offer], 25)))
+        .mockReturnValueOnce(of(cursorPage([{ ...offer, reference: "2" }], 25))),
     };
     TestBed.configureTestingModule({ providers: [{ provide: PlatformApi, useValue: api }] });
     const fixture = TestBed.createComponent(Discovery);
@@ -195,11 +187,11 @@ describe("Opt-in discovery and private purchase summaries", () => {
   it("gives identically named sellers independent stable keys across stores", () => {
     const seller = { en: "Shared seller", ar: "بائع مشترك" };
     const api = {
-      discoverStores: vi.fn().mockReturnValue(of({ data: { stores: [], next_cursor: null } })),
-      discover: vi.fn().mockReturnValue(of({ data: { offers: [
+      discoverStores: vi.fn().mockReturnValue(of(cursorPage([], null))),
+      discover: vi.fn().mockReturnValue(of(cursorPage([
         { ...offer, seller },
         { ...offer, reference: "2", seller, shop_url: "https://another.example.test" },
-      ], next_cursor: null } })),
+      ], null))),
     };
     TestBed.configureTestingModule({ providers: [{ provide: PlatformApi, useValue: api }] });
     const fixture = TestBed.createComponent(Discovery);
