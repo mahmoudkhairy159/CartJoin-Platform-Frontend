@@ -6,29 +6,31 @@
 >
   @if (failed()) {
     <div class="walk-status" role="alert">
-      <p>{{ t('This guide couldn’t load.', 'تعذّر تحميل الدليل.') }}</p>
+      <p>{{ t('This tour couldn’t load.', 'تعذّر تحميل الجولة.') }}</p>
       @if (choice()) {
-        <button type="button" (click)="attempts.update(increment)">
+        <button type="button" class="button secondary" (click)="attempts.update(increment)">
           {{ t('Try again', 'حاول مجددًا') }}
         </button>
       }
-      <a [href]="returnUrl() || '/' + lang() + '/workspace#guides'">{{
-        t('Return to the guide', 'العودة إلى الدليل')
+      <a class="line-link" [href]="returnUrl() || '/' + lang() + '/workspace#guides'">{{
+        t('Back to all tours', 'العودة إلى كل الجولات')
       }}</a>
     </div>
   } @else if (!data()) {
-    <p class="walk-status" role="status">{{ t('Opening the guide…', 'جارٍ فتح الدليل…') }}</p>
+    <p class="walk-status" role="status">{{ t('Opening the tour…', 'جارٍ فتح الجولة…') }}</p>
   } @else if (finished()) {
     <div class="walk-done" role="status">
-      <span>{{ t('Walkthrough complete', 'اكتملت الجولة') }}</span>
+      <span>{{ t('Tour complete', 'اكتملت الجولة') }}</span>
       <h2>{{ choice()?.[lang()] }}</h2>
       <p>{{ stepCount(data()!.steps.length) }}</p>
       <div class="done-actions">
-        <a class="solid" [href]="'/' + lang() + '/plans'">{{ t('Compare store plans', 'قارن باقات المتجر') }}</a>
-        <a [href]="returnUrl() || '/' + lang() + '/workspace#guides'">{{
-          t('Explore more guides', 'استكشف أدلة أخرى')
+        <a class="button" [href]="'/' + lang() + '/plans'">{{ t('Compare store plans', 'قارن باقات المتجر') }}</a>
+        <a class="button secondary" [href]="returnUrl() || '/' + lang() + '/workspace#guides'">{{
+          t('Explore more tours', 'استكشف جولات أخرى')
         }}</a
-        ><button (click)="select(0)">{{ t('Restart walkthrough', 'أعد الجولة') }}</button>
+        ><button type="button" class="text-button" (click)="select(0)">
+          <i class="ri-restart-line" aria-hidden="true"></i>{{ t('Restart tour', 'أعد الجولة') }}
+        </button>
       </div>
     </div>
   } @else if (step(); as current) {
@@ -93,12 +95,12 @@
                 ? t('Demo screen', 'شاشة تجريبية')
                 : t('Screen shown in Arabic', 'الشاشة معروضة بالإنجليزية')
             }}</span
-            ><button type="button" (click)="magnifier.showModal()">
-              {{ t('Enlarge screen', 'تكبير الشاشة') }} <span aria-hidden="true">↗</span>
+            ><button type="button" class="text-button" (click)="magnifier.showModal()">
+              <i class="ri-fullscreen-line" aria-hidden="true"></i>{{ t('Enlarge screen', 'تكبير الشاشة') }}
             </button>
           </div>
         </div>
-        <div class="step-rail" role="group" [attr.aria-label]="t('Walkthrough steps', 'خطوات الجولة')">
+        <div class="step-rail" role="group" [attr.aria-label]="t('Tour steps', 'خطوات الجولة')">
           @for (item of data()!.steps; track $index) {
             <button
               type="button"
@@ -120,11 +122,11 @@
         <p>{{ current.body[lang()] }}</p>
       </div>
       <div class="commands">
-        <button (click)="select(index() - 1)" [disabled]="index() === 0">
+        <button type="button" class="button secondary" (click)="select(index() - 1)" [disabled]="index() === 0">
           {{ t('Previous', 'السابق') }}</button
         ><span>{{ number(index() + 1) }} / {{ number(data()!.steps.length) }}</span
-        ><button class="solid" (click)="advance()">
-          {{ atEnd() ? t('Finish guide', 'إنهاء الدليل') : t('Next step', 'الخطوة التالية') }}
+        ><button type="button" class="button" (click)="advance()">
+          {{ atEnd() ? t('Finish tour', 'إنهاء الجولة') : t('Next step', 'الخطوة التالية') }}
         </button>
       </div>
       <dialog #magnifier [attr.aria-label]="t('Enlarged product screen', 'شاشة النظام مكبّرة')">
@@ -135,18 +137,18 @@
             }
             <strong>{{ current.title[lang()] }}</strong>
           </div>
-          <button type="button" autofocus (click)="magnifier.close()">
-            {{ t('Close', 'إغلاق') }} ×
+          <button type="button" class="text-button" autofocus (click)="magnifier.close()">
+            {{ t('Close', 'إغلاق') }} <i class="ri-close-line" aria-hidden="true"></i>
           </button>
         </div>
         <div class="pan"><ng-container *ngTemplateOutlet="stage"></ng-container></div>
         <p class="dialog-copy" aria-live="polite">{{ current.body[lang()] }}</p>
         <div class="commands">
-          <button (click)="select(index() - 1)" [disabled]="index() === 0">
+          <button type="button" class="button secondary" (click)="select(index() - 1)" [disabled]="index() === 0">
             {{ t('Previous', 'السابق') }}</button
           ><span>{{ number(index() + 1) }} / {{ number(data()!.steps.length) }}</span
-          ><button class="solid" (click)="advance(magnifier)">
-            {{ atEnd() ? t('Finish guide', 'إنهاء الدليل') : t('Next step', 'الخطوة التالية') }}
+          ><button type="button" class="button" (click)="advance(magnifier)">
+            {{ atEnd() ? t('Finish tour', 'إنهاء الجولة') : t('Next step', 'الخطوة التالية') }}
           </button>
         </div>
       </dialog>

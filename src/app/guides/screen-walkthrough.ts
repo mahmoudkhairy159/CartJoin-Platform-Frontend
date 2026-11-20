@@ -22,7 +22,7 @@ export const walkthroughs: { id: string; en: string; ar: string; roles: string[]
 
 const surfaceLabels = {
   tenant: { en: 'Merchant dashboard', ar: 'لوحة التاجر' },
-  vendor: { en: 'Vendor portal', ar: 'بوابة البائع' },
+  vendor: { en: 'Seller portal', ar: 'بوابة البائع' },
   customer: { en: 'Customer storefront', ar: 'واجهة المتجر' },
   admin: { en: 'Platform operations', ar: 'إدارة المنصة' },
   platform: { en: 'Public platform', ar: 'واجهة المنصة العامة' },

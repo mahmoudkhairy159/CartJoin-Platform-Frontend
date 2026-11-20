@@ -6,6 +6,7 @@ type Copy = readonly [english: string, arabic: string];
 interface Workspace {
   role: LiveRole;
   view: ProductView;
+  icon: string;
   name: Copy;
   shortName: Copy;
   task: Copy;
@@ -17,6 +18,7 @@ const workspaces: readonly Workspace[] = [
   {
     role: 'user',
     view: 'shop',
+    icon: 'ri-store-2-line',
     name: ['Customer storefront', 'واجهة المتجر'],
     shortName: ['Storefront', 'المتجر'],
     task: ['Browse the catalog', 'تصفّح المنتجات'],
@@ -55,6 +57,7 @@ const workspaces: readonly Workspace[] = [
   {
     role: 'tenant',
     view: 'orders',
+    icon: 'ri-dashboard-line',
     name: ['Merchant dashboard', 'لوحة التاجر'],
     shortName: ['Merchant', 'التاجر'],
     task: ['Review customer orders', 'راجِع طلبات العملاء'],
@@ -93,8 +96,9 @@ const workspaces: readonly Workspace[] = [
   {
     role: 'vendor',
     view: 'settlements',
-    name: ['Vendor portal', 'بوابة البائع'],
-    shortName: ['Vendor', 'البائع'],
+    icon: 'ri-receipt-line',
+    name: ['Seller portal', 'بوابة البائع'],
+    shortName: ['Seller', 'البائع'],
     task: ['Check seller earnings', 'راجِع مستحقات البائع'],
     cue: [
       'Open a settlement to compare gross sales, commission and net earnings.',

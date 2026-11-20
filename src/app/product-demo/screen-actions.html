@@ -9,10 +9,7 @@
   [disabled]="disabled() || !actions().length"
   (click)="open()"
 >
-  <svg viewBox="0 0 20 20" aria-hidden="true">
-    <circle cx="8.5" cy="8.5" r="5.5" />
-    <path d="m13 13 4 4" />
-  </svg>
+  <i class="ri-search-line" aria-hidden="true"></i>
   <span class="trigger-label">{{ t('Find an action', 'ابحث عن إجراء') }}</span>
 </button>
 <dialog
@@ -33,14 +30,11 @@
       (click)="close()"
       [attr.aria-label]="t('Close action finder', 'إغلاق قائمة الإجراءات')"
     >
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10M15 5 5 15" /></svg>
+      <i class="ri-close-line" aria-hidden="true"></i>
     </button>
   </div>
   <div class="field">
-    <svg viewBox="0 0 20 20" aria-hidden="true">
-      <circle cx="8.5" cy="8.5" r="5.5" />
-      <path d="m13 13 4 4" />
-    </svg>
+    <i class="ri-search-line" aria-hidden="true"></i>
     <input
       #field
       type="text"
@@ -65,10 +59,7 @@
         (click)="clear()"
         [attr.aria-label]="t('Clear search', 'مسح البحث')"
       >
-        <svg viewBox="0 0 20 20" aria-hidden="true">
-          <circle cx="10" cy="10" r="7" />
-          <path d="m7.5 7.5 5 5m0-5-5 5" />
-        </svg>
+        <i class="ri-close-circle-line" aria-hidden="true"></i>
       </button>
     }
   </div>
@@ -113,7 +104,7 @@
     <p class="empty" role="status">{{ t('No matching actions', 'لا توجد إجراءات مطابقة') }}</p>
   } @else {
     <div class="key-help" aria-hidden="true">
-      <span><kbd>↑</kbd><kbd>↓</kbd> {{ t('Move', 'للتنقّل') }}</span>
+      <span><kbd><i class="ri-arrow-up-line"></i></kbd><kbd><i class="ri-arrow-down-line"></i></kbd> {{ t('Move', 'للتنقّل') }}</span>
       <span><kbd>Enter</kbd> {{ t('Select', 'للاختيار') }}</span>
     </div>
     @if (nextGroup(); as target) {
@@ -123,7 +114,7 @@
             ? t('Go to navigation', 'انتقل إلى روابط التنقّل')
             : t('Back to screen actions', 'عُد إلى إجراءات الشاشة')
         }}
-        <span aria-hidden="true">{{ target.key === 'navigation' ? '↓' : '↑' }}</span>
+        <i [class]="target.key === 'navigation' ? 'ri-arrow-down-line' : 'ri-arrow-up-line'" aria-hidden="true"></i>
       </button>
     }
   }

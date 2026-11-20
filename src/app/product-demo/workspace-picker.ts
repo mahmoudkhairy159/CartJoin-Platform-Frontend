@@ -17,7 +17,7 @@ const options = [
     ar: 'لوحة التاجر',
     hint: 'Catalog, stock and orders',
     hintAr: 'الكتالوج والمخزون والطلبات',
-    icon: 'M3 10h18l-2-6H5l-2 6Zm2 0v10h14V10M9 20v-6h6v6',
+    icon: 'ri-dashboard-line',
   },
   {
     id: 'user',
@@ -25,15 +25,15 @@ const options = [
     ar: 'واجهة المتجر',
     hint: 'Browse and buy products',
     hintAr: 'تصفّح المنتجات وشراؤها',
-    icon: 'M5 8h14l1 12H4L5 8Zm4 1V7a3 3 0 1 1 6 0v2',
+    icon: 'ri-store-2-line',
   },
   {
     id: 'vendor',
-    en: 'Vendor portal',
+    en: 'Seller portal',
     ar: 'بوابة البائع',
     hint: 'Fulfillment and earnings',
     hintAr: 'تجهيز الطلبات والمستحقات',
-    icon: 'M4 6h15v3H6a2 2 0 0 0-2 2V6Zm0 4v9h16V9h-4m4 4h-5v3h5',
+    icon: 'ri-wallet-3-line',
   },
 ] as const;
 let pickerCount = 0;

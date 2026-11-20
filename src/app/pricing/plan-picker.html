@@ -2,14 +2,14 @@
   @if (!loading() && !error() && plans().length) {
     <div class="billing-tools">
       <div class="billing-switch" role="group" [attr.aria-label]="t('Billing period', 'فترة الفوترة')">
-        <button [attr.aria-pressed]="cycle() === 1" (click)="setCycle(1)">
+        <button type="button" [attr.aria-pressed]="cycle() === 1" (click)="setCycle(1)">
           {{ t('Monthly', 'شهري') }}</button
-        ><button [attr.aria-pressed]="cycle() === 2" (click)="setCycle(2)">
+        ><button type="button" [attr.aria-pressed]="cycle() === 2" (click)="setCycle(2)">
           {{ t('Yearly', 'سنوي') }}
         </button>
       </div>
       @if (currencies().length > 1) {
-        <label
+        <label class="currency"
           >{{ t('Currency', 'العملة') }}
           <select [value]="activeCurrency()" (change)="currency.set($any($event.target).value)">
             @for (c of currencies(); track c) {
@@ -23,11 +23,13 @@
   @if (loading()) {
     <div class="empty" role="status">
       <cj-page-loader aria-hidden="true"></cj-page-loader>
-      {{ t('Loading packages…', 'جارٍ تحميل الباقات…') }}</div>
+      {{ t('Loading plans…', 'جارٍ تحميل الباقات…') }}</div>
   } @else if (error()) {
     <div class="empty" role="alert">
       <h3>{{ t('Pricing is temporarily unavailable', 'الأسعار غير متاحة مؤقتًا') }}</h3>
-      <button (click)="retry.emit()">{{ t('Try again', 'حاول مجددًا') }}</button>
+      <button class="button secondary small" type="button" (click)="retry.emit()">
+        <i class="ri-refresh-line" aria-hidden="true"></i>{{ t('Try again', 'حاول مجددًا') }}
+      </button>
     </div>
   } @else if (!plans().length) {
     <div class="empty request-pricing">
@@ -38,13 +40,13 @@
       }
       <p>{{
         t(
-          'We haven’t published package prices yet. Tell us about your business in the application and leave the package set to “Help me choose”.',
+          'We haven’t published plan prices yet. Tell us about your business in the application and leave the plan set to “Help me choose”.',
           'لم تُنشر أسعار الباقات بعد. عرّفنا بنشاطك في طلب فتح المتجر، واترك خانة الباقة على «ساعدني على الاختيار».'
         )
       }}</p>
-      <a class="pick" [href]="'/' + lang() + '/join'">
-        {{ t('Start a store application', 'قدّم طلب فتح متجر') }}
-        <span aria-hidden="true">{{ t('→', '←') }}</span>
+      <a class="button" [href]="'/' + lang() + '/join'">
+        {{ t('Open a store', 'افتح متجرك') }}
+        <i class="ri-arrow-right-line" aria-hidden="true"></i>
       </a>
     </div>
   } @else {
@@ -53,18 +55,18 @@
         @if (card.selected; as p) {
         <article class="offer" [class.market]="p.marketplace_enabled">
           <div class="offer-heading">
-            <span>{{
+            <span class="kind">{{
               p.marketplace_enabled
-                ? t('Multi-vendor marketplace', 'سوق إلكتروني متعدد البائعين')
+                ? t('Multi-seller marketplace', 'سوق إلكتروني متعدد البائعين')
                 : t('Independent store', 'متجر مستقل')
             }}</span>
             @if (p.trial_days > 0) {
-              <span
+              <span class="badge trial"
                 >{{ t('Free trial', 'تجربة مجانية') }} · {{ trialDuration(p.trial_days) }}</span
               >
             }
             @if (p.is_test) {
-              <span>{{ t('Test package · no charge', 'باقة تجريبية · دون خصم') }}</span>
+              <span class="badge test">{{ t('Test plan · no charge', 'باقة تجريبية · دون خصم') }}</span>
             }
           </div>
           @if (standalone()) {
@@ -105,12 +107,12 @@
             <li><span>{{ t('Approved sellers', 'البائعون المعتمدون') }}</span><strong>{{ limit(p.max_vendors) }}</strong></li>
             <li><span>{{ t('Billing grace period', 'مهلة الفوترة') }}</span><strong>{{ trialDuration(p.grace_days) }}</strong></li>
           </ul>
-          <a class="pick" [href]="applicationUrl(p)" (click)="choose($event, p)">
-            {{ applicationLabel(p) }} <span aria-hidden="true">{{ t('→', '←') }}</span>
+          <a class="pick button" [href]="applicationUrl(p)" (click)="choose($event, p)">
+            {{ applicationLabel(p) }} <i class="ri-arrow-right-line" aria-hidden="true"></i>
           </a>
-          <a class="workflow-link" [href]="tour(p.marketplace_enabled ? 'settlements' : 'orders')">
+          <a class="workflow-link line-link" [href]="tour(p.marketplace_enabled ? 'settlements' : 'orders')">
             {{ p.marketplace_enabled ? t('Explore a seller’s statement', 'استكشف كشف حساب بائع') : t('Explore a customer order', 'استكشف تفاصيل طلب عميل') }}
-            <span aria-hidden="true">{{ t('→', '←') }}</span>
+            <i class="ri-arrow-right-line" aria-hidden="true"></i>
           </a>
         </article>
         } @else if (card.alternative; as p) {
@@ -121,12 +123,12 @@
               <h3>{{ p.translations[lang()]?.name || p.name }}</h3>
             }
             @if (p.is_test) {
-              <p class="period">{{ t('Test package', 'باقة تجريبية') }}</p>
+              <p class="badge test">{{ t('Test plan', 'باقة تجريبية') }}</p>
             }
             <p class="fit">
-              {{ cycle() === 2 ? t('Yearly billing is unavailable for this package.', 'الفوترة السنوية غير متاحة لهذه الباقة.') : t('Monthly billing is unavailable for this package.', 'الفوترة الشهرية غير متاحة لهذه الباقة.') }}
+              {{ cycle() === 2 ? t('Yearly billing is unavailable for this plan.', 'الفوترة السنوية غير متاحة لهذه الباقة.') : t('Monthly billing is unavailable for this plan.', 'الفوترة الشهرية غير متاحة لهذه الباقة.') }}
             </p>
-            <button type="button" class="workflow-link" (click)="setCycle(p.billing_cycle)">
+            <button type="button" class="button secondary small" (click)="setCycle(p.billing_cycle)">
               {{ cycle() === 2 ? t('See monthly terms', 'عرض الشروط الشهرية') : t('See yearly terms', 'عرض الشروط السنوية') }}
             </button>
           </article>
@@ -134,18 +136,15 @@
       }
     </div>
     <p class="terms-note">
-      {{ t('Apply for a merchant pilot. Payment providers set their own processing fees. Marketplace operators set vendor commissions separately.', 'قدّم طلبًا للمشاركة في التجربة التشغيلية. تحدد جهات الدفع رسوم المعالجة، ويحدد مشغّلو الأسواق عمولات البائعين بشكل مستقل.') }}
-    </p>
-    <p class="terms-note">
       {{ t(
-        'Your free trial starts when your store is approved and enrolled, with the selected package’s limits. You can sell once your store is ready. At expiry, new sales pause until you activate a paid plan. Existing orders stay available, and trial expiry does not trigger a charge.',
-        'تبدأ تجربتك المجانية عند اعتماد المتجر وتسجيله، وفق حدود الباقة المختارة. يمكنك البيع بعد تجهيز متجرك. عند انتهاء التجربة، تتوقف المبيعات الجديدة حتى تفعيل اشتراك مدفوع. تظل الطلبات الحالية متاحة، ولا يُخصم أي مبلغ عند انتهاء التجربة.'
+        'Trials start when your store is approved and end without a charge; new sales pause until you choose a paid plan. Payment fees and seller commissions are set separately.',
+        'تبدأ التجربة عند اعتماد متجرك وتنتهي دون أي خصم، وتتوقف المبيعات الجديدة حتى تختار باقة مدفوعة. تُحدَّد رسوم الدفع وعمولات البائعين بشكل منفصل.'
       ) }}
     </p>
     @if (availableOffers().length) {
       <details class="feature-comparison" [open]="standalone()">
         <summary>{{ t('Compare included features', 'قارن المزايا المتضمنة') }}</summary>
-        <div class="comparison-scroll" tabindex="0" role="region" [attr.aria-label]="t('Package feature comparison', 'مقارنة مزايا الباقات')">
+        <div class="comparison-scroll" tabindex="0" role="region" [attr.aria-label]="t('Plan feature comparison', 'مقارنة مزايا الباقات')">
           <table>
             <thead>
               <tr>
@@ -153,20 +152,20 @@
                 @for (p of availableOffers(); track p.id) {
                   <th scope="col">
                     {{ p.translations[lang()]?.name || p.name }}
-                    @if (p.is_test) { <small>{{ t('Test package', 'باقة تجريبية') }}</small> }
+                    @if (p.is_test) { <small>{{ t('Test plan', 'باقة تجريبية') }}</small> }
                   </th>
                 }
               </tr>
             </thead>
             <tbody>
               <tr>
-                <th scope="row">{{ t('Vendor approvals and seller workspaces', 'اعتماد البائعين ومساحات عملهم') }}</th>
+                <th scope="row">{{ t('Seller approvals and workspaces', 'اعتماد البائعين ومساحات عملهم') }}</th>
                 @for (p of availableOffers(); track p.id) {
                   <td>{{ p.marketplace_enabled ? t('Included', 'متضمنة') : t('Unavailable', 'غير متاحة') }}</td>
                 }
               </tr>
               <tr>
-                <th scope="row">{{ t('Vendor commissions and settlement tracking', 'عمولات البائعين ومتابعة التسويات') }}</th>
+                <th scope="row">{{ t('Seller commissions and settlement tracking', 'عمولات البائعين ومتابعة التسويات') }}</th>
                 @for (p of availableOffers(); track p.id) {
                   <td>{{ p.marketplace_enabled ? t('Included', 'متضمنة') : t('Unavailable', 'غير متاحة') }}</td>
                 }

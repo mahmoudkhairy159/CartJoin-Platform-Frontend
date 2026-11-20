@@ -102,14 +102,14 @@
           <span class="recorded-title" aria-live="polite">
             <a [href]="'/' + lang() + '/workspace#guides/' + role() + '/screen/' + recording().feature"
               [attr.aria-label]="t('Open screen guide for ', 'افتح دليل ') + recording().title">
-              {{ recording().title }} <span aria-hidden="true">↗</span>
+              {{ recording().title }} <i class="ri-arrow-right-up-line" aria-hidden="true"></i>
             </a>
           </span>
           <button type="button" class="page-arrow" [disabled]="recordedIndex() === 0" (click)="recordedIndex.set(recordedIndex() - 1)"
-            [attr.aria-label]="t('Previous screen', 'الشاشة السابقة')">{{ t('←', '→') }}</button>
+            [attr.aria-label]="t('Previous screen', 'الشاشة السابقة')"><i class="ri-arrow-left-s-line" aria-hidden="true"></i></button>
           <bdi dir="ltr">{{ recordedPosition() }}</bdi>
           <button type="button" class="page-arrow" [disabled]="recordedIndex() + 1 === recordings().length"
-            (click)="recordedIndex.set(recordedIndex() + 1)" [attr.aria-label]="t('Next screen', 'الشاشة التالية')">{{ t('→', '←') }}</button>
+            (click)="recordedIndex.set(recordedIndex() + 1)" [attr.aria-label]="t('Next screen', 'الشاشة التالية')"><i class="ri-arrow-right-s-line" aria-hidden="true"></i></button>
         </div>
       </div>
     } @else if (!frame()) {
@@ -132,7 +132,7 @@
             />
           </label>
           <button type="button" [attr.aria-disabled]="!ready() || null" (click)="submitText()">
-            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M16 5v6H4m4-4-4 4 4 4" /></svg>
+            <i class="ri-corner-down-left-line" aria-hidden="true"></i>
             {{ inputText() ? t('Insert text', 'أدرج النص') : t('Press Enter', 'اضغط إدخال') }}
           </button>
         </div>
@@ -141,23 +141,23 @@
         <div class="navigation" role="group" [attr.aria-label]="t('Screen navigation', 'التنقل في الشاشة')">
           <button type="button" [disabled]="!frame()?.canBack" [attr.aria-disabled]="!ready() || !frame()?.canBack || null" (click)="send({ type: 'back' })"
             [attr.aria-label]="t('Back', 'رجوع')" [title]="t('Back', 'رجوع')">
-            <svg class="directional" aria-hidden="true" viewBox="0 0 20 20"><path d="M16 10H4m5-5-5 5 5 5" /></svg>
+            <i class="ri-arrow-left-line" aria-hidden="true"></i>
             <span>{{ t('Back', 'رجوع') }}</span>
           </button>
           <button type="button" [disabled]="!frame()" [attr.aria-disabled]="!ready() || null" (click)="send({ type: 'home' })"
             [attr.aria-label]="t('Home', 'الرئيسية')" [title]="t('Home', 'الرئيسية')">
-            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="m2.5 9 7.5-6 7.5 6M5 8v8.5h10V8m-7 8.5V12h4v4.5" /></svg>
+            <i class="ri-home-4-line" aria-hidden="true"></i>
             <span>{{ t('Home', 'الرئيسية') }}</span>
           </button>
         </div>
         <div class="scroll-tools" role="group" [attr.aria-label]="t('Scroll the demo', 'تمرير الشاشة التجريبية')">
           <button type="button" [disabled]="!frame() || !!selectMenu()" [attr.aria-disabled]="!ready() || !!selectMenu() || null" (click)="scrollScreen(-1)"
             [attr.aria-label]="t('Scroll up', 'تمرير لأعلى')" [title]="t('Scroll up', 'تمرير لأعلى')">
-            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 16V4m-5 5 5-5 5 5" /></svg>
+            <i class="ri-arrow-up-line" aria-hidden="true"></i>
           </button>
           <button type="button" [disabled]="!frame() || !!selectMenu()" [attr.aria-disabled]="!ready() || !!selectMenu() || null" (click)="scrollScreen(1)"
             [attr.aria-label]="t('Scroll down', 'تمرير لأسفل')" [title]="t('Scroll down', 'تمرير لأسفل')">
-            <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M10 4v12m-5-5 5 5 5-5" /></svg>
+            <i class="ri-arrow-down-line" aria-hidden="true"></i>
           </button>
         </div>
         <cj-screen-actions
@@ -171,8 +171,8 @@
   <div class="product-bar">
     <ng-container *ngTemplateOutlet="workspaceSelector"></ng-container>
     <button type="button" class="utility" (click)="enlarge(dialog)">
-      <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5" /></svg
-      >{{ t('Enlarge', 'تكبير') }}
+      <i class="ri-fullscreen-line" aria-hidden="true"></i>
+      {{ t('Enlarge', 'تكبير') }}
     </button>
   </div>
   <ng-container *ngTemplateOutlet="screen; context: { large: false }"></ng-container>
@@ -188,8 +188,8 @@
       <div class="product-bar">
         <ng-container *ngTemplateOutlet="workspaceSelector"></ng-container>
         <button type="button" class="utility" (click)="dialog.close()">
-          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 5 10 10m0-10L5 15" /></svg
-          >{{ t('Close', 'إغلاق') }}
+          <i class="ri-close-line" aria-hidden="true"></i>
+          {{ t('Close', 'إغلاق') }}
         </button>
       </div>
       <ng-container *ngTemplateOutlet="screen; context: { large: true }"></ng-container

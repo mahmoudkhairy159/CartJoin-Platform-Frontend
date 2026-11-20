@@ -1,23 +1,17 @@
-// Each mounted loader keeps its design for the duration of that wait.
+// One quiet loader for every wait: a short line that slides under a status label.
 (() => {
-  const directory = new URL('.', document.currentScript.src);
-  const designs = ['sketch', 'parcel', 'rolling'];
-  let previous;
   class CartJoinLoader extends HTMLElement {
     connectedCallback() {
       if (this.firstElementChild) return;
-      const choices = designs.filter(design => design !== previous);
-      previous = choices[Math.floor(Math.random() * choices.length)];
-      const icon = new Image(56, 56);
-      icon.alt = document.documentElement.lang.startsWith('ar') ? 'جارٍ التحميل' : 'Loading page';
-      icon.src = new URL(previous + '.svg', directory).href;
+      const bar = document.createElement('span');
+      bar.className = 'cj-loader-bar';
+      this.append(bar);
+      if (this.getAttribute('aria-hidden') === 'true') return;
+      const label = document.createElement('span');
+      label.className = 'cj-loader-label';
+      label.textContent = document.documentElement.lang.startsWith('ar') ? 'جارٍ التحميل' : 'Loading';
       this.setAttribute('role', 'status');
-      const picture = document.createElement('picture');
-      const still = document.createElement('source');
-      still.media = '(prefers-reduced-motion: reduce)';
-      still.srcset = new URL('still.svg', directory).href;
-      picture.append(still, icon);
-      this.append(picture);
+      this.append(label);
     }
   }
   customElements.define('cj-page-loader', CartJoinLoader);

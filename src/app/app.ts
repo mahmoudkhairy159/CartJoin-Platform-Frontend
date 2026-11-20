@@ -71,6 +71,29 @@ export class App {
     },
   ];
   readonly menuOpen = signal(false);
+  private readonly themeKey = 'cartjoin.platform.theme';
+  readonly darkTheme = signal(App.initialDarkTheme(document.documentElement.dataset['theme']));
+  private static initialDarkTheme(stored: string | undefined): boolean {
+    if (stored === 'dark' || stored === 'light') return stored === 'dark';
+    return typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  toggleTheme(): void {
+    const dark = !this.darkTheme();
+    this.darkTheme.set(dark);
+    document.documentElement.dataset['theme'] = dark ? 'dark' : 'light';
+    try {
+      localStorage.setItem(this.themeKey, dark ? 'dark' : 'light');
+    } catch {
+      /* The choice still applies for this visit. */
+    }
+  }
+  focusMain(): void {
+    document.getElementById('main')?.focus();
+  }
+  /** Shows each field's error under it and moves focus to the first one. */
+  showFieldErrors(): void {
+    setTimeout(() => document.querySelector<HTMLElement>('.application-card [aria-invalid="true"]')?.focus());
+  }
   readonly language = signal<'en' | 'ar'>('en');
   readonly arabic = computed(() => this.language() === 'ar');
   readonly view = signal<Page>('home');
@@ -379,8 +402,8 @@ export class App {
     document.documentElement.lang = this.language();
     document.documentElement.dir = this.arabic() ? 'rtl' : 'ltr';
     document.title = this.text(
-      'CartJoin — your store, your next chapter',
-      'CartJoin — متجرك وخطوتك القادمة',
+      'CartJoin — online stores and marketplaces',
+      'كارت جوين — متاجر وأسواق إلكترونية',
     );
   }
   path(view: Page): string {
