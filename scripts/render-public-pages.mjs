@@ -24,6 +24,7 @@ for (const language of ['en', 'ar']) {
       `<meta property="og:title" content="${title}">`,
       `<meta property="og:description" content="${escape(meta.description)}">`,
       '<meta property="og:type" content="website">',
+      '<noscript><style>main[data-static-summary]{display:block}</style></noscript>',
       `<meta property="og:locale" content="${language === 'ar' ? 'ar_EG' : 'en_US'}">`,
       `<link rel="canonical" href="${escape(origin + url)}">`,
       ...['en','ar'].map(lang => `<link rel="alternate" hreflang="${lang}" href="${escape(origin + path(lang,page))}">`),
@@ -37,7 +38,7 @@ for (const language of ['en', 'ar']) {
     const links = routes.map(route => `<a href="${path(language, route)}">${escape(pages[route][language].title)}</a>`).join(' · ');
     const html = shell.replace(/<html[^>]*>/, `<html lang="${language}" dir="${language==='ar'?'rtl':'ltr'}">`)
       .replace(/<title>.*?<\/title>/s, `<title>${title}</title>`).replace('</head>', tags.join('\n')+'</head>')
-      .replace('<app-root></app-root>', `<app-root><main><h1>${escape(meta.title)}</h1><p>${escape(meta.description)}</p><nav>${links}</nav></main></app-root>`);
+      .replace('<app-root></app-root>', `<app-root><main data-static-summary><h1>${escape(meta.title)}</h1><p>${escape(meta.description)}</p><nav>${links}</nav></main></app-root>`);
     const folder = join(output, url);
     await mkdir(folder,{recursive:true});
     await writeFile(join(folder,'index.html'),html);

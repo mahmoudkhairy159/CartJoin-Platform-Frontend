@@ -983,7 +983,7 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
   if (resource === 'auth/get-info') return ok(m.actor);
   if (resource === 'me/get') return ok(m.customer);
   if (resource === 'tenant-workspaces')
-    return ok([
+    return ok(pageOf([
       {
         tenant_vendor_id: 7,
         status: 2,
@@ -991,7 +991,9 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
         approved_at: m.stamp,
         tenant: m.store
       }
-    ]);
+    ], query.get('page'), query.get('per_page')));
+  if (role === 'user' && resource === 'storefront/purchase-availability')
+    return ok({ new_purchases_available: true });
   if (resource === 'me/suspension-state')
     return ok({ status: 'active', reason: null, remediation: null });
   if (resource === 'me') return ok(m.store);
