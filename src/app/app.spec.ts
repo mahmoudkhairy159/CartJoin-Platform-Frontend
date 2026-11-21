@@ -52,6 +52,27 @@ describe('CartJoin public application',()=>{
   app.updateChoice(2, null);
   expect(app.applicationOfferBlocked()).toBe(false);
  });
+ it('reloads an off-page selected plan in the new language and ignores the old request', () => {
+  const english = new Subject<Paginated<Plan>>();
+  const arabic = new Subject<Paginated<Plan>>();
+  const plan: Plan = {
+    id: 28, version: 1, name: 'متجر', description: null, translations: {},
+    billing_cycle: 1, currency_code: 'EGP', price: '499.00', trial_days: 0, grace_days: 0,
+    max_products: 100, max_vendors: 0, max_staff: 3, marketplace_enabled: false, is_test: false,
+  };
+  api.plans
+    .mockReturnValueOnce(of(planPage([])))
+    .mockReturnValueOnce(english)
+    .mockReturnValueOnce(of(planPage([])))
+    .mockReturnValueOnce(arabic);
+  history.replaceState({}, '', '/en/join?mode=1&plan=28');
+  const app = TestBed.createComponent(App).componentInstance;
+  app.switchLanguage();
+  expect(api.plans).toHaveBeenLastCalledWith('ar', false, { id: 28, perPage: 1 });
+  arabic.next(planPage([plan]));
+  english.next(planPage([{ ...plan, name: 'Store' }]));
+  expect(app.selectedOffer()?.name).toBe('متجر');
+ });
  it('retries the original request when its response is unknown and the offer has since retired', () => {
   const plan: Plan = {
     id: 19, version: 1, name: 'Store', description: null, translations: {},

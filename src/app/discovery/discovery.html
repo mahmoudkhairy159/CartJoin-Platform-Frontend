@@ -61,13 +61,16 @@
         </p>
         <ul class="offer-list">
           @for (offer of offers(); track offer.reference) {
-          <li>
-            <a class="offer-link" [href]="offer.url">
-              <span class="identity-mark thing thumb" aria-hidden="true">
-                <i class="ri-shopping-bag-3-line"></i>
-                @if (offer.image) {
+          <li class="offer-row">
+            @if (offer.image; as image) {
+              <button type="button" class="identity-mark thing thumb preview-trigger"
+                aria-haspopup="dialog"
+                [attr.aria-label]="t('Enlarge image', 'تكبير الصورة') + ' · ' + name(offer.name)"
+                [title]="t('Enlarge image', 'تكبير الصورة')"
+                (click)="openImage(imagePreview, offer)">
+                <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
                 <img appImage appImagePlaceholder
-                  [src]="offer.image"
+                  [src]="image"
                   [appImageSources]="offer.image_variants"
                   appImageSizes="56px"
                   width="160"
@@ -75,8 +78,14 @@
                   alt=""
                   (appImageFailed)="$any($event.target).hidden = true"
                 />
-                }
+                <i class="preview-glyph ri-search-line" aria-hidden="true"></i>
+              </button>
+            } @else {
+              <span class="identity-mark thing thumb" aria-hidden="true">
+                <i class="ri-shopping-bag-3-line"></i>
               </span>
+            }
+            <a class="offer-link" [href]="offer.url">
               <span class="identity">
                 <small>{{ name(offer.store) }}</small>
                 <strong>{{ name(offer.name) || t("View product", "عرض المنتج") }}</strong>
@@ -87,6 +96,22 @@
           </li>
           }
         </ul>
+        <dialog #imagePreview class="image-preview" [attr.aria-label]="t('Image viewer', 'عارض الصور')"
+          (click)="$event.target === imagePreview && imagePreview.close()" (close)="imageOffer.set(null)">
+          <div class="image-preview-panel">
+            <button class="preview-close" type="button" (click)="imagePreview.close()"
+              [attr.aria-label]="t('Close image viewer', 'إغلاق عارض الصور')">
+              <i class="ri-close-line" aria-hidden="true"></i>
+            </button>
+            @if (imageFailed()) {
+              <p role="status">{{ t('This image could not be loaded.', 'تعذّر تحميل هذه الصورة.') }}</p>
+            } @else if (imageOffer(); as offer) {
+              <img appImage appImagePriority appImagePlaceholder [src]="offer.image"
+                [appImageSources]="offer.image_variants" appImageSizes="min(90vw, 1000px)"
+                [alt]="name(offer.name)" (appImageFailed)="imageFailed.set(true)" />
+            }
+          </div>
+        </dialog>
         } @else if (current().phase === 'ready' && current().cursor === null) {
         <div class="directory-notice">
           <h2>{{ t("No products have been shared yet.", "لم تُنشر منتجات في الدليل بعد.") }}</h2>

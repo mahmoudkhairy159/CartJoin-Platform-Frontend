@@ -121,6 +121,79 @@ h1 {
   }
 }
 
+.offer-row {
+  display: flex;
+  align-items: center;
+  gap: var(--cj-space-3);
+  border-block-end: 1px solid var(--cj-hairline);
+
+  .offer-link {
+    flex: 1;
+    min-inline-size: 0;
+    border-block-end: 0;
+    min-block-size: calc(var(--cj-avatar-lg) + 2 * var(--cj-space-4));
+  }
+
+  @include site.cj-up(md) {
+    gap: var(--cj-space-4);
+  }
+}
+
+.preview-trigger {
+  cursor: zoom-in;
+}
+
+.preview-glyph {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-end: 0;
+  padding-inline: var(--cj-space-1);
+  background: var(--cj-surface);
+  color: var(--cj-ink);
+}
+
+.image-preview {
+  max-inline-size: 92vw;
+  max-block-size: 92dvh;
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--cj-hairline);
+  border-radius: var(--cj-radius-md);
+  background: var(--cj-surface);
+  color: var(--cj-ink);
+
+  &::backdrop {
+    background: color-mix(in oklab, var(--cj-ink) 55%, transparent);
+  }
+}
+
+.image-preview-panel {
+  display: grid;
+  gap: var(--cj-space-2);
+  padding: var(--cj-space-3);
+
+  img {
+    display: block;
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: min(85vw, 62rem);
+    max-block-size: min(72dvh, 48rem);
+    object-fit: contain;
+    background: var(--cj-sunken);
+    border-radius: var(--cj-radius-sm);
+  }
+}
+
+.preview-close {
+  justify-self: end;
+  min-inline-size: var(--cj-size-touch);
+  min-block-size: var(--cj-size-touch);
+  border: 1px solid var(--cj-hairline);
+  border-radius: var(--cj-radius-full);
+  background: var(--cj-surface);
+  color: var(--cj-ink);
+}
+
 /* Media cell (DESIGN §5): fixed slot, stores and products as squares, sellers as circles. */
 .identity-mark {
   position: relative;

@@ -109,6 +109,7 @@ export class App {
   readonly plansLoading = signal(false);
   private planRequest?: Subscription;
   private planRequestKey?: string;
+  private planLocale?: 'en' | 'ar';
   private selectedOfferRequest?: Subscription;
   private selectedOfferLoadingFor: number | null = null;
   private readonly selectedPlanDetails = signal<Plan | null>(null);
@@ -436,6 +437,13 @@ export class App {
   }
   loadPlans(refresh = true, page = this.planPagination()?.current_page ?? 1): void {
     const locale = this.language();
+    if (this.planLocale !== locale) {
+      this.selectedOfferRequest?.unsubscribe();
+      this.selectedOfferLoadingFor = null;
+      this.selectedPlanDetails.set(null);
+      this.plans.set([]);
+      this.planLocale = locale;
+    }
     const application = this.view() === 'join';
     const query = { page, search: application ? this.planSearch().trim() : '', marketplace: application && this.mode === 2 };
     const requestKey = JSON.stringify([locale, query]);
@@ -488,10 +496,10 @@ export class App {
     clearTimeout(this.searchTimer);
     this.searchTimer = setTimeout(() => this.loadPlans(false, 1), 250);
   }
-  private loadRouteData(): void {
+  private loadRouteData(planPage = 1): void {
     const view = this.view();
     if (view === 'home' || view === 'plans' || view === 'join') {
-      this.loadPlans(false, 1);
+      this.loadPlans(false, planPage);
     } else {
       clearTimeout(this.searchTimer);
       this.planRequest?.unsubscribe();
@@ -575,7 +583,7 @@ export class App {
     this.applyLanguage();
     history.replaceState({}, '', this.path(this.view()) + location.search + location.hash);
     this.updateMetadata();
-    this.loadRouteData();
+    this.loadRouteData(this.planPagination()?.current_page);
   }
   navigate(view: Page): void {
     this.menuOpen.set(false);

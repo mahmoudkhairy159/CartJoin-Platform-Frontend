@@ -77,6 +77,8 @@ export class Discovery implements OnInit {
   private readonly api = inject(PlatformApi);
   private readonly destroyRef = inject(DestroyRef);
   readonly view = signal<View>("stores");
+  readonly imageOffer = signal<PublicOffer | null>(null);
+  readonly imageFailed = signal(false);
   private readonly storeFeed = feed<PublicStore>();
   private readonly offerFeed = feed<PublicOffer>();
   readonly current = computed(() =>
@@ -132,6 +134,12 @@ export class Discovery implements OnInit {
   }
   t(en: string, ar: string) {
     return this.lang() === "ar" ? ar : en;
+  }
+  openImage(dialog: HTMLDialogElement, offer: PublicOffer) {
+    if (!offer.image) return;
+    this.imageFailed.set(false);
+    this.imageOffer.set(offer);
+    dialog.showModal();
   }
   name(names: Record<string, string> | null) {
     return (
