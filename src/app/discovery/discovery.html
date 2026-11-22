@@ -20,6 +20,12 @@
           {{ t("Sellers", "البائعون") }}
         </button>
       </div>
+      <label class="directory-search">
+        <span>{{ t("Search the directory", "البحث في الدليل") }}</span>
+        <input #directorySearch type="search" maxlength="100"
+          [placeholder]="t('Store, product or seller name', 'اسم المتجر أو المنتج أو البائع')"
+          (input)="search(directorySearch.value)" />
+      </label>
       <div class="directory-results" [attr.aria-busy]="current().phase === 'loading'">
         @if (current().phase === 'loading' && !current().rows.length) {
           <div class="store-list directory-skeleton">
@@ -32,6 +38,12 @@
             }
           </div>
         }
+        @if (query() && current().phase === 'ready' && current().cursor === null &&
+          (view() === 'stores' ? !stores().length : view() === 'offers' ? !offers().length : !groups().length)) {
+          <div class="directory-notice">
+            <h2>{{ t("No listings match your search.", "لا توجد نتائج مطابقة لبحثك.") }}</h2>
+          </div>
+        } @else {
         @switch (view()) { @case ('stores') { @if (stores().length) {
         <ul class="store-list">
           @for (store of stores(); track store.reference) {
@@ -135,7 +147,7 @@
           </li>
           }
         </ul>
-        } @else if (current().phase === 'ready') {
+        } @else if (current().phase === 'ready' && current().cursor === null) {
         <div class="directory-notice">
           <h2>{{ t("These listings have no independent sellers.", "لا يوجد بائعون مستقلون لهذه المنتجات.") }}</h2>
           <p>
@@ -144,6 +156,7 @@
           </p>
         </div>
         } } }
+        }
       </div>
       @if (current().phase === 'error') {
       <div class="directory-notice retry">
@@ -197,3 +210,29 @@
     ></a>
   </div>
 </section>
+
+<details class="seller-application">
+  <summary>{{ lang() === 'ar' ? 'البيع على CartJoin' : 'Sell on CartJoin' }}</summary>
+  @if (sellerStep() === 'submitted') {
+    <p role="status">{{ lang() === 'ar' ? 'تم تأكيد البريد. طلبك بانتظار المراجعة.' : 'Email verified. Your application is awaiting review.' }}</p>
+  } @else {
+    <form #sellerForm (submit)="applyAsSeller($event, sellerForm)">
+      <label>{{ lang() === 'ar' ? 'البريد الإلكتروني' : 'Email' }} <input name="email" type="email" maxlength="254" required /></label>
+      @if (sellerStep() === 'application') {
+        <label>{{ lang() === 'ar' ? 'الهاتف الدولي' : 'Phone with country prefix' }} <input name="phone" type="tel" placeholder="+201234567890" required /></label>
+        <label>{{ lang() === 'ar' ? 'اسم المالك' : 'Owner name' }} <input name="owner_name" required maxlength="120" /></label>
+        <label>{{ lang() === 'ar' ? 'اسم البائع بالإنجليزية' : 'Seller name in English' }} <input name="name_en" required maxlength="160" /></label>
+        <label>{{ lang() === 'ar' ? 'اسم البائع بالعربية' : 'Seller name in Arabic' }} <input name="name_ar" required maxlength="160" /></label>
+      } @else {
+        <label>{{ lang() === 'ar' ? 'الرمز المرسل بالبريد' : 'Code from your email' }} <input name="code" required minlength="48" maxlength="48" /></label>
+        <label>{{ lang() === 'ar' ? 'كلمة المرور' : 'Password' }} <input name="password" type="password" autocomplete="new-password" required minlength="12" maxlength="72" /></label>
+        <label>{{ lang() === 'ar' ? 'تأكيد كلمة المرور' : 'Confirm password' }} <input name="password_confirmation" type="password" autocomplete="new-password" required /></label>
+      }
+      <button type="submit" [disabled]="sellerBusy()">{{ sellerStep() === 'application' ? (lang() === 'ar' ? 'إرسال الرمز' : 'Email verification code') : (lang() === 'ar' ? 'تأكيد وإرسال' : 'Verify and submit') }}</button>
+      @if (sellerStep() === 'verification') {
+        <button type="button" [disabled]="sellerBusy()" (click)="sellerStep.set('application')">{{ lang() === 'ar' ? 'طلب رمز جديد' : 'Request a new code' }}</button>
+      }
+    </form>
+    @if (sellerError()) { <p role="alert">{{ lang() === 'ar' ? 'تعذر الإرسال. راجع البيانات وحاول مجدداً.' : 'Could not submit. Check the details and try again.' }}</p> }
+  }
+</details>

@@ -93,6 +93,22 @@ h1 {
   list-style: none;
 }
 
+.directory-search {
+  display: grid;
+  gap: var(--cj-space-2);
+  padding-block: var(--cj-space-4);
+  color: var(--cj-text);
+
+  input {
+    min-block-size: var(--cj-size-touch);
+    padding-inline: var(--cj-space-3);
+    border: 1px solid var(--cj-hairline);
+    border-radius: var(--cj-space-2);
+    color: var(--cj-ink);
+    background: transparent;
+  }
+}
+
 .directory-skeleton .store-link {
   --cj-skeleton-avatar-size: var(--cj-thumb-md);
 

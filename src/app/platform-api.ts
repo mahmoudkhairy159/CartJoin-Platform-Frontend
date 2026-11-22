@@ -65,6 +65,7 @@ export interface PublicOffer {
   name: Record<string, string>;
   store: Record<string, string>;
   seller: Record<string, string> | null;
+  seller_reference?: string | null;
   image: string | null;
   image_variants?: ImageSource[];
   shop_url: string;
@@ -122,13 +123,13 @@ export class PlatformApi {
   resetCustomerPassword(payload: { identity: string; code: string; password: string; password_confirmation: string }, locale: string) {
     return this.http.post<Envelope<unknown>>('/api/platform/v1/customer/reset-password', payload, { headers: { 'Accept-Language': locale } });
   }
-  discoverStores(after = 0) {
-    return this.http.get<Envelope<unknown>>("/api/platform/v1/discovery/stores", { params: { after } }).pipe(
+  discoverStores(after = 0, q = '') {
+    return this.http.get<Envelope<unknown>>("/api/platform/v1/discovery/stores", { params: q ? { after, q } : { after } }).pipe(
       map((response) => normalizePaginationEnvelope(response.data) as CursorPaginated<PublicStore>),
     );
   }
-  discover(after = 0) {
-    return this.http.get<Envelope<unknown>>("/api/platform/v1/discovery", { params: { after } }).pipe(
+  discover(after = 0, q = '') {
+    return this.http.get<Envelope<unknown>>("/api/platform/v1/discovery", { params: q ? { after, q } : { after } }).pipe(
       map((response) => normalizePaginationEnvelope(response.data) as CursorPaginated<PublicOffer>),
     );
   }
@@ -150,6 +151,12 @@ export class PlatformApi {
         headers: { 'Accept-Language': locale },
         params,
       }).pipe(map((response) => normalizePaginationEnvelope(response.data) as Paginated<Plan>)));
+  }
+  applyAsSeller(payload: Record<string, string>) {
+    return this.http.post<void>('/api/platform/v1/seller-applications', payload);
+  }
+  verifySeller(payload: Record<string, string>) {
+    return this.http.post<void>('/api/platform/v1/seller-applications/verify', payload);
   }
   apply(payload: ApplicationPayload) {
     return this.http.post<Envelope<{ reference: string; status: number }>>(

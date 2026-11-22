@@ -1,5 +1,6 @@
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
+import { DOCUMENT } from '@angular/common';
 import {
   Component, CUSTOM_ELEMENTS_SCHEMA,
   computed,
@@ -9,10 +10,15 @@ import {
   isDevMode,
   OnInit,
   signal,
+  viewChild,
+  ElementRef,
   WritableSignal,
 } from "@angular/core";
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
-import { map, Observable } from "rxjs";
+import {
+  EMPTY, Observable, Subject, debounceTime, distinctUntilChanged, expand, filter, fromEvent, map,
+  merge, reduce, takeUntil, timer,
+} from "rxjs";
 import { PlatformApi, PublicOffer, PublicStore } from "../platform-api";
 import { screenImageSources } from '../guides/screen-image-dimensions';
 
@@ -24,9 +30,17 @@ interface Page<T> {
 }
 interface Feed<T> extends Page<T> {
   phase: Phase;
+  pages: number;
+  refreshedAt: number;
 }
+const REFRESH_INTERVAL_MS = 60_000;
+
 function feed<T>() {
-  return signal<Feed<T>>({ rows: [], cursor: null, phase: "idle" });
+  return signal<Feed<T>>(emptyFeed());
+}
+
+function emptyFeed<T>(): Feed<T> {
+  return { rows: [], cursor: null, phase: "idle", pages: 0, refreshedAt: 0 };
 }
 
 /** Local captures must never turn a production directory into a loopback link. */
@@ -75,7 +89,37 @@ export class Discovery implements OnInit {
   readonly sampleImage = computed(() => '/tour-screens/user-shop-native-' + this.lang() + '.webp');
   readonly sampleSources = computed(() => screenImageSources(this.sampleImage(), 1440));
   private readonly api = inject(PlatformApi);
+  readonly sellerStep = signal<'application' | 'verification' | 'submitted'>('application');
+  readonly sellerBusy = signal(false);
+  readonly sellerError = signal(false);
+
+  applyAsSeller(event: SubmitEvent, form: HTMLFormElement): void {
+    event.preventDefault();
+    if (this.sellerBusy()) return;
+    const payload = Object.fromEntries(
+      [...new FormData(form)].map(([key, value]) => [key, String(value)]),
+    );
+    const verification = this.sellerStep() === 'verification';
+    this.sellerBusy.set(true);
+    this.sellerError.set(false);
+    const request = verification ? this.api.verifySeller(payload) : this.api.applyAsSeller(payload);
+    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: () => {
+        this.sellerStep.set(verification ? 'submitted' : 'verification');
+        this.sellerBusy.set(false);
+      },
+      error: () => {
+        this.sellerError.set(true);
+        this.sellerBusy.set(false);
+      },
+    });
+  }
   private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
+  private readonly imagePreview = viewChild<ElementRef<HTMLDialogElement>>('imagePreview');
+  private readonly queryInput = new Subject<string>();
+  private readonly queryChanged = new Subject<void>();
+  readonly query = signal('');
   readonly view = signal<View>("stores");
   readonly imageOffer = signal<PublicOffer | null>(null);
   readonly imageFailed = signal(false);
@@ -114,10 +158,8 @@ export class Discovery implements OnInit {
       const name = this.name(offer.seller);
       const url = this.destination(offer.shop_url);
       if (!name || !url) continue;
-      const key = JSON.stringify([
-        url.origin,
-        offer.seller?.["en"] ?? "",
-        offer.seller?.["ar"] ?? "",
+      const key = offer.seller_reference ?? JSON.stringify([
+        url.origin, offer.seller?.["en"] ?? "", offer.seller?.["ar"] ?? "",
       ]);
       groups.set(key, {
         key,
@@ -131,6 +173,32 @@ export class Discovery implements OnInit {
 
   ngOnInit() {
     this.load();
+    this.queryInput.pipe(
+      map((value) => value.trim()),
+      debounceTime(250),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe((query) => {
+      if (query === this.query()) return;
+      this.queryChanged.next();
+      this.query.set(query);
+      this.storeFeed.set(emptyFeed());
+      this.offerFeed.set(emptyFeed());
+      this.closeWithdrawnImage();
+      this.load();
+    });
+    if (!this.document.defaultView) return;
+    merge(
+      timer(REFRESH_INTERVAL_MS, REFRESH_INTERVAL_MS),
+      fromEvent(this.document, 'visibilitychange'),
+    ).pipe(
+      filter(() => this.document.visibilityState === 'visible'),
+      takeUntilDestroyed(this.destroyRef),
+    ).subscribe(() => this.refreshIfDue());
+  }
+
+  search(value: string): void {
+    this.queryInput.next(value);
   }
   t(en: string, ar: string) {
     return this.lang() === "ar" ? ar : en;
@@ -155,54 +223,99 @@ export class Discovery implements OnInit {
   select(view: View) {
     this.view.set(view);
     if (this.current().phase === "idle") this.load();
+    else this.refreshIfDue();
   }
-  load(more = false) {
+
+  private refreshIfDue(): void {
+    const current = this.current();
+    if (current.pages > 0 && current.phase !== 'loading'
+      && Date.now() - current.refreshedAt >= REFRESH_INTERVAL_MS) {
+      this.load(false, current.pages);
+    }
+  }
+
+  load(more = false, pages = 1) {
+    const query = this.query();
     if (this.view() === "stores") {
-      this.loadPage(this.storeFeed, more, (after) =>
-        this.api
-          .discoverStores(after)
+      this.loadPages(this.storeFeed, more, pages, (after) =>
+        (query ? this.api.discoverStores(after, query) : this.api.discoverStores(after))
           .pipe(
             map((r) => ({ rows: r.items, cursor: r.pagination?.next_cursor as number | null })),
           ),
       );
     } else {
-      this.loadPage(this.offerFeed, more, (after) =>
-        this.api
-          .discover(after)
+      this.loadPages(this.offerFeed, more, pages, (after) =>
+        (query ? this.api.discover(after, query) : this.api.discover(after))
           .pipe(
             map((r) => ({ rows: r.items, cursor: r.pagination?.next_cursor as number | null })),
           ),
+        () => this.closeWithdrawnImage(),
       );
     }
   }
-  private loadPage<T>(
+
+  private closeWithdrawnImage(): void {
+    const offer = this.imageOffer();
+    if (offer && !this.offerFeed().rows.some(({ reference }) => reference === offer.reference)) {
+      this.imagePreview()?.nativeElement.close();
+      this.imageOffer.set(null);
+    }
+  }
+
+  private loadPages<T extends { reference: string }>(
     feed: WritableSignal<Feed<T>>,
     more: boolean,
+    pages: number,
     request: (after: number) => Observable<Page<T>>,
+    onUpdate?: () => void,
   ) {
     const previous = feed();
     const after = more ? previous.cursor : 0;
     if (previous.phase === "loading" || after === null) return;
+    const requestedAt = Date.now();
+    // Load more from the server cursor, but recheck every loaded page from the
+    // beginning when refreshing. Keep the current reading position in the list.
+    const readPage = (cursor: number) => request(cursor).pipe(map((result) => {
+      if (!Array.isArray(result.rows) ||
+          (result.cursor !== null && (!Number.isSafeInteger(result.cursor) || result.cursor <= cursor))) {
+        throw new Error('The discovery page has an invalid cursor.');
+      }
+      return result;
+    }));
     feed.set({ ...previous, phase: "loading" });
-    request(after)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+    readPage(after)
+      .pipe(
+        expand((page, index) => page.cursor !== null && index + 1 < pages ? readPage(page.cursor) : EMPTY),
+        reduce((result, page) => {
+          for (const row of page.rows) result.rows.set(row.reference, row);
+          result.cursor = page.cursor;
+          result.pages++;
+          return result;
+        }, {
+          rows: new Map((more ? previous.rows : []).map((row) => [row.reference, row])),
+          cursor: after as number | null,
+          pages: more ? previous.pages : 0,
+        }),
+        takeUntil(this.queryChanged),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
-        next: ({ rows, cursor }) => {
-          if (
-            !Array.isArray(rows) ||
-            (cursor !== null &&
-              (!Number.isSafeInteger(cursor) || cursor <= after))
-          ) {
-            feed.set({ ...previous, phase: "error" });
-            return;
-          }
+        next: ({ rows, cursor, pages: loadedPages }) => {
           feed.set({
-            rows: more ? [...previous.rows, ...rows] : rows,
+            rows: [...rows.values()],
             cursor,
+            pages: loadedPages,
+            refreshedAt: more ? previous.refreshedAt : requestedAt,
             phase: "ready",
           });
+          onUpdate?.();
         },
-        error: () => feed.set({ ...previous, phase: "error" }),
+        error: () => {
+          feed.set(more
+            ? { ...previous, phase: "error" }
+            : { rows: [], cursor: null, phase: "error", pages: 0, refreshedAt: 0 });
+          onUpdate?.();
+        },
       });
   }
 }
