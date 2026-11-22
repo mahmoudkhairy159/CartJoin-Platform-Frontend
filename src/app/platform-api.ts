@@ -25,6 +25,8 @@ export interface Plan {
   max_products: number | null;
   max_vendors: number | null;
   max_staff: number | null;
+  max_branches?: number | null;
+  max_orders?: number | null;
   marketplace_enabled: boolean;
   is_test: boolean;
   package_key?: 'store' | 'marketplace' | null;
@@ -152,6 +154,27 @@ export class PlatformApi {
     return this.http.post<Envelope<{ status: number }>>(
       "/api/platform/v1/merchant-applications/status",
       { reference, phone },
+    );
+  }
+  requestOwnerSetupCode(reference: string, phone: string) {
+    return this.http.post<Envelope<{
+      challenge_id: string;
+      expires_at: string;
+      delivery_state: 'queued' | 'sent' | 'failed';
+    }>>('/api/platform/v1/merchant-applications/owner-setup/challenge', { reference, phone });
+  }
+
+  completeOwnerSetup(payload: {
+    reference: string;
+    phone: string;
+    challenge_id: string;
+    code: string;
+    password: string;
+    password_confirmation: string;
+  }) {
+    return this.http.post<Envelope<{ tenant_code: string; dashboard_url?: string | null }>>(
+      '/api/platform/v1/merchant-applications/owner-setup/complete',
+      payload,
     );
   }
   login(identity: string, password: string) {

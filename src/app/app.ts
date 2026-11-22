@@ -6,6 +6,7 @@ import { CustomerAuth } from './customer-auth/customer-auth';
 import { Discovery } from './discovery/discovery';
 import { FeatureStory } from './features/feature-story';
 import { LiveProduct } from './product-demo/live-product';
+import { MerchantOwnerSetup } from './merchant-owner-setup';
 import { PlanPicker } from './pricing/plan-picker';
 import { Workspace } from './guides/workspace';
 
@@ -20,6 +21,7 @@ import { type ApplicationPayload, PlatformApi, Plan, CustomerSession } from './p
 import { PlatformPagination } from './pagination';
 
 type Page = 'home' | 'plans' | 'join' | 'discover' | 'features' | 'status' | 'account' | 'workspace';
+const APPLICATION_RETRY_KEY = 'cartjoin.platform.application-attempt';
 const pages: Page[] = [
   'home',
   'plans',
@@ -33,7 +35,7 @@ const pages: Page[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [AppImageComponent, SkeletonComponent, FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, PlatformPagination],
+  imports: [AppImageComponent, SkeletonComponent, FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, PlatformPagination, MerchantOwnerSetup],
   templateUrl: './app.html',
 })
 export class App {
@@ -122,7 +124,8 @@ export class App {
   selectedPlan: number | null = null;
   readonly offerUnavailable = signal(false);
   private rejectedOfferId: number | null = null;
-  private applicationKey = crypto.randomUUID();
+  private applicationKey = this.readPendingApplicationKey() ?? crypto.randomUUID();
+  readonly restoredApplicationAttempt = signal(this.readPendingApplicationKey() !== null);
   private lastApplicationPayload = '';
   private uncertainApplication = '';
   readonly error = signal('');
@@ -134,6 +137,7 @@ export class App {
   mode = 1;
   readonly step = signal(1);
   readonly statusResult = signal<number | null>(null);
+  readonly ownerSetupIdentity = signal<{ reference: string; phone: string } | null>(null);
   private readonly lookupHttpStatus = signal<number | null>(null);
   readonly lookupError = computed(() => {
     switch (this.lookupHttpStatus()) {
@@ -209,7 +213,8 @@ export class App {
   }
 
   canRetryApplication(): boolean {
-    return this.uncertainApplication === JSON.stringify(this.applicationPayload());
+    return this.restoredApplicationAttempt() ||
+      this.uncertainApplication === JSON.stringify(this.applicationPayload());
   }
 
   applicationOfferBlocked(): boolean {
@@ -218,6 +223,7 @@ export class App {
   }
   clearLookup(): void {
     this.statusResult.set(null);
+    this.ownerSetupIdentity.set(null);
     this.lookupHttpStatus.set(null);
   }
   lookup(): void {
@@ -227,9 +233,11 @@ export class App {
     const phone = this.verificationPhone.trim()
       .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
       .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));
-    this.api.applicationStatus(this.reference.trim(), phone).subscribe({
+    const reference = this.reference.trim();
+    this.api.applicationStatus(reference, phone).subscribe({
       next: (r) => {
         this.statusResult.set(r.data.status);
+        if (r.data.status === 5) this.ownerSetupIdentity.set({ reference, phone });
         this.lookupBusy.set(false);
       },
       error: (e: HttpErrorResponse) => {
@@ -246,6 +254,7 @@ export class App {
         this.text('Approved', 'موافق عليه'),
         this.text('Declined', 'مرفوض'),
         this.text('Store created', 'تم إنشاء المتجر'),
+        this.text('Store closed', 'المتجر مغلق'),
       ][value - 1] ?? this.text('Contact support', 'تواصل مع الدعم')
     );
   }
@@ -256,6 +265,7 @@ export class App {
       this.text('We approved your application. Check back here to see when your store is ready.', 'وافق فريقنا على طلبك. ارجع إلى هذه الصفحة لمتابعة تجهيز متجرك.'),
       this.text('Our team reviewed your application and declined the request to open a store.', 'راجع فريقنا طلبك وقرّر عدم الموافقة على فتح المتجر.'),
       this.text('Your store and owner account are ready.', 'أنشأنا متجرك وحساب صاحب المتجر.'),
+      this.text('This store is closed. Contact support if you need help.', 'هذا المتجر مغلق. تواصل مع الدعم إذا احتجت إلى مساعدة.'),
     ][value - 1] ?? '';
   }
   signIn(): void {
@@ -533,17 +543,31 @@ export class App {
     if (this.lastApplicationPayload && this.lastApplicationPayload !== serialized)
       this.applicationKey = crypto.randomUUID();
     this.lastApplicationPayload = serialized;
+    this.rememberPendingApplicationKey(this.applicationKey);
     this.api.apply({ ...payload, idempotency_key: this.applicationKey }).subscribe({
       next: (r) => {
         this.uncertainApplication = '';
+        this.restoredApplicationAttempt.set(false);
+        this.rememberPendingApplicationKey(null);
         this.receipt.set(r.data.reference);
         this.submitted.set(true);
         this.busy.set(false);
       },
       error: (response: HttpErrorResponse) => {
         this.busy.set(false);
+        if (response.status === 422 && response.error?.errors?.idempotency_key) {
+          this.restoredApplicationAttempt.set(true);
+          this.lastApplicationPayload = '';
+          this.error.set(this.text(
+            'This attempt already used different details. Re-enter the original details to recover the reference.',
+            'استُخدمت بيانات مختلفة في هذه المحاولة. أعد إدخال البيانات الأصلية لاستعادة الرقم المرجعي.',
+          ));
+          return;
+        }
         if (response.status === 422 && response.error?.errors?.code === 'offer_unavailable') {
           this.uncertainApplication = '';
+          this.restoredApplicationAttempt.set(false);
+          this.rememberPendingApplicationKey(null);
           this.rejectedOfferId = payload.plan_id ?? null;
           this.offerUnavailable.set(true);
           this.step.set(2);
@@ -563,6 +587,34 @@ export class App {
         );
       },
     });
+  }
+
+  startAnotherApplication(): void {
+    if (this.busy()) return;
+    this.applicationKey = crypto.randomUUID();
+    this.lastApplicationPayload = '';
+    this.uncertainApplication = '';
+    this.error.set('');
+    this.restoredApplicationAttempt.set(false);
+    this.rememberPendingApplicationKey(null);
+  }
+
+  private readPendingApplicationKey(): string | null {
+    try {
+      const key = sessionStorage.getItem(APPLICATION_RETRY_KEY);
+      return key && /^[a-f\d-]{36}$/i.test(key) ? key : null;
+    } catch {
+      return null;
+    }
+  }
+
+  private rememberPendingApplicationKey(key: string | null): void {
+    try {
+      if (key) sessionStorage.setItem(APPLICATION_RETRY_KEY, key);
+      else sessionStorage.removeItem(APPLICATION_RETRY_KEY);
+    } catch {
+      /* The current page can still retry with its in-memory key. */
+    }
   }
 
   private applicationPayload(): Omit<ApplicationPayload, 'idempotency_key'> {

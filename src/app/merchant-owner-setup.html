@@ -1,0 +1,45 @@
+<section class="status-response" aria-labelledby="owner-setup-title">
+  <h2 id="owner-setup-title">{{ text('Set up your owner account', 'إعداد حساب مالك المتجر') }}</h2>
+  @if (completed(); as workspace) {
+    <p role="status">{{ text('Your phone is verified and your password is set.', 'تم التحقق من هاتفك وتعيين كلمة المرور.') }}</p>
+    <p>{{ text('Workspace code', 'رمز مساحة العمل') }} <bdi>{{ workspace.code }}</bdi></p>
+    @if (workspace.url) {
+      <a class="button" rel="noreferrer" [href]="workspace.url">{{ text('Open merchant sign-in', 'افتح صفحة دخول التاجر') }}</a>
+    } @else {
+      <p>{{ text('Use this workspace code on your merchant dashboard.', 'استخدم رمز مساحة العمل هذا في لوحة تحكم التاجر.') }}</p>
+    }
+  } @else {
+    <p>{{ text('Verify the phone number on your application before setting a password.', 'تحقّق من رقم الهاتف المسجّل في طلبك قبل تعيين كلمة المرور.') }}</p>
+    <button class="button secondary" type="button" (click)="requestCode()" [disabled]="busy()">
+      {{ codeRequested() ? text('Check or resend code', 'تحقّق من الإرسال أو أعده') : text('Send verification code', 'أرسل رمز التحقق') }}
+    </button>
+    @if (delivery() === 'failed') {
+      <p role="status">{{ text('The code could not be sent. Try again in a minute.', 'تعذّر إرسال الرمز. أعد المحاولة بعد دقيقة.') }}</p>
+    } @else if (codeRequested()) {
+      <p role="status">{{ text('Check your phone for a six-digit code.', 'تحقّق من هاتفك للحصول على رمز من ستة أرقام.') }}</p>
+    }
+    @if (error()) { <p class="status-issue" role="alert">{{ error() }}</p> }
+    @if (codeRequested()) {
+      <form #setupForm="ngForm" (ngSubmit)="setupForm.valid && submit()" [attr.aria-busy]="busy()">
+        <div class="status-field">
+          <label for="owner-setup-code">{{ text('Verification code', 'رمز التحقق') }}</label>
+          <input id="owner-setup-code" name="code" [(ngModel)]="code" required maxlength="6"
+            pattern="[0-9٠-٩۰-۹]{6}" autocomplete="one-time-code" inputmode="numeric" dir="ltr">
+        </div>
+        <div class="status-field">
+          <label for="owner-setup-password">{{ text('New password', 'كلمة المرور الجديدة') }}</label>
+          <input id="owner-setup-password" name="password" [(ngModel)]="password" type="password"
+            autocomplete="new-password" required minlength="8" maxlength="72">
+        </div>
+        <div class="status-field">
+          <label for="owner-setup-confirmation">{{ text('Confirm password', 'أكّد كلمة المرور') }}</label>
+          <input id="owner-setup-confirmation" name="confirmation" [(ngModel)]="confirmation" type="password"
+            autocomplete="new-password" required minlength="8" maxlength="72">
+        </div>
+        <button class="button" type="submit" [disabled]="busy() || setupForm.invalid">
+          {{ text('Set password', 'عيّن كلمة المرور') }}
+        </button>
+      </form>
+    }
+  }
+</section>

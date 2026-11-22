@@ -158,7 +158,8 @@ export class PlanPicker {
         monthly.marketplace_enabled !== annual.marketplace_enabled ||
         monthly.trial_days !== annual.trial_days || monthly.grace_days !== annual.grace_days ||
         monthly.max_products !== annual.max_products || monthly.max_staff !== annual.max_staff ||
-        monthly.max_vendors !== annual.max_vendors ||
+        monthly.max_vendors !== annual.max_vendors || (monthly.max_branches ?? null) !== (annual.max_branches ?? null) ||
+        (monthly.max_orders ?? null) !== (annual.max_orders ?? null) ||
         monthly.feature_keys.length !== annual.feature_keys.length ||
         !monthly.feature_keys.every((key) => annual.feature_keys?.includes(key))) return null;
 

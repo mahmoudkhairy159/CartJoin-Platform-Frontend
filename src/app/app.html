@@ -216,6 +216,12 @@
           }
         </div>
         <form class="application-card" novalidate (ngSubmit)="applicationForm.invalid ? showFieldErrors() : advance()" #applicationForm="ngForm">
+          @if (restoredApplicationAttempt() && !submitted()) {
+            <p role="status">{{ text('An application may already have been received. Enter the same details to recover its reference.', 'قد يكون طلبك قد وصل بالفعل. أدخل البيانات نفسها لاستعادة رقمه المرجعي.') }}</p>
+            <button class="button secondary" type="button" [disabled]="busy()" (click)="startAnotherApplication()">
+              {{ text('Use a new application reference', 'ابدأ طلبًا جديدًا') }}
+            </button>
+          }
           @if (submitted()) {
             <div class="receipt" role="status">
               <h2>{{ text('Application received', 'تم استلام الطلب') }}</h2>
@@ -451,6 +457,9 @@
           }
         </form>
 
+        @if (ownerSetupIdentity(); as identity) {
+          <app-merchant-owner-setup [applicationReference]="identity.reference" [phone]="identity.phone" [language]="language()" />
+        }
         <div class="status-help">
           @if (!submitted()) {
             <p>{{ text('Haven’t applied yet?', 'لم تقدّم طلبًا بعد؟') }} <a class="line-link" [href]="path('join')" (click)="$event.preventDefault(); navigate('join')">{{ text('Open a store', 'افتح متجرك') }}</a></p>
