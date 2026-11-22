@@ -380,9 +380,21 @@ async function interact(s, body) {
       }));
       s.openSelect = control.tag === 'select';
       link = control.href;
-      if (s.openSelect) await target.focus();
-      else if (control.tag === 'a') await target.press('Enter');
-      else await target.click({ timeout: 2200 });
+      const preClickPath = new URL(p.url()).pathname;
+      // A freshly rendered screen may not have bound its router listeners yet,
+      // so the first click can be swallowed. Verify the navigation actually
+      // happened and retry before reporting the (unchanged) screen.
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (s.openSelect) await target.focus();
+        else if (control.tag === 'a') await target.press('Enter');
+        else await target.click({ timeout: 2200 });
+        if (s.openSelect || link) break;
+        const moved = await p
+          .waitForURL(url => url.pathname !== preClickPath, { waitUntil: 'commit', timeout: 2500 })
+          .then(() => true)
+          .catch(() => false);
+        if (moved) break;
+      }
       break;
     }
     case 'key':
