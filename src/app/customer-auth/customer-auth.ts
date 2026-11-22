@@ -6,9 +6,9 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 const messages = {
   codeSent: ['If this phone can receive messages, follow the code instructions. The code expires in five minutes.', 'إذا أمكن لهذا الهاتف استقبال الرسائل فاتبع تعليمات الرمز. تنتهي صلاحيته خلال خمس دقائق.'],
-  recoverySent: ['If an eligible account matches, recovery instructions will be sent. This message does not confirm an account exists.', 'إذا وُجد حساب مؤهل مطابق فستُرسل تعليمات الاستعادة. لا تؤكد هذه الرسالة وجود حساب.'],
+  recoverySent: ['If an eligible account matches, you may receive instructions to set or reset your password. This message does not confirm an account exists.', 'إذا طابقت البيانات حسابًا مؤهلًا، فقد تصلك تعليمات لتعيين كلمة المرور أو إعادة تعيينها. لا تؤكد هذه الرسالة وجود حساب.'],
   mismatch: ['The passwords do not match.', 'كلمتا المرور غير متطابقتين.'],
-  reset: ['Your password was reset. Sign in above with your new password.', 'تم تغيير كلمة المرور. سجّل الدخول بكلمة المرور الجديدة.'],
+  reset: ['Your password is ready. Sign in above with your new password.', 'كلمة المرور جاهزة. سجّل الدخول بكلمة المرور الجديدة.'],
   limited: ['Too many attempts. Wait a moment, then try again.', 'أجريت محاولات كثيرة. انتظر قليلًا ثم حاول مرة أخرى.'],
   unavailable: ['We can’t send messages right now. Try again in a few minutes.', 'تعذّر إرسال الرسالة. حاول مرة أخرى بعد قليل.'],
   failed: ['Couldn’t complete this step. Check your details and verification code. You can also request a new code or sign in to your account.', 'تعذّر إكمال هذه الخطوة. راجع البيانات ورمز التحقق. يمكنك طلب رمز جديد أو تسجيل الدخول إلى حسابك الحالي.'],
@@ -91,6 +91,15 @@ export class CustomerAuth {
       });
     }
   }
+
+  useExistingCode(): void {
+    if (this.busy() || this.mode() !== 'recovery' || !this.identity.trim()) return;
+    this.code = '';
+    this.errorKey.set('');
+    this.noticeKey.set('');
+    this.verifying.set(true);
+  }
+
   complete() {
     if (this.busy() || this.rateLimited() || !this.verifying() || this.expired()) return;
     this.errorKey.set('');

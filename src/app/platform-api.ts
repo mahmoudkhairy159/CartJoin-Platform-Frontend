@@ -11,6 +11,13 @@ export interface PlanFeature {
   description: string;
 }
 
+export interface CustomerSessionEntry {
+  id: number;
+  surface: 'storefront' | 'platform';
+  current: boolean;
+  created_at: string;
+}
+
 export interface Plan {
   id: number;
   version: number;
@@ -188,8 +195,20 @@ export class PlatformApi {
       { headers: { Authorization: "Bearer " + token } },
     );
   }
-  logout(token: string) {
-    return this.http.delete("/api/platform/v1/customer/session", {
+  logout(token: string, everywhere = false) {
+    return this.http.delete(everywhere ? "/api/platform/v1/customer/sessions" : "/api/platform/v1/customer/session", {
+      headers: { Authorization: "Bearer " + token },
+    });
+  }
+
+  customerSessions(token: string, page: number) {
+    return this.http.get<Envelope<{ data: CustomerSessionEntry[]; pagination: { current_page: number; last_page: number } }>>(
+      "/api/platform/v1/customer/sessions", { params: { page }, headers: { Authorization: "Bearer " + token } },
+    ).pipe(map((response) => ({ items: response.data.data, pagination: response.data.pagination })));
+  }
+
+  revokeCustomerSession(token: string, id: number) {
+    return this.http.delete<Envelope<{ current: boolean }>>(`/api/platform/v1/customer/sessions/${id}`, {
       headers: { Authorization: "Bearer " + token },
     });
   }

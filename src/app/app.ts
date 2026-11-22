@@ -3,6 +3,7 @@ import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { screenImageSources } from './guides/screen-image-dimensions';
 import { CustomerPurchases } from './discovery/customer-purchases';
 import { CustomerAuth } from './customer-auth/customer-auth';
+import { CustomerGoogleLink } from './customer-auth/customer-google-link';
 import { Discovery } from './discovery/discovery';
 import { FeatureStory } from './features/feature-story';
 import { LiveProduct } from './product-demo/live-product';
@@ -13,11 +14,12 @@ import { Workspace } from './guides/workspace';
 import { Component, computed, signal, inject, HostListener } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
+import { DatePipe } from '@angular/common';
 import type { Subscription } from 'rxjs';
 import type { Pagination } from '@cartjoin/dashboard-core/pagination';
 import pageMeta from './page-meta.json';
 import { indexablePages, publicPageStructuredData } from './page-structured-data.mjs';
-import { type ApplicationPayload, PlatformApi, Plan, CustomerSession } from './platform-api';
+import { type ApplicationPayload, type CustomerSessionEntry, PlatformApi, Plan, CustomerSession } from './platform-api';
 import { PlatformPagination } from './pagination';
 
 type Page = 'home' | 'plans' | 'join' | 'discover' | 'features' | 'status' | 'account' | 'workspace';
@@ -35,7 +37,7 @@ const pages: Page[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [AppImageComponent, SkeletonComponent, FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, PlatformPagination, MerchantOwnerSetup],
+  imports: [AppImageComponent, SkeletonComponent, DatePipe, FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, CustomerGoogleLink, PlatformPagination, MerchantOwnerSetup],
   templateUrl: './app.html',
 })
 export class App {
@@ -159,6 +161,7 @@ export class App {
   password = '';
   readonly customer = signal('');
   readonly authBusy = signal(false);
+  readonly sessionPage = signal<{ items: CustomerSessionEntry[]; pagination: { current_page: number; last_page: number } } | null>(null);
   readonly authError = signal('');
   private readonly storageKey = 'cartjoin.platform.customer';
   private readonly token = signal('');
@@ -288,14 +291,19 @@ export class App {
       error: (e: HttpErrorResponse) => {
         this.authBusy.set(false);
         this.password = '';
-        this.authError.set(
-          e.status === 429
-            ? this.text('Wait a moment before trying again.', 'انتظر قليلًا قبل المحاولة مجددًا.')
-            : this.text(
-                'Unable to sign in. Check your details or use account recovery below.',
-                'تعذّر تسجيل الدخول. تحقق من بياناتك أو استخدم استعادة الحساب أدناه.',
-              ),
-        );
+        if (e.status === 428) {
+          this.authError.set(this.text(
+            'Set a password before signing in. Choose Set or reset password below.',
+            'عيّن كلمة مرور قبل تسجيل الدخول. اختر تعيين أو إعادة تعيين كلمة المرور أدناه.',
+          ));
+        } else if (e.status === 429) {
+          this.authError.set(this.text('Too many sign-in attempts. Wait a moment and try again.', 'أجريت محاولات دخول كثيرة. انتظر قليلًا ثم حاول مرة أخرى.'));
+        } else {
+          this.authError.set(this.text(
+            'Unable to sign in. Check your details or choose Set or reset password below.',
+            'تعذّر تسجيل الدخول. تحقق من بياناتك أو اختر تعيين أو إعادة تعيين كلمة المرور أدناه.',
+          ));
+        }
       },
     });
   }
@@ -311,10 +319,10 @@ export class App {
     this.identity = '';
     this.authError.set('');
   }
-  signOut(): void {
+  signOut(everywhere = false): void {
     if (this.authBusy()) return;
     this.authBusy.set(true);
-    this.api.logout(this.token()).subscribe({
+    this.api.logout(this.token(), everywhere).subscribe({
       next: () => {
         this.clearSession();
         this.authBusy.set(false);
@@ -332,7 +340,42 @@ export class App {
       },
     });
   }
+
+  showCustomerSessions(page = 1): void {
+    if (this.authBusy() || !this.token()) return;
+    this.authBusy.set(true);
+    this.authError.set('');
+    this.api.customerSessions(this.token(), page).subscribe({
+      next: (result) => {
+        this.sessionPage.set(result);
+        this.authBusy.set(false);
+      },
+      error: (error: HttpErrorResponse) => this.sessionActionFailed(error),
+    });
+  }
+
+  revokeCustomerSession(id: number): void {
+    if (this.authBusy() || !this.token()) return;
+    this.authBusy.set(true);
+    this.authError.set('');
+    this.api.revokeCustomerSession(this.token(), id).subscribe({
+      next: (result) => {
+        this.authBusy.set(false);
+        if (result.data.current) this.clearSession();
+        else this.showCustomerSessions();
+      },
+      error: (error: HttpErrorResponse) => this.sessionActionFailed(error),
+    });
+  }
+
+  private sessionActionFailed(error: HttpErrorResponse): void {
+    this.authBusy.set(false);
+    if (error.status === 401) this.clearSession();
+    else this.authError.set(this.text('Couldn’t update your sessions. Try again.', 'تعذّر تحديث جلساتك. حاول مجددًا.'));
+  }
+
   private clearSession(): void {
+    this.sessionPage.set(null);
     this.customer.set('');
     this.token.set('');
     this.authError.set('');

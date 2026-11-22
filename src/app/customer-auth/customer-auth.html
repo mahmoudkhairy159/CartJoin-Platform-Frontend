@@ -1,21 +1,21 @@
 <section class="account-help" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'" [attr.aria-busy]="busy()">
   <div class="intro">
     <h2>{{ t('One shopping account', 'حساب تسوّق واحد') }}</h2>
-    <p>{{ t('Create a customer account, or recover your existing password. Orders and balances stay with the store you bought from.', 'أنشئ حساب عميل أو استعد كلمة مرور حسابك الحالي. تبقى الطلبات والأرصدة لدى متجرها المالك.') }}</p>
+    <p>{{ t('Create a customer account, set your first password or reset it. Orders and balances stay with the store you bought from.', 'أنشئ حساب عميل أو عيّن كلمة مرورك لأول مرة أو أعد تعيينها. تبقى الطلبات والأرصدة لدى المتجر الذي اشتريت منه.') }}</p>
   </div>
   <div class="account-panel card">
     <div class="choices" role="group" [attr.aria-label]="t('Account help', 'مساعدة الحساب')">
       <button type="button" [disabled]="busy()" [attr.aria-pressed]="mode() === 'signup'" (click)="choose('signup')">{{ t('Create an account', 'إنشاء حساب') }}</button>
-      <button type="button" [disabled]="busy()" [attr.aria-pressed]="mode() === 'recovery'" (click)="choose('recovery')">{{ t('Forgot password?', 'نسيت كلمة المرور؟') }}</button>
+      <button type="button" [disabled]="busy()" [attr.aria-pressed]="mode() === 'recovery'" (click)="choose('recovery')">{{ t('Set or reset password', 'تعيين أو إعادة تعيين كلمة المرور') }}</button>
     </div>
     @if (mode()) {
       <form (ngSubmit)="verifying() ? complete() : sendCode()" #helpForm="ngForm">
-        <h3>{{ mode() === 'signup' ? t('Verify your phone', 'تحقق من هاتفك') : t('Recover your account', 'استعادة حسابك') }}</h3>
+        <h3>{{ mode() === 'signup' ? t('Verify your phone', 'تحقق من هاتفك') : t('Set or reset your password', 'عيّن كلمة المرور أو أعد تعيينها') }}</h3>
         <div class="field">
           <label for="customer-help-identity">{{ mode() === 'signup' ? t('Mobile phone with country code', 'رقم الهاتف مع رمز الدولة') : t('Phone or email', 'الهاتف أو البريد الإلكتروني') }}</label>
           <input id="customer-help-identity" name="helpIdentity" [(ngModel)]="identity" [type]="mode() === 'signup' ? 'tel' : 'text'" [autocomplete]="mode() === 'signup' ? 'tel' : 'username'" [disabled]="busy() || verifying()" required [maxlength]="mode() === 'signup' ? 32 : 254" dir="ltr" />
           @if (verifying()) {
-            <p class="field-hint">{{ t('Use the code sent to this contact. Never share it with another person.', 'استخدم الرمز المرسل إلى وسيلة التواصل هذه ولا تشاركه مع أي شخص.') }}</p>
+            <p class="field-hint">{{ t('If you receive a code, enter it below. Never share it with anyone.', 'إذا وصلك رمز، فأدخله أدناه ولا تشاركه مع أي شخص.') }}</p>
           }
         </div>
         @if (verifying()) {
@@ -43,13 +43,18 @@
         <button class="button" type="submit" [disabled]="busy() || rateLimited() || helpForm.invalid || (verifying() ? expired() : seconds() > 0)">
           {{ busy()
             ? (verifying()
-              ? (mode() === 'signup' ? t('Creating your account…', 'جارٍ إنشاء حسابك…') : t('Resetting your password…', 'جارٍ تغيير كلمة المرور…'))
-              : t('Sending the code…', 'جارٍ إرسال الرمز…'))
-            : verifying() ? (mode() === 'signup' ? t('Create customer account', 'إنشاء حساب العميل') : t('Reset password', 'إعادة تعيين كلمة المرور')) : t('Send code', 'إرسال الرمز') }}
+              ? (mode() === 'signup' ? t('Creating your account…', 'جارٍ إنشاء حسابك…') : t('Saving your password…', 'جارٍ حفظ كلمة المرور…'))
+              : t('Requesting a code…', 'جارٍ طلب الرمز…'))
+            : verifying() ? (mode() === 'signup' ? t('Create customer account', 'إنشاء حساب العميل') : t('Save password', 'حفظ كلمة المرور')) : t('Request code', 'طلب رمز') }}
         </button>
+        @if (mode() === 'recovery' && !verifying()) {
+          <button class="text-button" type="button" (click)="useExistingCode()" [disabled]="busy() || helpForm.invalid">
+            {{ t('I already have a code', 'لديّ رمز بالفعل') }}
+          </button>
+        }
         @if (verifying()) {
           <div class="secondary-actions">
-            <button class="text-button" type="button" (click)="sendCode()" [disabled]="busy() || seconds() > 0"><i class="ri-refresh-line" aria-hidden="true"></i>{{ t('Send a new code', 'إرسال رمز جديد') }}</button>
+            <button class="text-button" type="button" (click)="sendCode()" [disabled]="busy() || seconds() > 0"><i class="ri-refresh-line" aria-hidden="true"></i>{{ t('Request a new code', 'طلب رمز جديد') }}</button>
             <button class="text-button" type="button" (click)="choose(mode()!)" [disabled]="busy()">{{ t('Change contact', 'تغيير وسيلة التواصل') }}</button>
           </div>
         }

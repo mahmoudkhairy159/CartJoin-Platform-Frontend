@@ -505,6 +505,34 @@
           <button class="button" type="submit" [disabled]="authBusy() || accountForm.invalid">
             {{ customer() ? text('Sign out', 'تسجيل الخروج') : text('Sign in', 'تسجيل الدخول') }}
           </button>
+          @if (customer()) {
+            <button class="button secondary" type="button" [disabled]="authBusy()" (click)="signOut(true)">
+              {{ text('Sign out everywhere', 'تسجيل الخروج من جميع الأجهزة') }}
+            </button>
+            <button class="button secondary" type="button" [disabled]="authBusy()" (click)="showCustomerSessions()">
+              {{ text('Show signed-in sessions', 'عرض جلسات تسجيل الدخول') }}
+            </button>
+            @if (sessionPage(); as sessions) {
+              <ul>
+                @for (session of sessions.items; track session.id) {
+                  <li>
+                    {{ session.surface === 'platform' ? text('CartJoin platform', 'منصة CartJoin') : text('Storefront', 'واجهة المتجر') }}
+                    · {{ session.created_at | date: 'medium' }}
+                    @if (session.current) { <span>{{ text('This session', 'هذه الجلسة') }}</span> }
+                    <button class="button secondary" type="button" [disabled]="authBusy()" (click)="revokeCustomerSession(session.id)">
+                      {{ text('Sign out', 'تسجيل الخروج') }}
+                    </button>
+                  </li>
+                } @empty { <li>{{ text('There are no tracked sessions.', 'لا توجد جلسات مسجّلة.') }}</li> }
+              </ul>
+              @if (sessions.pagination.last_page > 1) {
+                <button class="button secondary" type="button" [disabled]="authBusy() || sessions.pagination.current_page <= 1"
+                  (click)="showCustomerSessions(sessions.pagination.current_page - 1)">{{ text('Previous', 'السابق') }}</button>
+                <button class="button secondary" type="button" [disabled]="authBusy() || sessions.pagination.current_page >= sessions.pagination.last_page"
+                  (click)="showCustomerSessions(sessions.pagination.current_page + 1)">{{ text('Next', 'التالي') }}</button>
+              }
+            }
+          }
           @if (authError()) {
             <p class="form-error" role="alert">{{ authError() }}</p>
           }
@@ -521,6 +549,7 @@
       <cj-customer-auth [lang]="language()" (registered)="acceptCustomerRegistration($event)" />
     }
     @if (view() === 'account' && customerToken()) {
+      <cj-customer-google-link [lang]="language()" [token]="customerToken()" />
       <div [hidden]="!customer()">
         <cj-customer-purchases [lang]="language()" [token]="customerToken()" />
       </div>
