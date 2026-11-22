@@ -494,8 +494,9 @@
           } @else {
             <h2>{{ text('Sign in to your shopping account', 'ادخل إلى حساب التسوّق') }}</h2>
             <div class="field">
-              <label for="account-identity">{{ text('Phone, username or email', 'الهاتف أو اسم المستخدم أو البريد الإلكتروني') }}</label>
-              <input id="account-identity" name="identity" [(ngModel)]="identity" required maxlength="255" autocomplete="username" />
+              <label for="account-identity">{{ customerLoginLabel() }}</label>
+              <input id="account-identity" name="identity" [(ngModel)]="identity" required maxlength="255" autocomplete="username"
+                [attr.inputmode]="customerAuthCapabilities()?.login_mode === 'phone' ? 'tel' : null" />
             </div>
             <div class="field">
               <label for="account-password">{{ text('Password', 'كلمة المرور') }}</label>
@@ -546,7 +547,7 @@
       </section>
     }
     @if (view() === 'account' && !customer() && !restoringSession()) {
-      <cj-customer-auth [lang]="language()" (registered)="acceptCustomerRegistration($event)" />
+      <cj-customer-auth [lang]="language()" [capabilities]="customerAuthCapabilities()" (registered)="acceptCustomerRegistration($event)" />
     }
     @if (view() === 'account' && customerToken()) {
       <cj-customer-google-link [lang]="language()" [token]="customerToken()" />

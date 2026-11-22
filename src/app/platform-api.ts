@@ -60,6 +60,19 @@ export interface CustomerSession {
   token: string;
   expires_in_minutes: number;
 }
+export interface CustomerAuthCapabilities {
+  login_mode: 'phone' | 'email_or_username' | 'email_or_username_or_phone';
+  recovery_channels: ('email' | 'sms')[];
+  phone_registration_available: boolean;
+  recovery_resend_after_seconds: number;
+}
+
+export const LEGACY_CUSTOMER_AUTH_CAPABILITIES: CustomerAuthCapabilities = {
+  login_mode: 'email_or_username_or_phone',
+  recovery_channels: ['email', 'sms'],
+  phone_registration_available: true,
+  recovery_resend_after_seconds: 60,
+};
 export interface PublicOffer {
   reference: string;
   name: Record<string, string>;
@@ -109,6 +122,11 @@ export interface PlanPageQuery {
 export class PlatformApi {
   private readonly http = inject(HttpClient);
   private readonly referenceCache = inject(ReferenceCache);
+  customerAuthCapabilities() {
+    return this.http.get<Envelope<CustomerAuthCapabilities>>('/api/platform/v1/customer/auth-capabilities').pipe(
+      map((response) => response.data),
+    );
+  }
   registrationChallenge(phone: string, locale: string) {
     return this.http.post<Envelope<{ challenge_id: string; expires_in_seconds: number; resend_after_seconds: number }>>(
       '/api/platform/v1/customer/registration/challenges', { phone }, { headers: { 'Accept-Language': locale } },

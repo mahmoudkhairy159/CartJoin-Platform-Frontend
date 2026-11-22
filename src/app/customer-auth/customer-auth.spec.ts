@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { of, Subject, throwError } from 'rxjs';
 import { CustomerAuth } from './customer-auth';
-import { PlatformApi } from '../platform-api';
+import { LEGACY_CUSTOMER_AUTH_CAPABILITIES, PlatformApi } from '../platform-api';
 
 describe('Central customer signup and recovery', () => {
   function setup(overrides = {}) {
@@ -15,6 +15,7 @@ describe('Central customer signup and recovery', () => {
     };
     TestBed.configureTestingModule({providers:[{provide:PlatformApi,useValue:api}]});
     const fixture = TestBed.createComponent(CustomerAuth);
+    fixture.componentRef.setInput('capabilities', LEGACY_CUSTOMER_AUTH_CAPABILITIES);
     return {fixture, component:fixture.componentInstance, api};
   }
   afterEach(() => vi.useRealTimers());
@@ -68,9 +69,9 @@ describe('Central customer signup and recovery', () => {
     const {component,fixture,api}=setup();
     component.choose('signup');component.identity='+201000000001';component.sendCode();
     component.name='Customer';component.code='123456';component.password='Strong@123';component.confirmation='Different@123';component.complete();
-    expect(component.notice()).toContain('five minutes');expect(component.error()).toContain('do not match');
+    expect(component.notice()).toContain('before it expires');expect(component.error()).toContain('do not match');
     const cooldown=component.seconds();fixture.componentRef.setInput('lang','ar');fixture.detectChanges();
-    expect(component.notice()).toContain('خمس دقائق');expect(component.error()).toContain('غير متطابقتين');
+    expect(component.notice()).toContain('قبل انتهاء صلاحيته');expect(component.error()).toContain('غير متطابقتين');
     expect(component.identity).toBe('+201000000001');expect(component.code).toBe('123456');expect(component.name).toBe('Customer');
     expect(component.verifying()).toBe(true);expect(component.seconds()).toBe(cooldown);expect(api.registrationChallenge).toHaveBeenCalledTimes(1);
     component.confirmation=component.password;component.complete();
@@ -81,7 +82,30 @@ describe('Central customer signup and recovery', () => {
     component.choose('signup');component.identity='+201000000001';component.sendCode();
     fixture.componentRef.setInput('lang','ar');fixture.detectChanges();
     pending.next({data:{challenge_id:'pending-proof',expires_in_seconds:300,resend_after_seconds:60}});
-    expect(component.notice()).toContain('خمس دقائق');expect(component.notice()).not.toContain('five minutes');
+    expect(component.notice()).toContain('قبل انتهاء صلاحيته');expect(component.notice()).not.toContain('before it expires');
     expect(component.verifying()).toBe(true);expect(component.seconds()).toBe(60);expect(api.registrationChallenge).toHaveBeenCalledTimes(1);fixture.destroy();
+  });
+  it('uses the projected recovery cadence and keeps pre-issued codes usable after issuance is disabled', () => {
+    const {component,fixture,api}=setup();
+    fixture.componentRef.setInput('capabilities', {
+      ...LEGACY_CUSTOMER_AUTH_CAPABILITIES,
+      recovery_channels: ['email'],
+      phone_registration_available: false,
+      recovery_resend_after_seconds: 93,
+    });
+    component.choose('signup');
+    expect(component.mode()).toBeNull();
+    component.choose('recovery'); component.identity='+201000000001'; component.sendCode();
+    expect(api.recoverCustomer).not.toHaveBeenCalled();
+    expect(component.error()).toContain('available recovery method');
+    component.identity='customer@example.test'; component.sendCode();
+    expect(api.recoverCustomer).toHaveBeenCalledOnce();
+    expect(component.seconds()).toBe(93);
+
+    fixture.componentRef.setInput('capabilities', { ...LEGACY_CUSTOMER_AUTH_CAPABILITIES, recovery_channels: [] });
+    expect(component.canRequestCode()).toBe(false);
+    component.code='123456';component.password=component.confirmation='Strong@123';component.complete();
+    expect(api.resetCustomerPassword).toHaveBeenCalledOnce();
+    fixture.destroy();
   });
 });

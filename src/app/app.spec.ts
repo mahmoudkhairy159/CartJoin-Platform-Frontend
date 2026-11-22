@@ -1,7 +1,7 @@
 import { TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { App } from './app';
-import { PlatformApi,ApplicationPayload,Plan } from './platform-api';
+import { PlatformApi,ApplicationPayload,Plan,LEGACY_CUSTOMER_AUTH_CAPABILITIES } from './platform-api';
 import type { Paginated } from '@cartjoin/dashboard-core/pagination';
 
 const planPage = (items: Plan[]): Paginated<Plan> => ({ items, pagination: {
@@ -12,11 +12,35 @@ describe('CartJoin public application',()=>{
  const api={
   applicationStatus: vi.fn((_reference: string, _phone: string) => of({data: {status: 2}})),
   login: vi.fn((_identity: string, _password: string) => of({data: {name: 'Demo Customer', token: 'test-session', expires_in_minutes: 20}})),
+  customerAuthCapabilities: vi.fn(() => of(LEGACY_CUSTOMER_AUTH_CAPABILITIES)),
   session: vi.fn((_token: string) => of({data: {name: 'Demo Customer'}})),
   logout: vi.fn((_token: string) => of({})),
   plans:vi.fn(()=>of(planPage([]))),apply:vi.fn((_payload:ApplicationPayload)=>of({data:{reference:'application-reference',status:1}}))};
  beforeEach(()=>{sessionStorage.clear();vi.clearAllMocks();history.replaceState({},'','/en');api.plans.mockClear();api.apply.mockReset();TestBed.configureTestingModule({providers:[{provide:PlatformApi,useValue:api}]});vi.spyOn(window,'scrollTo').mockImplementation(()=>{});});
  afterEach(()=>vi.restoreAllMocks());
+ it('renders phone-only sign-in in the account language from the server capability', () => {
+  api.customerAuthCapabilities.mockReturnValueOnce(of({ ...LEGACY_CUSTOMER_AUTH_CAPABILITIES, login_mode: 'phone' }));
+  history.replaceState({}, '', '/ar/account');
+  const app = TestBed.createComponent(App).componentInstance;
+  expect(app.customerLoginLabel()).toBe('رقم الهاتف مع رمز الدولة');
+  expect(api.customerAuthCapabilities).toHaveBeenCalledOnce();
+ });
+ it('refreshes visible account policy and keeps the last decision when refresh fails', () => {
+  vi.spyOn(document, 'visibilityState', 'get').mockReturnValue('visible');
+  api.customerAuthCapabilities
+    .mockReturnValueOnce(of({ ...LEGACY_CUSTOMER_AUTH_CAPABILITIES, login_mode: 'phone' }))
+    .mockReturnValueOnce(throwError(() => ({ status: 503 })))
+    .mockReturnValueOnce(of(LEGACY_CUSTOMER_AUTH_CAPABILITIES));
+  history.replaceState({}, '', '/en/account');
+  const app = TestBed.createComponent(App).componentInstance;
+  app.refreshVisibleCustomerPolicy();
+  expect(app.customerLoginLabel()).toBe('Mobile phone with country code');
+  app.refreshVisibleCustomerPolicy();
+  expect(app.customerLoginLabel()).toBe('Phone, username or email');
+  app.navigate('features');
+  app.refreshVisibleCustomerPolicy();
+  expect(api.customerAuthCapabilities).toHaveBeenCalledTimes(3);
+ });
  it('retains the Arabic route, direction and selected page across direct navigation',()=>{
   history.replaceState({},'','/ar/plans');const app=TestBed.createComponent(App).componentInstance;expect(app.view()).toBe('plans');expect(app.language()).toBe('ar');expect(document.documentElement.dir).toBe('rtl');expect(api.plans).toHaveBeenCalledOnce();app.switchLanguage();expect(location.pathname).toBe('/en/plans');expect(document.documentElement.dir).toBe('ltr');
  });
@@ -151,7 +175,7 @@ describe('CartJoin public application',()=>{
   restored.navigate('account');
   expect(api.session).toHaveBeenCalledWith('test-session');
   restored.signOut();
-  expect(api.logout).toHaveBeenCalledWith('test-session');
+  expect(api.logout).toHaveBeenCalledWith('test-session', false);
   expect(restored.customer()).toBe('');
   expect(sessionStorage.getItem('cartjoin.platform.customer')).toBeNull();
  });

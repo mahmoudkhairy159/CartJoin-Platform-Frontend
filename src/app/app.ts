@@ -11,7 +11,7 @@ import { MerchantOwnerSetup } from './merchant-owner-setup';
 import { PlanPicker } from './pricing/plan-picker';
 import { Workspace } from './guides/workspace';
 
-import { Component, computed, signal, inject, HostListener } from '@angular/core';
+import { Component, computed, DestroyRef, signal, inject, HostListener } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
@@ -19,7 +19,7 @@ import type { Subscription } from 'rxjs';
 import type { Pagination } from '@cartjoin/dashboard-core/pagination';
 import pageMeta from './page-meta.json';
 import { indexablePages, publicPageStructuredData } from './page-structured-data.mjs';
-import { type ApplicationPayload, type CustomerSessionEntry, PlatformApi, Plan, CustomerSession } from './platform-api';
+import { type ApplicationPayload, type CustomerAuthCapabilities, type CustomerSessionEntry, LEGACY_CUSTOMER_AUTH_CAPABILITIES, PlatformApi, Plan, CustomerSession } from './platform-api';
 import { PlatformPagination } from './pagination';
 
 type Page = 'home' | 'plans' | 'join' | 'discover' | 'features' | 'status' | 'account' | 'workspace';
@@ -163,11 +163,26 @@ export class App {
   readonly authBusy = signal(false);
   readonly sessionPage = signal<{ items: CustomerSessionEntry[]; pagination: { current_page: number; last_page: number } } | null>(null);
   readonly authError = signal('');
+  readonly customerAuthCapabilities = signal<CustomerAuthCapabilities | null>(null);
+  readonly customerLoginLabel = computed(() => {
+    switch (this.customerAuthCapabilities()?.login_mode) {
+      case 'phone': return this.text('Mobile phone with country code', 'رقم الهاتف مع رمز الدولة');
+      case 'email_or_username': return this.text('Username or email', 'اسم المستخدم أو البريد الإلكتروني');
+      case 'email_or_username_or_phone': return this.text('Phone, username or email', 'الهاتف أو اسم المستخدم أو البريد الإلكتروني');
+      default: return this.text('Account sign-in', 'بيانات تسجيل الدخول');
+    }
+  });
+  private customerAuthRequest?: Subscription;
   private readonly storageKey = 'cartjoin.platform.customer';
   private readonly token = signal('');
   readonly customerToken = this.token.asReadonly();
   readonly restoringSession = signal(false);
   constructor() {
+    const authRefreshTimer = window.setInterval(() => this.refreshVisibleCustomerPolicy(), 60_000);
+    inject(DestroyRef).onDestroy(() => {
+      window.clearInterval(authRefreshTimer);
+      this.customerAuthRequest?.unsubscribe();
+    });
     try {
       this.token.set(sessionStorage.getItem(this.storageKey) ?? '');
     } catch {
@@ -561,7 +576,30 @@ export class App {
       this.planRequestKey = undefined;
       this.plansLoading.set(false);
     }
-    if (view === 'account') this.restoreCustomerSession();
+    this.customerAuthRequest?.unsubscribe();
+    if (view === 'account') {
+      this.restoreCustomerSession();
+      this.refreshCustomerPolicy();
+    } else {
+      this.customerAuthCapabilities.set(null);
+    }
+  }
+
+  @HostListener('window:focus')
+  @HostListener('document:visibilitychange')
+  refreshVisibleCustomerPolicy(): void {
+    if (document.visibilityState === 'visible') this.refreshCustomerPolicy();
+  }
+
+  private refreshCustomerPolicy(): void {
+    if (this.view() !== 'account' || (this.customerAuthRequest && !this.customerAuthRequest.closed)) return;
+
+    this.customerAuthRequest = this.api.customerAuthCapabilities().subscribe({
+      next: (capabilities) => this.customerAuthCapabilities.set(capabilities),
+      error: (error: HttpErrorResponse) => {
+        if (error.status === 404) this.customerAuthCapabilities.set(LEGACY_CUSTOMER_AUTH_CAPABILITIES);
+      },
+    });
   }
   planName(plan: Plan): string {
     return plan.translations[this.language()]?.name ?? plan.name;

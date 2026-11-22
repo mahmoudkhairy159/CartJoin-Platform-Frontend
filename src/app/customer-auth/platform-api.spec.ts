@@ -4,6 +4,21 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { PlatformApi } from '../platform-api';
 
 describe('Central customer API contract', () => {
+  it('fetches effective authentication capabilities without retaining a client cache', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const api = TestBed.inject(PlatformApi);
+    const http = TestBed.inject(HttpTestingController);
+    const path = '/api/platform/v1/customer/auth-capabilities';
+    const data = {login_mode:'email_or_username',recovery_channels:['email'],phone_registration_available:false,recovery_resend_after_seconds:60};
+    const result = vi.fn();
+
+    api.customerAuthCapabilities().subscribe(result);
+    http.expectOne(path).flush({data});
+    expect(result).toHaveBeenCalledWith(data);
+    api.customerAuthCapabilities().subscribe();
+    http.expectOne(path).flush({data});
+    http.verify();
+  });
   it('reuses localized plans and bypasses the cache when availability needs rechecking', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     const api = TestBed.inject(PlatformApi);

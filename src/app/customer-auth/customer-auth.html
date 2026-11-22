@@ -5,7 +5,9 @@
   </div>
   <div class="account-panel card">
     <div class="choices" role="group" [attr.aria-label]="t('Account help', 'مساعدة الحساب')">
-      <button type="button" [disabled]="busy()" [attr.aria-pressed]="mode() === 'signup'" (click)="choose('signup')">{{ t('Create an account', 'إنشاء حساب') }}</button>
+      @if (registrationAvailable() || mode() === 'signup') {
+        <button type="button" [disabled]="busy() || !registrationAvailable()" [attr.aria-pressed]="mode() === 'signup'" (click)="choose('signup')">{{ t('Create an account', 'إنشاء حساب') }}</button>
+      }
       <button type="button" [disabled]="busy()" [attr.aria-pressed]="mode() === 'recovery'" (click)="choose('recovery')">{{ t('Set or reset password', 'تعيين أو إعادة تعيين كلمة المرور') }}</button>
     </div>
     @if (mode()) {
@@ -16,6 +18,8 @@
           <input id="customer-help-identity" name="helpIdentity" [(ngModel)]="identity" [type]="mode() === 'signup' ? 'tel' : 'text'" [autocomplete]="mode() === 'signup' ? 'tel' : 'username'" [disabled]="busy() || verifying()" required [maxlength]="mode() === 'signup' ? 32 : 254" dir="ltr" />
           @if (verifying()) {
             <p class="field-hint">{{ t('If you receive a code, enter it below. Never share it with anyone.', 'إذا وصلك رمز، فأدخله أدناه ولا تشاركه مع أي شخص.') }}</p>
+          } @else if (mode() === 'recovery' && recoveryChannelHint()) {
+            <p class="field-hint">{{ recoveryChannelHint() }}</p>
           }
         </div>
         @if (verifying()) {
@@ -40,7 +44,7 @@
           </div>
           @if (expired()) { <p class="form-note" role="status">{{ t('This code has expired. Request a new code below.', 'انتهت صلاحية الرمز. اطلب رمزًا جديدًا أدناه.') }}</p> }
         }
-        <button class="button" type="submit" [disabled]="busy() || rateLimited() || helpForm.invalid || (verifying() ? expired() : seconds() > 0)">
+        <button class="button" type="submit" [disabled]="busy() || rateLimited() || helpForm.invalid || (verifying() ? expired() : !canRequestCode() || seconds() > 0)">
           {{ busy()
             ? (verifying()
               ? (mode() === 'signup' ? t('Creating your account…', 'جارٍ إنشاء حسابك…') : t('Saving your password…', 'جارٍ حفظ كلمة المرور…'))
@@ -54,7 +58,7 @@
         }
         @if (verifying()) {
           <div class="secondary-actions">
-            <button class="text-button" type="button" (click)="sendCode()" [disabled]="busy() || seconds() > 0"><i class="ri-refresh-line" aria-hidden="true"></i>{{ t('Request a new code', 'طلب رمز جديد') }}</button>
+            <button class="text-button" type="button" (click)="sendCode()" [disabled]="busy() || !canRequestCode() || seconds() > 0"><i class="ri-refresh-line" aria-hidden="true"></i>{{ t('Request a new code', 'طلب رمز جديد') }}</button>
             <button class="text-button" type="button" (click)="choose(mode()!)" [disabled]="busy()">{{ t('Change contact', 'تغيير وسيلة التواصل') }}</button>
           </div>
         }
