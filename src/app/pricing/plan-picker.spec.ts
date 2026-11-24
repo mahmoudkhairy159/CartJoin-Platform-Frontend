@@ -68,7 +68,7 @@ describe('annual pricing', () => {
     fixture.detectChanges();
     const link: HTMLAnchorElement = fixture.nativeElement.querySelector('.pick');
     expect(link.getAttribute('href')).toBe('/ar/join?mode=2&plan=19');
-    expect(fixture.nativeElement.querySelector('.entitlements')?.textContent).toContain('المالك');
+    expect(fixture.nativeElement.querySelector('.entitlements')?.textContent).toContain('حسابك');
     const chosen = vi.fn();
     picker.chosen.subscribe(chosen);
     const modified = new MouseEvent('click', {ctrlKey: true, cancelable: true});
@@ -116,6 +116,18 @@ describe('annual pricing', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('.amount strong')?.textContent).toBe('0');
     expect(fixture.nativeElement.querySelector('.pick')).not.toBeNull();
+  });
+
+  it('shows plain seller limits and localized Egyptian currency', () => {
+    const fixture = TestBed.createComponent(PlanPicker);
+    fixture.componentRef.setInput('lang', 'ar');
+    fixture.componentRef.setInput('plans', [{...monthly, max_vendors: 0}]);
+    fixture.detectChanges();
+    const picker = fixture.componentInstance;
+    expect(picker.sellerLimit(0)).toBe('منتجاتك فقط');
+    expect(picker.currencyLabel('EGP')).toBe('ج.م');
+    expect(fixture.nativeElement.querySelector('.entitlements')?.textContent).toContain('منتجاتك فقط');
+    expect(fixture.nativeElement.querySelector('.amount bdi')?.textContent).toBe('ج.م');
   });
 });
 

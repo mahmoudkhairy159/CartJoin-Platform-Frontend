@@ -7,7 +7,7 @@
     </p>
   </div>
 
-  <div class="directory-layout">
+  <div class="directory-layout" [class.directory-empty]="view() === 'stores' && current().phase === 'ready' && !query() && !stores().length">
     <div class="directory-browser">
       <div class="directory-views" role="group" [attr.aria-label]="t('Browse the directory', 'تصفّح الدليل')">
         <button type="button" [attr.aria-pressed]="view() === 'stores'" (click)="select('stores')">
@@ -205,6 +205,9 @@
 
   <div class="merchant-note">
     <h2>{{ t("Thinking of opening your own store?", "تفكّر في فتح متجرك؟") }}</h2>
+    @if (view() === 'stores' && current().phase === 'ready' && !query() && !stores().length) {
+      <a class="button" [href]="'/' + lang() + '/join'">{{ t('Open a store', 'افتح متجرك') }}</a>
+    }
     <a class="line-link" [href]="'/' + lang() + '/plans'"
       >{{ t("Compare store plans", "قارن باقات المتاجر") }} <i class="ri-arrow-right-line" aria-hidden="true"></i
     ></a>

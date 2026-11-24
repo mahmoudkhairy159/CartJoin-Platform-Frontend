@@ -380,6 +380,7 @@ main:focus {
   &.open {
     display: flex;
   }
+  .mobile-theme { justify-content: start; }
   a {
     display: inline-flex;
     align-items: center;
@@ -435,20 +436,14 @@ main:focus {
   display: inline-flex;
   gap: var(--cj-space-2);
 }
-.site-header:has(.site-nav.open) .header-actions > a:not(.button) {
-  display: inline-flex;
-}
 @include site.cj-down(sm) {
-  .header-actions .button.small {
-    display: none;
-  }
-  .site-header:has(.site-nav.open) .header-actions .button.small {
-    display: inline-flex;
-  }
-  .site-header:has(.site-nav.open) .header-actions {
-    flex-wrap: wrap;
-  }
+  .header-theme { display: none; }
+  .site-header { column-gap: var(--cj-space-2); }
+  .header-actions .button.small { padding-inline: var(--cj-space-2); }
+  .menu-toggle { font-size: 0; gap: 0; }
+  .menu-toggle i { font-size: var(--cj-text-md); }
 }
+@media (min-width: 480px) { .site-nav .mobile-theme { display: none; } }
 @include site.cj-up(lg) {
   .site-nav {
     display: flex;
@@ -474,6 +469,7 @@ main:focus {
   .menu-toggle {
     display: none;
   }
+  .site-nav .mobile-nav-link { display: none; }
 }
 
 /* ---------- Sections ---------- */
@@ -534,6 +530,22 @@ main:focus {
   align-items: center;
   gap: var(--cj-space-3) var(--cj-space-6);
 }
+.cover .cover-copy > .cover-note { margin-block: var(--cj-space-4) 0; color: var(--cj-muted); font-size: var(--cj-text-sm); }
+.home-steps, .home-models, .home-faq { @include site.wrap; padding-block: var(--cj-space-12); }
+.home-steps h2, .home-models h2, .home-faq h2 { @include site.display(lg); margin-block: 0 var(--cj-space-6); }
+.home-steps ol { display: grid; gap: var(--cj-space-6); padding-inline-start: var(--cj-space-8); margin-block: 0 var(--cj-space-8); }
+.home-steps li { padding-inline-start: var(--cj-space-2); }
+.home-steps li::marker { color: var(--cj-muted); font-weight: var(--cj-weight-medium); }
+@include site.cj-up(md) { .home-steps ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cj-space-12); } }
+.home-faq .feature-folds p { margin-block-end: var(--cj-space-5); max-inline-size: 60ch; }
+.home-steps h3, .home-models h3 { @include site.display(md); margin: 0; }
+.home-steps p, .home-models p { color: var(--cj-text); line-height: var(--cj-leading-relaxed); }
+.model-columns { display: grid; gap: var(--cj-space-8); }
+.model-columns > div { border-block-start: 1px solid var(--cj-hairline); padding-block-start: var(--cj-space-5); }
+@include site.cj-up(md) { .model-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.home-faq .feature-folds { max-inline-size: 72ch; }
+.quiet-note { color: var(--cj-muted); font-size: var(--cj-text-sm); }
+.review-note { margin-block: var(--cj-space-6) 0; padding-block-start: var(--cj-space-4); border-block-start: 1px solid var(--cj-hairline); max-inline-size: 48ch; line-height: var(--cj-leading-relaxed); }
 /* The hero enters once on load. */
 @media (prefers-reduced-motion: no-preference) {
   .cover-copy {
@@ -707,14 +719,9 @@ main:focus {
   }
   .plan-selection {
     margin-block: 0 var(--cj-space-6);
-    padding: var(--cj-space-3) var(--cj-space-4);
-    border-radius: var(--cj-radius-sm);
-    background: var(--cj-accent-soft);
-    color: var(--cj-text);
-    font-size: var(--cj-text-md);
-    strong {
-      color: var(--cj-ink);
-    }
+    color: var(--cj-muted);
+    font-size: var(--cj-text-sm);
+    strong { color: var(--cj-text); font-weight: var(--cj-weight-medium); }
   }
 }
 .steps {
@@ -824,9 +831,11 @@ main:focus {
     margin: 0;
   }
   nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 var(--cj-space-6);
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--cj-space-6);
+    > div { display: grid; justify-items: start; align-content: start; }
+    h2 { margin: 0 0 var(--cj-space-2); color: var(--cj-ink); font-size: var(--cj-text-md); }
     a {
       display: inline-flex;
       align-items: center;
@@ -841,8 +850,9 @@ main:focus {
     }
   }
   @include site.cj-up(lg) {
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+    p { grid-column: 1 / -1; }
   }
 }
 

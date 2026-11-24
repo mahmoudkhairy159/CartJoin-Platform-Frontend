@@ -821,4 +821,9 @@ export class App {
     this.loadRouteData();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
+  openMode(mode: 1 | 2): void {
+    this.updateChoice(mode, null);
+    this.navigate('join');
+    history.replaceState({}, '', this.path('join') + '?mode=' + mode);
+  }
 }

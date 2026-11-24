@@ -147,6 +147,12 @@ export class PlanPicker {
   price(plan: Plan): string {
     return this.amount(this.minorUnits(plan), this.minorDigits(plan.currency_code));
   }
+  currencyLabel(code: string): string {
+    return this.lang() === 'ar' && code === 'EGP' ? 'ج.م' : code;
+  }
+  sellerLimit(count: number | null): string {
+    return count === 0 ? this.t('Your products only', 'منتجاتك فقط') : this.limit(count);
+  }
 
   monthlyEquivalent(plan: Plan): string {
     return this.amount(Math.round(this.minorUnits(plan) / 12), this.minorDigits(plan.currency_code));

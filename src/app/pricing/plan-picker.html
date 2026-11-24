@@ -13,7 +13,7 @@
           >{{ t('Currency', 'العملة') }}
           <select [value]="activeCurrency()" (change)="currency.set($any($event.target).value)">
             @for (c of currencies(); track c) {
-              <option [value]="c">{{ c }}</option>
+              <option [value]="c">{{ currencyLabel(c) }}</option>
             }
           </select></label
         >
@@ -72,7 +72,7 @@
                 : t('Independent store', 'متجر مستقل')
             }}</span>
             @if (p.trial_days > 0) {
-              <span class="badge trial"
+              <span class="trial-note"
                 >{{ t('Free trial', 'تجربة مجانية') }} · {{ trialDuration(p.trial_days) }}</span
               >
             }
@@ -94,7 +94,7 @@
           </p>
           <div class="amount">
             <strong>{{ price(p) }}</strong
-            ><bdi>{{ p.currency_code }}</bdi>
+            ><bdi>{{ currencyLabel(p.currency_code) }}</bdi>
           </div>
           <div class="period">
             {{ p.billing_cycle === 1 ? t('Billed monthly', 'تُفوتر شهريًا') : t('Billed annually', 'تُفوتر سنويًا') }}
@@ -102,27 +102,27 @@
           @if (p.billing_cycle === 2) {
             <div class="period equivalent">
               {{ t('Equivalent to', 'ما يعادل') }}
-              <bdi>{{ monthlyEquivalent(p) }} {{ p.currency_code }}</bdi>
+              <bdi>{{ monthlyEquivalent(p) }} {{ currencyLabel(p.currency_code) }}</bdi>
               {{ t('per month', 'شهريًا') }}
             </div>
             @if (annualSavings(card); as savings) {
               <div class="period">
-                {{ t('Save', 'وفّر') }} <bdi>{{ savings }} {{ p.currency_code }}</bdi>
+                {{ t('Save', 'وفّر') }} <bdi>{{ savings }} {{ currencyLabel(p.currency_code) }}</bdi>
                 {{ t('compared with 12 monthly payments', 'مقارنةً بـ١٢ دفعة شهرية') }}
               </div>
             }
           }
           <ul class="entitlements" [attr.aria-label]="t('Plan limits', 'حدود الباقة')">
             <li><span>{{ t('Products', 'المنتجات') }}</span><strong>{{ limit(p.max_products) }}</strong></li>
-            <li><span>{{ t('Team members, including owner', 'أعضاء الفريق، بمن فيهم المالك') }}</span><strong>{{ limit(p.max_staff) }}</strong></li>
+            <li><span>{{ t('Team accounts (including you)', 'حسابات الفريق (بما في ذلك حسابك)') }}</span><strong>{{ limit(p.max_staff) }}</strong></li>
             @if (p.max_branches !== undefined) {
-              <li><span>{{ t('Active branches', 'الفروع النشطة') }}</span><strong>{{ limit(p.max_branches) }}</strong></li>
+              <li><span>{{ t('Branches', 'الفروع') }}</span><strong>{{ limit(p.max_branches) }}</strong></li>
             }
             @if (p.max_orders !== undefined) {
-              <li><span>{{ t('Orders per billing period', 'الطلبات في كل فترة فوترة') }}</span><strong>{{ limit(p.max_orders) }}</strong></li>
+              <li><span>{{ t('Orders', 'الطلبات') }}</span><strong>{{ limit(p.max_orders) }}</strong></li>
             }
-            <li><span>{{ t('Approved sellers', 'البائعون المعتمدون') }}</span><strong>{{ limit(p.max_vendors) }}</strong></li>
-            <li><span>{{ t('Billing grace period', 'مهلة الفوترة') }}</span><strong>{{ trialDuration(p.grace_days) }}</strong></li>
+            <li><span>{{ t('Other sellers in your marketplace', 'بائعون آخرون في سوقك') }}</span><strong>{{ sellerLimit(p.max_vendors) }}</strong></li>
+            <li><span>{{ t('Extra days to pay a late invoice', 'أيام إضافية لسداد فاتورة متأخرة') }}</span><strong>{{ trialDuration(p.grace_days) }}</strong></li>
           </ul>
           <a class="pick button" [href]="applicationUrl(p)" (click)="choose($event, p)">
             {{ applicationLabel(p) }} <i class="ri-arrow-right-line" aria-hidden="true"></i>

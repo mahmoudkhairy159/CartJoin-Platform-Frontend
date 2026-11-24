@@ -24,31 +24,27 @@
     <a [attr.aria-current]="view() === 'workspace' ? 'page' : null" [href]="demo('guides')">{{
       text('Product tours', 'جولات المنتج')
     }}</a>
-    <a
+    <a class="mobile-nav-link"
       [attr.aria-current]="view() === 'discover' ? 'page' : null"
       [href]="path('discover')"
       (click)="$event.preventDefault(); navigate('discover')"
       >{{ text('Explore stores', 'اكتشف المتاجر') }}</a
     >
-    <a
+    <a class="mobile-nav-link"
       [attr.aria-current]="view() === 'status' ? 'page' : null"
       [href]="path('status')"
       (click)="$event.preventDefault(); navigate('status')"
       >{{ text('Track application', 'متابعة طلب فتح متجر') }}</a
     >
+    <a class="mobile-nav-link" [attr.aria-current]="view() === 'account' ? 'page' : null" [href]="path('account')" (click)="$event.preventDefault(); navigate('account')">{{ customerToken() ? text('My account', 'حسابي') : text('Customer sign in', 'تسجيل دخول العملاء') }}</a>
+    <button class="icon-button mobile-theme" type="button" [attr.aria-pressed]="darkTheme()" [attr.aria-label]="text('Dark theme', 'المظهر الداكن')" (click)="toggleTheme()"><i [class]="darkTheme() ? 'ri-sun-line' : 'ri-moon-line'" aria-hidden="true"></i>{{ text('Theme', 'المظهر') }}</button>
   </nav>
   <div class="header-actions">
-    <a
-      [attr.aria-current]="view() === 'account' ? 'page' : null"
-      [href]="path('account')"
-      (click)="$event.preventDefault(); navigate('account')"
-      >{{ customerToken() ? text('My account', 'حسابي') : text('Customer sign in', 'تسجيل دخول العملاء') }}</a
-    >
     <button class="icon-button language" type="button" (click)="switchLanguage()" [attr.lang]="arabic() ? 'en' : 'ar'">
       {{ text('العربية', 'English') }}
     </button>
     <button
-      class="icon-button"
+      class="icon-button header-theme"
       type="button"
       [attr.aria-pressed]="darkTheme()"
       [attr.aria-label]="text('Dark theme', 'المظهر الداكن')"
@@ -90,15 +86,21 @@
             }}
           </p>
           <div class="cover-actions">
-            <a class="button" [href]="demo('catalog')"
-              >{{ text('Try the merchant dashboard', 'جرّب لوحة التاجر') }}
-              <i class="ri-arrow-right-line" aria-hidden="true"></i></a
-            ><a class="line-link" href="#home-pricing" (click)="$event.preventDefault(); pricing.scrollIntoView()">{{
-              text('Compare plans', 'قارن الباقات')
-            }}</a>
+            <a class="button" [href]="path('join')" (click)="$event.preventDefault(); navigate('join')">{{ text('Open a store', 'افتح متجرك') }}</a>
+            <a class="line-link" [href]="demo('catalog')">{{ text('Try the demo first', 'جرّب العرض أولًا') }}</a>
           </div>
+          <p class="cover-note">{{ text('Free for 14 days. Applying doesn’t start a paid subscription.', 'تجربة مجانية لمدة ١٤ يومًا. تقديم الطلب لا يبدأ اشتراكًا مدفوعًا.') }}</p>
         </div>
         <cj-live-product [lang]="language()" />
+      </section>
+      <section class="home-steps" aria-labelledby="home-steps-title">
+        <h2 id="home-steps-title">{{ text('How it works', 'كيف تبدأ؟') }}</h2>
+        <ol>
+          <li><h3>{{ text('Tell us about your business', 'أخبرنا عن نشاطك') }}</h3><p>{{ text('Start with four fields. No payment details are needed.', 'ابدأ بأربعة حقول. لا حاجة إلى بيانات الدفع.') }}</p></li>
+          <li><h3>{{ text('We review your application', 'نراجع طلبك') }}</h3><p>{{ text('You get a reference number to track the review.', 'تحصل على رقم مرجعي لمتابعة المراجعة.') }}</p></li>
+          <li><h3>{{ text('Your store opens with a 14-day free trial', 'يُفتح متجرك بتجربة مجانية لمدة ١٤ يومًا') }}</h3><p>{{ text('Add products and start selling.', 'أضف منتجاتك وابدأ البيع.') }}</p></li>
+        </ol>
+        <a class="button" [href]="path('join')" (click)="$event.preventDefault(); navigate('join')">{{ text('Open a store', 'افتح متجرك') }}</a>
       </section>
       <section class="home-spread">
         <div>
@@ -129,7 +131,7 @@
             alt=""
         /></a>
         <div>
-          <h2>{{ text('Let customers shop in their language.', 'دع عملاءك يتسوّقون بلغتهم.') }}</h2>
+          <h2>{{ text('Let customers shop in their language', 'دع عملاءك يتسوّقون بلغتهم') }}</h2>
           <p>
             {{
               text(
@@ -142,6 +144,13 @@
             >{{ text('Browse the sample store', 'تصفّح المتجر التجريبي') }}
             <i class="ri-arrow-right-line" aria-hidden="true"></i></a
           >
+        </div>
+      </section>
+      <section class="home-models" aria-labelledby="home-models-title">
+        <h2 id="home-models-title">{{ text('Store or marketplace?', 'متجر أم سوق إلكتروني؟') }}</h2>
+        <div class="model-columns">
+          <div><h3>{{ text('Your team', 'فريقك') }}</h3><p>{{ text('Sell your own products under your name. For example, your team manages the catalog, stock and customer orders.', 'بِع منتجاتك باسمك. مثلًا، يدير فريقك المنتجات والمخزون وطلبات العملاء.') }}</p><a class="line-link" [href]="path('join') + '?mode=1'" (click)="$event.preventDefault(); openMode(1)">{{ text('Open a store', 'افتح متجرك') }}</a></div>
+          <div><h3>{{ text('Your team and independent sellers', 'فريقك وبائعون مستقلون') }}</h3><p>{{ text('Invite other sellers into your marketplace. For example, each seller handles their own orders and sees their earnings after commission.', 'ادعُ بائعين آخرين إلى سوقك. مثلًا، يتابع كل بائع طلباته ويراجع مستحقاته بعد خصم العمولة.') }}</p><a class="line-link" [href]="path('join') + '?mode=2'" (click)="$event.preventDefault(); openMode(2)">{{ text('Open a marketplace', 'افتح سوقك') }}</a></div>
         </div>
       </section>
       <section class="home-price" id="home-pricing" #pricing>
@@ -163,10 +172,20 @@
         <cj-pagination [pagination]="planPagination()" [loading]="plansLoading()" [lang]="language()"
           [label]="text('Plan pages', 'صفحات الباقات')" (pageChange)="loadPlans(false, $event)" />
       </section>
+      <section class="home-faq" aria-labelledby="home-faq-title">
+        <h2 id="home-faq-title">{{ text('Common questions', 'أسئلة شائعة') }}</h2>
+        <div class="feature-folds">
+          <details name="faq"><summary>{{ text('Do I pay when I apply?', 'هل أدفع عند تقديم الطلب؟') }}<i class="ri-arrow-down-s-line" aria-hidden="true"></i></summary><p>{{ text('No. Submitting an application does not start a paid subscription.', 'لا. تقديم الطلب لا يبدأ اشتراكًا مدفوعًا.') }}</p></details>
+          <details name="faq"><summary>{{ text('What happens after I apply?', 'ماذا يحدث بعد تقديم الطلب؟') }}<i class="ri-arrow-down-s-line" aria-hidden="true"></i></summary><p>{{ text('You get a reference number to track the review of your application.', 'تحصل على رقم مرجعي لمتابعة مراجعة طلبك.') }}</p></details>
+          <details name="faq"><summary>{{ text('What happens when the trial ends?', 'ماذا يحدث عند انتهاء التجربة؟') }}<i class="ri-arrow-down-s-line" aria-hidden="true"></i></summary><p>{{ text('The trial ends without a charge. New sales pause until you choose a paid plan.', 'تنتهي التجربة دون خصم، وتتوقف المبيعات الجديدة حتى تختار باقة مدفوعة.') }}</p></details>
+          <details name="faq"><summary>{{ text('Are payment fees and seller commissions included in the plan price?', 'هل يشمل سعر الباقة رسوم الدفع وعمولات البائعين؟') }}<i class="ri-arrow-down-s-line" aria-hidden="true"></i></summary><p>{{ text('Payment fees and seller commissions are set separately.', 'تُحدَّد رسوم الدفع وعمولات البائعين بشكل منفصل.') }}</p></details>
+          <details name="faq"><summary>{{ text('Can customers shop in Arabic and English?', 'هل يمكن للعملاء التسوق بالعربية والإنجليزية؟') }}<i class="ri-arrow-down-s-line" aria-hidden="true"></i></summary><p>{{ text('Yes. Stores support shopping in Arabic and English.', 'نعم. تدعم المتاجر التسوق بالعربية والإنجليزية.') }}</p></details>
+        </div>
+      </section>
     }
     @if (view() === 'plans') {
       <section class="pricing-page">
-        <h1>{{ text('A plan for your store.', 'باقة تناسب متجرك.') }}</h1>
+        <h1>{{ text('A plan for your store', 'باقة تناسب متجرك') }}</h1>
         <p>
           {{
             text(
@@ -224,6 +243,7 @@
                 <li [attr.aria-current]="step() === $index + 1 ? 'step' : null">{{ label }}</li>
               }
             </ol>
+            <p class="quiet-note">{{ text('Four fields to start. No payment details.', 'أربعة حقول للبدء. لا حاجة إلى بيانات الدفع.') }}</p>
           }
         </div>
         <form class="application-card" novalidate (ngSubmit)="applicationForm.invalid ? showFieldErrors() : advance()" #applicationForm="ngForm">
@@ -387,10 +407,11 @@
                   } @else if (selectedPlan) {
                     {{ canRetryApplication() ? text('Originally selected plan', 'الباقة المختارة في الطلب الأصلي') : text('Confirming your selected plan…', 'جارٍ التحقق من الباقة التي اخترتها…') }}
                   } @else {
-                    {{ text('Help me choose', 'ساعدني على الاختيار') }}
+                    {{ text('Not chosen yet. We’ll help you pick one', 'لم تُحدَّد بعد. سنساعدك على الاختيار') }}
                   }
                 </dd>
               </dl>
+              <p class="quiet-note review-note">{{ text('You’ll get a reference number to track your application on the status page. There is no charge when you apply.', 'ستحصل على رقم مرجعي لمتابعة طلبك في صفحة الحالة. لا تُفرض أي رسوم عند تقديم الطلب.') }}</p>
             }
             @if (planError() && selectedPlan && !canRetryApplication()) {
               <p class="form-note" role="alert">{{ text('We couldn’t confirm the current terms for this plan.', 'تعذّر التحقق من السعر الحالي لهذه الباقة.') }}
@@ -629,11 +650,19 @@
     ><img appImage width="32" height="32" src="/cartjoin-mark.svg" alt="" />CartJoin</a
   >
   <nav [attr.aria-label]="text('Footer', 'روابط الموقع')">
-    <a [href]="path('features')" (click)="$event.preventDefault(); navigate('features')">{{ text('Features', 'المزايا') }}</a>
-    <a [href]="path('plans')" (click)="$event.preventDefault(); navigate('plans')">{{ text('Pricing', 'الأسعار') }}</a>
-    <a [href]="demo('guides')">{{ text('Product tours', 'جولات المنتج') }}</a>
-    <a [href]="path('discover')" (click)="$event.preventDefault(); navigate('discover')">{{ text('Explore stores', 'اكتشف المتاجر') }}</a>
-    <a [href]="path('status')" (click)="$event.preventDefault(); navigate('status')">{{ text('Track application', 'متابعة طلب فتح متجر') }}</a>
+    <div><h2>{{ text('Product', 'المنتج') }}</h2>
+      <a [href]="path('features')" (click)="$event.preventDefault(); navigate('features')">{{ text('Features', 'المزايا') }}</a>
+      <a [href]="path('plans')" (click)="$event.preventDefault(); navigate('plans')">{{ text('Pricing', 'الأسعار') }}</a>
+      <a [href]="demo('guides')">{{ text('Product tours', 'جولات المنتج') }}</a>
+      <a [href]="path('discover')" (click)="$event.preventDefault(); navigate('discover')">{{ text('Explore stores', 'اكتشف المتاجر') }}</a>
+    </div>
+    <div><h2>{{ text('Your store', 'متجرك') }}</h2>
+      <a [href]="path('join')" (click)="$event.preventDefault(); navigate('join')">{{ text('Open a store', 'افتح متجرك') }}</a>
+      <a [href]="path('status')" (click)="$event.preventDefault(); navigate('status')">{{ text('Track application', 'متابعة طلب فتح متجر') }}</a>
+    </div>
+    <div><h2>{{ text('Shoppers', 'المتسوقون') }}</h2>
+      <a [href]="path('account')" (click)="$event.preventDefault(); navigate('account')">{{ customerToken() ? text('My account', 'حسابي') : text('Customer sign in', 'تسجيل دخول العملاء') }}</a>
+    </div>
   </nav>
   <p>{{ text('Product tours use sample data.', 'تستخدم جولات المنتج بيانات تجريبية.') }}</p>
 </footer>

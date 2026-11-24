@@ -55,6 +55,8 @@ h1 {
     gap: var(--cj-space-16);
   }
 }
+.directory-empty .sample-shop { order: -1; }
+.directory-empty { @include site.cj-up(md) { grid-template-columns: minmax(250px, 0.85fr) minmax(0, 1.55fr); } }
 
 /* Tabs: same selected style as the header nav (inset 2px gold underline, ink text). */
 .directory-views {

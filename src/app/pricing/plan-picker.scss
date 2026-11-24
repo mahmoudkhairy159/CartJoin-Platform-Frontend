@@ -121,10 +121,7 @@
   font-weight: var(--cj-weight-medium);
 }
 
-.badge.trial {
-  background: var(--cj-accent-soft);
-  color: var(--cj-accent-text);
-}
+.trial-note { color: var(--cj-muted); font-size: var(--cj-text-sm); }
 
 .badge.test {
   justify-self: start;

@@ -47,6 +47,16 @@ describe('CartJoin public application',()=>{
  it('retains the Arabic route, direction and selected page across direct navigation',()=>{
   history.replaceState({},'','/ar/plans');const app=TestBed.createComponent(App).componentInstance;expect(app.view()).toBe('plans');expect(app.language()).toBe('ar');expect(document.documentElement.dir).toBe('rtl');expect(api.plans).toHaveBeenCalledOnce();app.switchLanguage();expect(location.pathname).toBe('/en/plans');expect(document.documentElement.dir).toBe('ltr');
  });
+ it('opens each store mode with the matching application query', () => {
+  const app = TestBed.createComponent(App).componentInstance;
+  app.openMode(2);
+  expect(app.view()).toBe('join');
+  expect(app.mode).toBe(2);
+  expect(location.pathname + location.search).toBe('/en/join?mode=2');
+  app.openMode(1);
+  expect(app.mode).toBe(1);
+  expect(location.pathname + location.search).toBe('/en/join?mode=1');
+ });
  it('restores the chosen published plan and store type when the application opens in another tab or language', () => {
   const yearly: Plan = {
     id: 28, version: 1, name: 'Market', description: null,
