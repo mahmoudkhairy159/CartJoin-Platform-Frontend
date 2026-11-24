@@ -1,8 +1,8 @@
 const stamp = '2026-11-18T10:00:00Z';
 const seeds = [
-  [18, 'stoneware-bowl', 'Stoneware tea bowl', 'وعاء شاي خزفي', 'CDR-018', 250, 18],
-  [24, 'linen-napkins', 'Linen napkins', 'مناديل كتانية', 'CDR-024', 340, 12],
-  [31, 'wooden-spoon', 'Wooden spoon', 'ملعقة خشبية', 'CDR-031', 180, 26]
+  [18, 'beauty-electric-heater-1800w-mvr-1800bl', 'Beauty Electric Heater 1800W MVR-1800 BL', 'دفاية كهربائية بيورتي 1800 وات موديل MVR-1800 BL', 'SHOWCASE-HEAT-MVR1800', 3160, 18],
+  [24, 'luxsell-fan-heater-2000w-lx-6331', 'Luxsell Fan Heater 2000W LX-6331', 'دفاية كهربائية مروحة لوكسيل 2000 وات موديل LX-6331', 'SHOWCASE-FAN-LX6331', 955, 12],
+  [31, 'italian-mdf-bedroom-4-pieces-gray', 'Italian MDF 4-Piece Bedroom Set — Gray', 'غرفة نوم MDF إيطالي 4 قطع رمادي', 'SHOWCASE-BEDROOM-4P', 40676, 26]
 ];
 const dec = (n) => Number(n).toFixed(2);
 function model(lang) {
@@ -62,8 +62,8 @@ function model(lang) {
   const categories = [
     {
       id: 3,
-      name: t('Tableware', 'أدوات المائدة'),
-      slug: 'tableware',
+      name: t('Home Appliances', 'أجهزة كهربائية'),
+      slug: 'home-appliances',
       pivot: { is_primary: 1 },
       primary: true,
       is_active: 1,
@@ -82,10 +82,10 @@ function model(lang) {
   const products = seeds.map(([id, slug, en, ar, sku, price, stock], index) => {
     const name = t(en, ar);
     const description = t(
-      'An everyday object from Cedar Studio.',
-      'قطعة للاستخدام اليومي من متجر سِدر.'
+      'Home appliances and furniture from Cedar Studio.',
+      'أجهزة كهربائية وأثاث منزلي من متجر سِدر.'
     );
-    const image = '/guest-media/' + ['tea-bowl.webp', 'linen-napkin.webp', 'wooden-spoon.svg'][index];
+    const image = '/guest-media/' + ['electric-heater.webp', 'fan-heater.webp', 'bedroom-set.webp'][index];
     const variant = {
       id: 100 + id,
       sku,

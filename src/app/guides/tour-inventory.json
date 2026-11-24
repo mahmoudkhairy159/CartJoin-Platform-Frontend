@@ -22,8 +22,8 @@
     "groupAr": "الكتالوج",
     "path": "/products",
     "area": "products",
-    "description": "Find CDR-018 in the product list and open the stoneware tea bowl.",
-    "descriptionAr": "ابحث عن CDR-018 في قائمة المنتجات، ثم افتح وعاء الشاي الخزفي.",
+    "description": "Find SHOWCASE-HEAT-MVR1800 in the product list and open the Beauty electric heater.",
+    "descriptionAr": "ابحث عن SHOWCASE-HEAT-MVR1800 في قائمة المنتجات، ثم افتح دفاية بيورتي الكهربائية.",
     "clipDetail": {
       "en": {
         "image": "/tour-media/en/tenant-products-detail.webp",
@@ -37,7 +37,7 @@
       },
       "ar": {
         "image": "/tour-media/ar/tenant-products-detail.webp",
-        "caption": "في «نظرة عامة»، راجع اسم البائع ورمز المنتج بجوار صورة الوعاء.",
+        "caption": "في «نظرة عامة»، راجع اسم البائع ورمز المنتج بجوار صورة المنتج.",
         "focus": [
           2,
           52,
@@ -181,7 +181,7 @@
     "clipDetail": {
       "en": {
         "image": "/tour-media/en/tenant-orders-detail.webp",
-        "caption": "The customer paid for one tea bowl. The order still shows “Not shipped”.",
+        "caption": "The customer paid for one electric heater. The order still shows “Not shipped”.",
         "focus": [
           20,
           17,
@@ -191,7 +191,7 @@
       },
       "ar": {
         "image": "/tour-media/ar/tenant-orders-detail.webp",
-        "caption": "دفع العميل ثمن وعاء شاي واحد. تُظهر حالة الشحن أن الطلب لم يُشحن بعد.",
+        "caption": "دفع العميل ثمن دفاية كهربائية واحدة. تُظهر حالة الشحن أن الطلب لم يُشحن بعد.",
         "focus": [
           53,
           17,
@@ -2784,12 +2784,12 @@
     "groupAr": "التسوق",
     "path": "/shop",
     "area": "search",
-    "description": "Open the stoneware tea bowl in the catalog to see its price and choose a quantity.",
-    "descriptionAr": "افتح وعاء الشاي الخزفي في الكتالوج لمعرفة سعره واختيار الكمية.",
+    "description": "Open the Beauty electric heater in the catalog to see its price and choose a quantity.",
+    "descriptionAr": "افتح دفاية بيورتي الكهربائية في الكتالوج لمعرفة سعرها واختيار الكمية.",
     "clipDetail": {
       "en": {
         "image": "/tour-screens/user-product-slug-native-en.webp",
-        "caption": "One bowl costs EGP 250. Choose the quantity, then select Add to cart.",
+        "caption": "One heater costs EGP 3,160. Choose the quantity, then select Add to cart.",
         "focus": [
           54,
           34,
@@ -2799,7 +2799,7 @@
       },
       "ar": {
         "image": "/tour-screens/user-product-slug-native-ar.webp",
-        "caption": "سعر الوعاء ٢٥٠ جنيهًا. اختر الكمية، ثم اضغط على «أضف إلى السلة».",
+        "caption": "سعر الدفاية ٣٬١٦٠ جنيهًا. اختر الكمية، ثم اضغط على «أضف إلى السلة».",
         "focus": [
           3,
           34,

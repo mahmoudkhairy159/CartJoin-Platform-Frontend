@@ -138,8 +138,8 @@ function tenantCatalog(m) {
     translations: { en: { name: en }, ar: { name: ar } }
   });
   const groups = [
-    { ...dated, id: 1, ...named('Ceramics', 'الخزف'), sort_order: 1, attributes_count: 1 },
-    { ...dated, id: 2, ...named('Textiles', 'المنسوجات'), sort_order: 2, attributes_count: 2 }
+    { ...dated, id: 1, ...named('Heating', 'التدفئة'), sort_order: 1, attributes_count: 1 },
+    { ...dated, id: 2, ...named('Furniture', 'الأثاث'), sort_order: 2, attributes_count: 2 }
   ];
   function attribute(id, group, en, ar, type, filterable, required, options) {
     const typeLabels = { 1: t('Select', 'قائمة اختيار'), 3: t('Color', 'لون') };
@@ -184,7 +184,7 @@ function tenantCatalog(m) {
   const root = {
     ...m.categories[0],
     ...dated,
-    ...named('Tableware', 'أدوات المائدة'),
+    ...named('Home Appliances', 'أجهزة كهربائية'),
     sort_order: 1,
     parent: null,
     image_url: null,
@@ -194,8 +194,8 @@ function tenantCatalog(m) {
   const child = {
     ...dated,
     id: 9,
-    ...named('Serving bowls', 'أوعية التقديم'),
-    slug: 'serving-bowls',
+    ...named('Room Heaters', 'الدفايات'),
+    slug: 'room-heaters',
     sort_order: 1,
     parent_id: root.id,
     parent: { id: root.id, name: root.name },
@@ -338,7 +338,8 @@ function tenantCatalog(m) {
     ['area/countries', [country]],
     ['inventory/locations', [location]],
     ['inventory/adjustments', [adjustment]],
-    ['inventory/movements', [movement]]
+    ['inventory/movements', [movement]],
+    ...['shipments', 'shipping-providers', 'banners', 'cms/pages', 'cms/navigation-menus'].map((name) => [name, []])
   ]);
   return { lists, categoryTree: [{ ...root, children: [child] }] };
 }
@@ -583,8 +584,8 @@ function shopperReads(m) {
       {
         ...vendor,
         description: t(
-          'Small-batch ceramics and woven table linens.',
-          'خزف ومفروشات مائدة منسوجة بكميات محدودة.'
+          'Home appliances and furniture for everyday living.',
+          'أجهزة كهربائية وأثاث منزلي للاستخدام اليومي.'
         ),
         products_count: products.length,
         approved_since: '2025-09-01',
@@ -746,19 +747,19 @@ function shopperCms(resource, query, locale, model) {
   const t = (en, ar) => locale === 'ar' ? ar : en;
   const paths = { en: '/page/about-the-studio', ar: '/page/an-almatjar?lang=ar' };
   const content = t(
-    '<p>Cedar Studio brings small-batch ceramics and table linens together for everyday meals.</p><p>Meet the makers, browse the collection, and choose delivery or studio pickup at checkout.</p>',
-    '<p>يجمع متجر سِدر بين الخزف المصنوع بكميات محدودة ومفروشات المائدة للوجبات اليومية.</p><p>تعرّف على الصنّاع وتصفّح المجموعة، ثم اختر التوصيل أو الاستلام من المتجر عند إتمام الطلب.</p>'
+    '<p>Cedar Studio brings home appliances and furniture together for everyday living.</p><p>Meet the sellers, browse the catalog, and choose delivery or studio pickup at checkout.</p>',
+    '<p>يجمع متجر سِدر بين الأجهزة الكهربائية والأثاث المنزلي للاستخدام اليومي.</p><p>تعرّف على البائعين وتصفّح المنتجات، ثم اختر التوصيل أو الاستلام من المتجر عند إتمام الطلب.</p>'
   );
   const block = {
     id: 1,
     key: 'journal_studio_notes',
     type: 3,
     format: 'markdown',
-    title: t('The making of a tea bowl', 'كيف يُصنع وعاء الشاي'),
-    body: t('From the wheel to the **glaze**.', 'من العجلة إلى **الطلاء**.'),
-    rendered_html: t('<p>From the wheel to the <strong>glaze</strong>.</p>', '<p>من العجلة إلى <strong>الطلاء</strong>.</p>'),
+    title: t('Choosing a room heater', 'كيف تختار دفاية لغرفتك'),
+    body: t('Match the **wattage** to the room.', 'اختر **القدرة** المناسبة لمساحة الغرفة.'),
+    rendered_html: t('<p>Match the <strong>wattage</strong> to the room.</p>', '<p>اختر <strong>القدرة</strong> المناسبة لمساحة الغرفة.</p>'),
     image_url: model.products[0].image_url,
-    image_alt: t('Ceramic tea bowl', 'وعاء شاي خزفي')
+    image_alt: t('Electric room heater', 'دفاية كهربائية')
   };
   const page = {
     id: 1,
@@ -977,6 +978,134 @@ function answerCampaign(role, request, resource, query, demo, m, ok, absent, uns
   return unsupported();
 }
 
+const granted = (keys) => keys.map((key) => ({ key, available: true, reason: 'included' }));
+const unlimited = (used) => ({ used, limit: null, remaining: null });
+// The store keeps optional shopping measurement off, so the storefront never asks for it.
+const measurementPolicy = {
+  scope_key: createHash('sha256').update('shopping-scope:v1:1').digest('hex'),
+  enabled: false,
+  notice_version: 1,
+  notice: {
+    en: 'Allow optional shopping measurement for this store? The store records product views, shopping steps, and visible banner impressions and clicks to understand how shoppers use the store. This is separate from marketing permission. You can turn it off at any time.',
+    ar: 'هل تسمح بقياس اختياري للتسوق في هذا المتجر؟ يسجل المتجر مشاهدات المنتجات وخطوات التسوق ومرات ظهور اللافتات والنقر عليها لفهم كيفية استخدام المتسوقين للمتجر. هذا الإذن منفصل عن التسويق، ويمكنك إيقافه في أي وقت.'
+  },
+  journey_seconds: 86400
+};
+// Plan, setup and consent reads for a healthy store on an active plan. Undefined means "not one of these".
+function planRead(role, resource, m) {
+  if (resource === 'storefront/measurement/policy' && role !== 'vendor') return measurementPolicy;
+  if (role === 'tenant') {
+    if (resource === 'feature-access')
+      return {
+        actions: granted([
+          'catalog.create', 'catalog.publish', 'catalog.import', 'catalog.export', 'reviews.respond',
+          'questions.answer', 'coupons.create', 'flash-sales.create', 'flash-sales.draft',
+          'flash-sales.publish', 'flash-sales.expand', 'webhooks.create', 'staff.activate', 'vendors.approve'
+        ].map((key) => 'tenant.' + key)),
+        quotas: { products: unlimited(m.products.length), staff: unlimited(1), vendors: unlimited(1) }
+      };
+    if (resource === 'onboarding')
+      return {
+        tenant_id: 1,
+        steps: Object.fromEntries([
+          'business_profile', 'owner_access', 'currency', 'shipping_origin', 'payment_method',
+          'published_catalog', 'package'
+        ].map((step) => [step, true])),
+        ready: true,
+        launch_required: false,
+        launched_at: m.stamp,
+        can_launch: false,
+        provider_mode: 'test_or_manual_until_live_access'
+      };
+    if (resource === 'subscription/automatic-renewal')
+      return { available: false, enabled: false, accepted_at: null };
+    if (resource === 'subscription/capacity-packs')
+      return { offers: [], current: [], pending: null, effective_at: null };
+    if (resource === 'subscription/notifications')
+      return {
+        mode: 1, can_manage: true, email_enabled: true, can_verify: true, email_status: 'verified', delegates: []
+      };
+    if (resource === 'storefront/settings')
+      return {
+        guest_checkout_enabled: true,
+        announcement_bar_enabled: false,
+        announcement_bar_text: null,
+        announcement_bar_url: null,
+        announcement_bar_pages: [],
+        announcement_bar_expires_at: null,
+        maintenance_mode: false,
+        maintenance_message: null,
+        cookie_consent_enabled: true,
+        footer_copyright_text: '© ' + m.store.name,
+        social_links: null,
+        favicon: null,
+        logo: null,
+        favicon_url: null,
+        logo_url: null,
+        home_config: null,
+        updated_at: m.stamp
+      };
+  }
+  if (role === 'vendor' && (resource === 'reports/products' || resource === 'reports/profit')) {
+    const zero = '0.00', paid = m.payouts[0].amount;
+    const gross = m.orders.reduce((sum, order) => sum + Number(order.grand_total), 0);
+    return {
+      report_type: resource.slice(8),
+      available: true,
+      generated_at: m.stamp,
+      data: resource === 'reports/products'
+        ? {
+          top_products: m.orders.map((order) => ({
+            product_id: order.items[0].product_id, name: order.items[0].product_name,
+            quantity: order.items[0].quantity, revenue: order.grand_total, refunded: zero
+          })).sort((a, b) => b.revenue - a.revenue)
+        }
+        : {
+          currency_rows: [{
+            currency_id: currency.id, currency_code: currency.code, gross_sales: dec(gross), refunds: zero,
+            net_sales: dec(gross), discounts: zero, tax_collected: zero, shipping_collected: zero,
+            order_count: m.orders.length, refund_count: 0, recorded_legacy_order_count: 0,
+            unproven_captured_order_count: 0, unproven_refund_count: 0, commission_earned: dec(gross / 10),
+            commission_adjustments: zero, net_commission: dec(gross / 10), manual_vendor_adjustments: zero,
+            manual_vendor_adjustment_count: 0, unknown_automatic_adjustment_count: 0,
+            pending_refund_effect_count: 0, fee_summary_complete: true, closed_statement_movement: paid,
+            vendor_paid: paid, vendor_paid_bank_matched: paid, vendor_payout_returns: zero, vendor_net_paid: paid
+          }]
+        }
+    };
+  }
+  if (role === 'user') {
+    if (resource === 'feature-access')
+      return {
+        tenant_id: 1,
+        features: granted(['wishlist.add', 'stock-watch.subscribe', 'reviews.create', 'reviews.vote', 'questions.ask']
+          .map((key) => 'customer.' + key))
+      };
+    if (resource === 'me/social-links/google') return { available: false, linked: false };
+    if (resource === 'marketing-consents')
+      return {
+        tenant_id: 1,
+        notice_version: '2026-11-19',
+        preferences: ['offers', 'cart_recovery', 'purchase_feedback'].flatMap((purpose) =>
+          ['email', 'sms', ...(purpose === 'purchase_feedback' ? ['in_app'] : [])]
+            .map((channel) => ({ purpose, channel, granted: false, updated_at: null })))
+      };
+    const order = /^orders\/(\d+)\/return-eligibility$/.exec(resource);
+    const bought = order && m.orders.find((row) => row.id === Number(order[1]));
+    if (bought)
+      return {
+        eligible: true,
+        delivered_at: m.stamp,
+        window_days: 14,
+        expires_at: new Date(Date.parse(m.stamp) + 14 * 86400000).toISOString(),
+        reasons: [],
+        lines: bought.items.map((item) => ({
+          order_item_id: item.id, eligible: true, reason: null, returnable_quantity: item.quantity
+        }))
+      };
+  }
+}
+
 function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, shopper, inbox, campaigns) {
   const prefix = '/api/' + role + '/v1/';
   const unsupported = () => ({ status: 422, error: readonlyError[lang] });
@@ -1143,6 +1272,8 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
     }
   }
   if (method !== 'GET' && method !== 'HEAD') return unsupported();
+  const plan = planRead(role, resource, m);
+  if (plan) return ok(plan);
   if (role === 'tenant' && resource.startsWith('wallet/')) {
     const wallet = sampleWallet(m);
     const runId = 'a0000000-0000-4000-8000-000000000003';
@@ -1362,7 +1493,7 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
       );
   }
   if (catalog) {
-    if (resource === 'category/categories/tree') return ok(catalog.categoryTree);
+    if (resource === 'category/categories/tree') return ok(limits(query, catalog.categoryTree));
     if (/^inventory\/balances\/\d+$/.test(resource)) {
       const balance = m.balances.find((row) => row.variant_id === Number(end));
       return balance ? ok(balance) : absent();
@@ -1498,9 +1629,9 @@ async function prepareGuest(context, role, lang = 'en') {
   };
   const quantities = new Map([[118, 1]]),
     media = new Set([
-      '/guest-media/tea-bowl.webp',
-      '/guest-media/linen-napkin.webp',
-      '/guest-media/wooden-spoon.webp'
+      '/guest-media/electric-heater.webp',
+      '/guest-media/fan-heater.webp',
+      '/guest-media/bedroom-set.webp'
     ]);
   await context.addInitScript(
     ({ origin, role, lang }) => {

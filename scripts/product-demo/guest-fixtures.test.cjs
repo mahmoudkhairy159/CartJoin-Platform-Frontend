@@ -37,13 +37,31 @@ for (const role of ['tenant', 'vendor', 'user']) {
   });
 }
 
+test('a merchant on an active plan gets plan access and a complete setup checklist', async () => {
+  const route = await fixtureRouter('tenant');
+  const read = async (path) => {
+    const local = await route(targets.tenant + '/api/tenant/v1/' + path);
+    const absolute = await route('http://localhost:8000/api/tenant/v1/' + path);
+    assert.equal(local.status, 200);
+    assert.equal(absolute.status, 200);
+    assert.equal(absolute.body, local.body);
+    return JSON.parse(local.body).data;
+  };
+  const access = await read('feature-access');
+  assert.ok(access.actions.some(({ key }) => key === 'tenant.catalog.create'));
+  assert.ok(access.actions.every(({ available }) => available === true));
+  const setup = await read('onboarding');
+  assert.equal(setup.ready, true);
+  assert.ok(Object.values(setup.steps).every(Boolean));
+});
+
 test('foreign documents, scripts, media, other guards and unrelated endpoints stay blocked', async () => {
   const route = await fixtureRouter('tenant');
   const host = 'https://outside.example';
   for (const [path, type] of [
     ['/api/tenant/v1/auth/get-info', 'document'],
     ['/api/tenant/v1/auth/get-info', 'script'],
-    ['/guest-media/tea-bowl.webp', 'image'],
+    ['/guest-media/electric-heater.webp', 'image'],
     ['/api/vendor/v1/auth/get-info', 'fetch'],
     ['/api/admin/v1/auth/get-info', 'xhr'],
     ['/session', 'fetch']

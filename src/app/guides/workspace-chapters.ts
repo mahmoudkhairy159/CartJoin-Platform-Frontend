@@ -8,8 +8,8 @@ export const chapters = [
     ar: 'الكتالوج',
     action: 'Find a product',
     actionAr: 'ابحث عن منتج',
-    cue: 'Search for CDR-018 in the product list. Open the stoneware tea bowl to review its details.',
-    cueAr: 'ابحث عن CDR-018 في قائمة المنتجات، ثم افتح وعاء الشاي الخزفي للاطّلاع على تفاصيله.',
+    cue: 'Search for SHOWCASE-HEAT-MVR1800 in the product list. Open the Beauty electric heater to review its details.',
+    cueAr: 'ابحث عن SHOWCASE-HEAT-MVR1800 في قائمة المنتجات، ثم افتح دفاية بيورتي الكهربائية للاطّلاع على تفاصيلها.',
   },
   {
     id: 'shop',

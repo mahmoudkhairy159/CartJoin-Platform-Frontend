@@ -25,8 +25,8 @@ const workspaces: readonly Workspace[] = [
     shortName: ['Storefront', 'المتجر'],
     task: ['Browse the catalog', 'تصفّح المنتجات'],
     cue: [
-      'Open the tea bowl to see its price and add it to the cart.',
-      'افتح وعاء الشاي لترى سعره وتضيفه إلى السلة.',
+      'Open the electric heater to see its price and add it to the cart.',
+      'افتح الدفاية الكهربائية لترى سعرها وتضيفها إلى السلة.',
     ],
     headline: ['How customers shop', 'كيف يتسوّق عملاؤك'],
     guides: [

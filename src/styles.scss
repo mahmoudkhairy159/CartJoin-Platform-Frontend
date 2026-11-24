@@ -492,8 +492,9 @@ main:focus {
   @include site.noir;
   @include site.wrap;
   /* Show the merchant's desktop overview beside the copy on wide screens. */
-  --demo-overview-width: 0;
-  --demo-inline-height: clamp(320px, 45svh, 424px);
+  /* Stacked hero: from 600px wide the demo renders the whole dashboard scaled down, not a strip of its top bar. */
+  --demo-overview-width: 1200;
+  --demo-inline-height: clamp(360px, 62vw, 600px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
