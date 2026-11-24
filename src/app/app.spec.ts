@@ -9,7 +9,7 @@ const planPage = (items: Plan[]): Paginated<Plan> => ({ items, pagination: {
   from: items.length ? 1 : null, to: items.length || null,
 } });
 describe('CartJoin public application',()=>{
- const api={
+ const api={capacityPacks:vi.fn(()=>of({data:[]})),
   applicationStatus: vi.fn((_reference: string, _phone: string) => of({data: {status: 2}})),
   login: vi.fn((_identity: string, _password: string) => of({data: {name: 'Demo Customer', token: 'test-session', expires_in_minutes: 20}})),
   customerAuthCapabilities: vi.fn(() => of(LEGACY_CUSTOMER_AUTH_CAPABILITIES)),

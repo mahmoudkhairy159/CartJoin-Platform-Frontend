@@ -27,6 +27,7 @@ export interface Plan {
   billing_cycle: 1 | 2;
   currency_code: string;
   price: string;
+  checkout_price?: string;
   trial_days: number;
   grace_days: number;
   max_products: number | null;
@@ -39,6 +40,19 @@ export interface Plan {
   package_key?: 'store' | 'marketplace' | null;
   feature_keys?: string[];
   feature_details?: PlanFeature[];
+}
+export interface ProposedMerchantOffer {
+  id: number;
+  name: string;
+  billing_cycle: number;
+  currency_code: string;
+  total: string;
+}
+export interface RequestedMerchantDocument {
+  reference: string;
+  type: string;
+  uploaded_at: string | null;
+  verified_at: string | null;
 }
 export interface ApplicationPayload {
   business_name: string;
@@ -159,7 +173,7 @@ export class PlatformApi {
   }
   plans(locale = 'en', refresh = false, query: PlanPageQuery = {}) {
     if (refresh) this.referenceCache.invalidate('public-plans', { scope: 'platform' });
-    const params = { ...offsetPageParams(query.page, query.perPage),
+    const params = { ...offsetPageParams(query.page, query.perPage), group_family: 1,
       ...(query.search ? { search: query.search } : {}),
       ...(query.id ? { id: query.id } : {}),
       ...(query.marketplace ? { marketplace_enabled: 1 } : {}),
@@ -168,8 +182,17 @@ export class PlatformApi {
       () => this.http.get<Envelope<unknown>>("/api/platform/v1/plans", {
         headers: { 'Accept-Language': locale },
         params,
-      }).pipe(map((response) => normalizePaginationEnvelope(response.data) as Paginated<Plan>)));
+      }).pipe(map((response) => {
+        const page = normalizePaginationEnvelope(response.data) as Paginated<Plan>;
+        return { ...page, items: page.items.map((plan) => ({ ...plan, price: plan.checkout_price ?? plan.price })) };
+      })));
   }
+  capacityPacks() {
+    return this.http.get<Envelope<{ id: number; resource: 'staff' | 'branches'; units: number; billing_cycle: number; price: string; currency_code: string }[]>>(
+      '/api/platform/v1/capacity-packs',
+    );
+  }
+
   applyAsSeller(payload: Record<string, string>) {
     return this.http.post<void>('/api/platform/v1/seller-applications', payload);
   }
@@ -188,6 +211,32 @@ export class PlatformApi {
       { reference, phone },
     );
   }
+  requestCorrectionCode(reference: string, phone: string) {
+    return this.http.post<Envelope<{ challenge_id: string }>>(
+      '/api/platform/v1/merchant-applications/correction-challenge', { reference, phone },
+    );
+  }
+
+  requestedDocuments(identity: { reference: string; phone: string; challenge_id: string; code: string }) {
+    return this.http.post<Envelope<{ verified: boolean; message?: string | null; documents?: RequestedMerchantDocument[]; offer?: ProposedMerchantOffer | null }>>(
+      '/api/platform/v1/merchant-applications/documents/requested', identity,
+    );
+  }
+
+  uploadRequestedDocument(document: string, identity: { reference: string; phone: string; challenge_id: string; code: string }, file: File) {
+    const body = new FormData();
+    for (const [key, value] of Object.entries(identity)) body.set(key, value);
+    body.set('file', file);
+    return this.http.post<Envelope<RequestedMerchantDocument[]>>('/api/platform/v1/merchant-applications/documents/' + encodeURIComponent(document), body);
+  }
+
+  resubmitApplication(payload: {
+    reference: string; phone: string; challenge_id: string; code: string;
+    business_name: string; owner_name: string; email: string | null; accept_offer_id?: number;
+  }) {
+    return this.http.post<Envelope<{ status: number }>>('/api/platform/v1/merchant-applications/resubmit', payload);
+  }
+
   requestOwnerSetupCode(reference: string, phone: string) {
     return this.http.post<Envelope<{
       challenge_id: string;

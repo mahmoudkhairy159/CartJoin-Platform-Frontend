@@ -1,3 +1,4 @@
+import type { ProposedMerchantOffer, RequestedMerchantDocument } from './platform-api';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { screenImageSources } from './guides/screen-image-dimensions';
@@ -11,7 +12,7 @@ import { MerchantOwnerSetup } from './merchant-owner-setup';
 import { PlanPicker } from './pricing/plan-picker';
 import { Workspace } from './guides/workspace';
 
-import { Component, computed, DestroyRef, signal, inject, HostListener } from '@angular/core';
+import { effect, Component, computed, DestroyRef, signal, inject, HostListener } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { DatePipe } from '@angular/common';
@@ -138,6 +139,18 @@ export class App {
   email = '';
   mode = 1;
   readonly step = signal(1);
+  readonly capacityPacks = signal<{ id: number; resource: 'staff' | 'branches'; units: number; billing_cycle: number; price: string; currency_code: string }[]>([]);
+  readonly correctionMessage = signal<string | null>(null);
+  readonly proposedMerchantOffer = signal<ProposedMerchantOffer | null>(null);
+  acceptProposedMerchantOffer = false;
+  readonly requestedDocuments = signal<RequestedMerchantDocument[]>([]);
+  readonly correctionError = signal('');
+  readonly correctionChallenge = signal<string | null>(null);
+  readonly correctionIdentity = signal<{ reference: string; phone: string } | null>(null);
+  correctionBusiness = '';
+  correctionOwner = '';
+  correctionEmail = '';
+  correctionCode = '';
   readonly statusResult = signal<number | null>(null);
   readonly ownerSetupIdentity = signal<{ reference: string; phone: string } | null>(null);
   private readonly lookupHttpStatus = signal<number | null>(null);
@@ -178,6 +191,14 @@ export class App {
   readonly customerToken = this.token.asReadonly();
   readonly restoringSession = signal(false);
   constructor() {
+    effect((onCleanup) => {
+      if (this.view() !== 'plans') return;
+      const request = this.api.capacityPacks().subscribe({
+        next: (result) => this.capacityPacks.set(result.data),
+        error: () => this.capacityPacks.set([]),
+      });
+      onCleanup(() => request.unsubscribe());
+    });
     const authRefreshTimer = window.setInterval(() => this.refreshVisibleCustomerPolicy(), 60_000);
     inject(DestroyRef).onDestroy(() => {
       window.clearInterval(authRefreshTimer);
@@ -241,6 +262,11 @@ export class App {
   }
   clearLookup(): void {
     this.statusResult.set(null);
+    this.correctionIdentity.set(null);
+    this.correctionChallenge.set(null);
+    this.correctionError.set('');
+    this.correctionMessage.set(null);
+    this.requestedDocuments.set([]);
     this.ownerSetupIdentity.set(null);
     this.lookupHttpStatus.set(null);
   }
@@ -255,6 +281,7 @@ export class App {
     this.api.applicationStatus(reference, phone).subscribe({
       next: (r) => {
         this.statusResult.set(r.data.status);
+        if (r.data.status === 7) this.correctionIdentity.set({ reference, phone });
         if (r.data.status === 5) this.ownerSetupIdentity.set({ reference, phone });
         this.lookupBusy.set(false);
       },
@@ -264,6 +291,71 @@ export class App {
       },
     });
   }
+  requestCorrection(): void {
+    const identity = this.correctionIdentity();
+    if (!identity || this.lookupBusy()) return;
+    this.lookupBusy.set(true);
+    this.correctionError.set('');
+    this.api.requestCorrectionCode(identity.reference, identity.phone).subscribe({
+      next: (result) => { this.correctionChallenge.set(result.data.challenge_id); this.lookupBusy.set(false); },
+      error: () => { this.correctionError.set(this.text('Could not send a code. Try again.', 'تعذر إرسال رمز. حاول مجددًا.')); this.lookupBusy.set(false); },
+    });
+  }
+
+  loadRequestedDocuments(): void {
+    const identity = this.correctionIdentity();
+    const challenge = this.correctionChallenge();
+    if (!identity || !challenge || !/^\d{6}$/.test(this.correctionCode) || this.lookupBusy()) return;
+    this.lookupBusy.set(true);
+    this.correctionError.set('');
+    this.api.requestedDocuments({ ...identity, challenge_id: challenge, code: this.correctionCode }).subscribe({
+      next: (result) => {
+        this.requestedDocuments.set(result.data.documents ?? []);
+        this.correctionMessage.set(result.data.message ?? null);
+        this.proposedMerchantOffer.set(result.data.offer ?? null);
+        this.acceptProposedMerchantOffer = false;
+        if (!result.data.verified) this.correctionError.set(this.text('Check your verification code.', 'تحقق من رمز التحقق.'));
+        this.lookupBusy.set(false);
+      },
+      error: () => { this.correctionError.set(this.text('Could not load documents.', 'تعذر تحميل المستندات.')); this.lookupBusy.set(false); },
+    });
+  }
+
+  uploadRequestedDocument(reference: string, event: Event): void {
+    const identity = this.correctionIdentity();
+    const challenge = this.correctionChallenge();
+    const file = (event.target as HTMLInputElement).files?.[0];
+    if (!identity || !challenge || !file || this.lookupBusy()) return;
+    this.lookupBusy.set(true);
+    this.api.uploadRequestedDocument(reference, { ...identity, challenge_id: challenge, code: this.correctionCode }, file).subscribe({
+      next: (result) => { this.requestedDocuments.set(result.data); this.lookupBusy.set(false); },
+      error: () => { this.correctionError.set(this.text('Could not upload the document.', 'تعذر رفع المستند.')); this.lookupBusy.set(false); },
+    });
+  }
+
+  submitCorrection(): void {
+    const identity = this.correctionIdentity();
+    const challenge = this.correctionChallenge();
+    if (!identity || !challenge || this.lookupBusy()) return;
+    this.lookupBusy.set(true);
+    this.correctionError.set('');
+    this.api.resubmitApplication({
+      ...identity, challenge_id: challenge, code: this.correctionCode.trim(),
+      business_name: this.correctionBusiness.trim(), owner_name: this.correctionOwner.trim(),
+      email: this.correctionEmail.trim() || null,
+      ...(this.acceptProposedMerchantOffer && this.proposedMerchantOffer() ? { accept_offer_id: this.proposedMerchantOffer()!.id } : {}),
+    }).subscribe({
+      next: (result) => {
+        this.statusResult.set(result.data.status);
+        this.correctionIdentity.set(null);
+        this.correctionChallenge.set(null);
+        this.correctionCode = '';
+        this.lookupBusy.set(false);
+      },
+      error: () => { this.correctionError.set(this.text('Check your code and application details.', 'تحقق من الرمز وبيانات الطلب.')); this.lookupBusy.set(false); },
+    });
+  }
+
   statusLabel(value: number): string {
     return (
       [
@@ -272,7 +364,8 @@ export class App {
         this.text('Approved', 'موافق عليه'),
         this.text('Declined', 'مرفوض'),
         this.text('Store created', 'تم إنشاء المتجر'),
-        this.text('Store closed', 'المتجر مغلق'),
+        this.text('Application closed', 'الطلب مغلق'),
+        this.text('Changes requested', 'التغييرات مطلوبة'),
       ][value - 1] ?? this.text('Contact support', 'تواصل مع الدعم')
     );
   }
@@ -283,7 +376,8 @@ export class App {
       this.text('We approved your application. Check back here to see when your store is ready.', 'وافق فريقنا على طلبك. ارجع إلى هذه الصفحة لمتابعة تجهيز متجرك.'),
       this.text('Our team reviewed your application and declined the request to open a store.', 'راجع فريقنا طلبك وقرّر عدم الموافقة على فتح المتجر.'),
       this.text('Your store and owner account are ready.', 'أنشأنا متجرك وحساب صاحب المتجر.'),
-      this.text('This store is closed. Contact support if you need help.', 'هذا المتجر مغلق. تواصل مع الدعم إذا احتجت إلى مساعدة.'),
+      this.text('This application is closed. Contact support if you need help.', 'هذا الطلب مغلق. تواصل مع الدعم إذا احتجت إلى مساعدة.'),
+      this.text('Verify your phone to update and resubmit your application.', 'تحقق من هاتفك لتحديث طلبك وإعادة إرساله.'),
     ][value - 1] ?? '';
   }
   signIn(): void {

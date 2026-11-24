@@ -186,6 +186,17 @@
         />
         <cj-pagination [pagination]="planPagination()" [loading]="plansLoading()" [lang]="language()"
           [label]="text('Plan pages', 'صفحات الباقات')" (pageChange)="loadPlans(false, $event)" />
+        @if (capacityPacks().length) {
+          <section aria-labelledby="pack-title">
+            <h2 id="pack-title">{{ text('Capacity packs', 'إضافات السعة') }}</h2>
+            <ul>
+              @for (pack of capacityPacks(); track pack.id) {
+                <li>+{{ pack.units }} {{ pack.resource === 'staff' ? text('staff', 'موظف') : text('branches', 'فرع') }} ·
+                  {{ pack.price }} {{ pack.currency_code }} · {{ pack.billing_cycle === 2 ? text('yearly', 'سنويًا') : text('monthly', 'شهريًا') }}</li>
+              }
+            </ul>
+          </section>
+        }
       </section>
     }
     @if (view() === 'join') {
@@ -457,6 +468,56 @@
           }
         </form>
 
+        @if (correctionIdentity()) {
+          @if (correctionError()) {
+            <p role="alert">{{ correctionError() }}</p>
+          }
+          @if (correctionChallenge()) {
+            <form #correctionForm="ngForm" (ngSubmit)="submitCorrection()">
+              <label>{{ text('Business name', 'اسم النشاط') }}
+                <input [(ngModel)]="correctionBusiness" name="correctionBusiness" required minlength="3" maxlength="255">
+              </label>
+              <label>{{ text('Owner name', 'اسم المالك') }}
+                <input [(ngModel)]="correctionOwner" name="correctionOwner" required minlength="3" maxlength="255">
+              </label>
+              <label>{{ text('Email', 'البريد الإلكتروني') }}
+                <input [(ngModel)]="correctionEmail" name="correctionEmail" type="email">
+              </label>
+              <label>{{ text('SMS code', 'رمز الرسالة النصية') }}
+                <input [(ngModel)]="correctionCode" name="correctionCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required>
+              </label>
+              <button type="button" class="button" [disabled]="lookupBusy() || correctionCode.length !== 6" (click)="loadRequestedDocuments()">
+                {{ text('View requested changes and offers', 'عرض التغييرات والعروض المطلوبة') }}
+              </button>
+              @if (correctionMessage(); as message) {
+                <p>{{ message }}</p>
+              }
+              @if (proposedMerchantOffer(); as offer) {
+                <p>{{ offer.name }} · {{ offer.total }} {{ offer.currency_code }} ·
+                  {{ offer.billing_cycle === 2 ? text('Yearly', 'سنوي') : text('Monthly', 'شهري') }}</p>
+                <label>
+                  <input type="checkbox" name="acceptOffer" [(ngModel)]="acceptProposedMerchantOffer">
+                  {{ text('I accept this offer', 'أوافق على هذا العرض') }}
+                </label>
+              }
+              @for (document of requestedDocuments(); track document.reference) {
+                <label>{{ document.type }}
+                  @if (document.uploaded_at) {
+                    <span>{{ text('Uploaded', 'تم الرفع') }}</span>
+                  } @else {
+                    <input type="file" accept=".pdf,.jpg,.jpeg,.png" [disabled]="lookupBusy()" (change)="uploadRequestedDocument(document.reference, $event)">
+                  }
+                </label>
+              }
+              <button class="button" type="submit" [disabled]="lookupBusy() || correctionForm.invalid">
+                {{ text('Resubmit', 'أعد إرسال الطلب') }}
+              </button>
+            </form>
+          }
+          <button type="button" class="button" [disabled]="lookupBusy()" (click)="requestCorrection()">
+            {{ text('Send a verification code', 'أرسل رمز تحقق') }}
+          </button>
+        }
         @if (ownerSetupIdentity(); as identity) {
           <app-merchant-owner-setup [applicationReference]="identity.reference" [phone]="identity.phone" [language]="language()" />
         }

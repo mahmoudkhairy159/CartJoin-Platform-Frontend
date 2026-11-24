@@ -132,7 +132,7 @@ export class PlanPicker {
 
   private minorUnits(plan: Plan): number {
     const digits = this.minorDigits(plan.currency_code);
-    const [whole, fraction = ''] = plan.price.split('.');
+    const [whole, fraction = ''] = (plan.checkout_price ?? plan.price).split('.');
     return Number(whole) * 10 ** digits + Number(fraction.padEnd(digits, '0').slice(0, digits));
   }
 
