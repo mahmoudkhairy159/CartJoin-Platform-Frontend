@@ -16,7 +16,7 @@ export class Workspace {
   readonly lang = input<'en' | 'ar'>('en');
   readonly hash = signal(location.hash.slice(1));
   readonly guides = computed(
-    () => !this.hash() || this.hash().split('/')[0] === 'guides' || location.pathname.startsWith('/docs/'),
+    () => !this.hash() || this.hash().split('/')[0] === 'guides',
   );
   readonly chapter = computed(() => chapterFromHash(this.hash()));
   readonly chapters = chapters;
