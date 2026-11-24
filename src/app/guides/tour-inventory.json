@@ -2524,14 +2524,14 @@
   {
     "id": "admin-feature-flags",
     "role": "admin",
-    "en": "Feature flags",
-    "ar": "مفاتيح الميزات",
+    "en": "Archived feature flags",
+    "ar": "مفاتيح الميزات المؤرشفة",
     "group": "Configurations",
     "groupAr": "الإعدادات",
     "path": "/feature-flags",
     "area": "settings",
-    "description": "Review the flags controlling feature availability.",
-    "descriptionAr": "اطّلع على مفاتيح التحكم في إتاحة المزايا."
+    "description": "Review stored values from retired feature flags. Live rollouts are managed in Feature releases.",
+    "descriptionAr": "راجع القيم المحفوظة لمفاتيح الميزات المتوقفة. تُدار عمليات الإطلاق الحالية في صفحة إصدارات الميزات."
   },
   {
     "id": "admin-taxes",

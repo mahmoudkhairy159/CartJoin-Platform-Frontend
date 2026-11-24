@@ -1294,6 +1294,7 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
         settings: {},
         default_currency: currency,
         currency,
+        buyer_capabilities: { flash_sales: true, catalog_quick_filters: false },
         guest_checkout_enabled: true
       });
     if (resource === 'storefront/facets')
