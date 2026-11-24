@@ -72,7 +72,7 @@ async function asset(role, pathname, contentType) {
     const response = await fetch(upstream + '/' + pathname, {
       redirect: 'error',
       credentials: 'omit',
-      signal: AbortSignal.timeout(6500)
+      signal: AbortSignal.timeout(15000)
     });
     if (!response.ok || Number(response.headers.get('content-length')) > maxAsset)
       throw new Error('Unavailable bundle asset');

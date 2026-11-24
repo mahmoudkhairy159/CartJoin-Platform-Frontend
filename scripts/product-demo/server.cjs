@@ -281,7 +281,7 @@ async function openSession(body) {
     await page
       .locator(view ? view.component : body.role === 'user' ? 'h1' : '#dashboard-title')
       .first()
-      .waitFor({ state: view ? 'attached' : 'visible', timeout: 14000 });
+      .waitFor({ state: view ? 'attached' : 'visible', timeout: 30000 });
     await page.evaluate(() => document.fonts.ready);
     await alignDashboardStart(page, s.role, view?.path);
     // Frame the item named in the tour cue when the native filters push it below the fold.
