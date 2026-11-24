@@ -285,7 +285,12 @@ export class Discovery implements OnInit {
     feed.set({ ...previous, phase: "loading" });
     readPage(after)
       .pipe(
-        expand((page, index) => page.cursor !== null && index + 1 < pages ? readPage(page.cursor) : EMPTY),
+        expand((page, index) => {
+          const scanSparsePage = page.rows.length === 0 && index + 1 < Math.max(pages, 5);
+          return page.cursor !== null && (index + 1 < pages || scanSparsePage)
+            ? readPage(page.cursor)
+            : EMPTY;
+        }),
         reduce((result, page) => {
           for (const row of page.rows) result.rows.set(row.reference, row);
           result.cursor = page.cursor;
