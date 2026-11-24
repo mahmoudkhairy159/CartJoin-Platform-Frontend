@@ -13,7 +13,7 @@
           {{ t('Try again', 'حاول مجددًا') }}
         </button>
       }
-      <a class="line-link" [href]="returnUrl() || '/' + lang() + '/workspace#guides'">{{
+      <a class="line-link" [href]="returnUrl() || '/docs/' + lang() + '#guides'">{{
         t('Back to all tours', 'العودة إلى كل الجولات')
       }}</a>
     </div>
@@ -32,7 +32,7 @@
       <p>{{ stepCount(data()!.steps.length) }}</p>
       <div class="done-actions">
         <a class="button" [href]="'/' + lang() + '/plans'">{{ t('Compare store plans', 'قارن باقات المتجر') }}</a>
-        <a class="button secondary" [href]="returnUrl() || '/' + lang() + '/workspace#guides'">{{
+        <a class="button secondary" [href]="returnUrl() || '/docs/' + lang() + '#guides'">{{
           t('Explore more tours', 'استكشف جولات أخرى')
         }}</a
         ><button type="button" class="text-button" (click)="select(0)">

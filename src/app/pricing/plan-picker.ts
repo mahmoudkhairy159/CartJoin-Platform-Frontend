@@ -174,6 +174,6 @@ export class PlanPicker {
     return n === null ? this.t('Unlimited', 'بلا حد') : this.localNumber(n);
   }
   tour(id: string) {
-    return '/' + this.lang() + '/workspace#' + id;
+    return '/docs/' + this.lang() + '#' + id;
   }
 }

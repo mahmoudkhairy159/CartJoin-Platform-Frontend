@@ -89,7 +89,7 @@ describe("Opt-in discovery and private purchase summaries", () => {
       "There are no published stores",
     );
     expect(
-      fixture.nativeElement.querySelector('a[href="/en/workspace#shop"]'),
+      fixture.nativeElement.querySelector('a[href="/docs/en#shop"]'),
     ).not.toBeNull();
     fixture.nativeElement.querySelector(".retry button").click();
     fixture.detectChanges();

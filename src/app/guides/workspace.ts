@@ -31,7 +31,7 @@ export class Workspace {
     return this.lang() === 'ar' ? ar : en;
   }
   route(id: string, lang = this.lang()) {
-    return '/' + lang + '/workspace#' + id;
+    return '/docs/' + lang + '#' + id;
   }
   private listingPosition = 0;
   @HostListener('window:hashchange') sync() {

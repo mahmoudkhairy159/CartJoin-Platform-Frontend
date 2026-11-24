@@ -39,7 +39,7 @@ describe("Public storefront directory", () => {
       "There are no published stores",
     );
     expect(
-      fixture.nativeElement.querySelector('a[href="/en/workspace#shop"]'),
+      fixture.nativeElement.querySelector('a[href="/docs/en#shop"]'),
     ).not.toBeNull();
     fixture.nativeElement.querySelector(".retry button").click();
     fixture.detectChanges();
@@ -68,7 +68,7 @@ describe("Public storefront directory", () => {
       fixture.nativeElement.querySelector('[role="status"]'),
     ).not.toBeNull();
     expect(
-      fixture.nativeElement.querySelector('a[href="/ar/workspace#shop"]'),
+      fixture.nativeElement.querySelector('a[href="/docs/ar#shop"]'),
     ).not.toBeNull();
     // A page may become empty between approval checks while retaining its continuation.
     first.flush({ data: { data: [], pagination: cursor(12) } });

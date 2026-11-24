@@ -9,12 +9,29 @@
 		@demo path /product-demo /product-demo/*
 		reverse_proxy @demo 127.0.0.1:4315
 
-		@englishGuide path /docs /docs/ /docs/en /docs/en/
+		map {query} {redirect_query} {
+			~^(.+)$ "?${1}"
+			default ""
+		}
+		@homeAlias path / /index.html /home /home/ /en/home /en/home/
+		redir @homeAlias /en{redirect_query} 301
+		@arabicHomeAlias path /ar/home /ar/home/
+		redir @arabicHomeAlias /ar{redirect_query} 301
+		@unlocalizedPage path_regexp unlocalized_page ^(/(features|plans|discover|join|status|account))/?$
+		redir @unlocalizedPage /en{re.unlocalized_page.1}{redirect_query} 301
+		@trailingPage path_regexp trailing_page ^(/(en|ar)(/(features|plans|discover|join|status|account))?)/$
+		redir @trailingPage {re.trailing_page.1}{redirect_query} 301
+		@englishGuideAlias path /docs /docs/ /docs/en/ /workspace /workspace/ /en/workspace /en/workspace/
+		redir @englishGuideAlias /docs/en{redirect_query} 301
+		@arabicGuideAlias path /docs/ar/ /ar/workspace /ar/workspace/
+		redir @arabicGuideAlias /docs/ar{redirect_query} 301
+
+		@englishGuide path /docs/en
 		handle @englishGuide {
 			rewrite * /docs/en/index.html
 			file_server
 		}
-		@arabicGuide path /docs/ar /docs/ar/
+		@arabicGuide path /docs/ar
 		handle @arabicGuide {
 			rewrite * /docs/ar/index.html
 			file_server
@@ -28,7 +45,14 @@
 		@assets path /tour-media/* /tour-screens/* /guided-screens/* /media/* /font-licenses/* *.js *.css *.woff2 *.webp *.svg *.ico *.json *.mp4 *.vtt *.xml *.txt
 		file_server @assets
 
-		try_files {path}/index.html {path} /index.html
+		try_files {path}/index.html {path} =404
 		file_server
+	}
+
+	handle_errors 404 {
+		header X-Robots-Tag "noindex, nofollow"
+		@arabic path /ar /ar/* /docs/ar/*
+		respond @arabic "الصفحة غير موجودة" 404
+		respond "Page not found" 404
 	}
 }

@@ -105,7 +105,7 @@
         </div>
         <div class="recorded-navigation">
           <span class="recorded-title" aria-live="polite">
-            <a [href]="'/' + lang() + '/workspace#guides/' + role() + '/screen/' + recording().feature"
+            <a [href]="'/docs/' + lang() + '#guides/' + role() + '/screen/' + recording().feature"
               [attr.aria-label]="t('Open screen guide for ', 'افتح دليل ') + recording().title">
               {{ recording().title }} <i class="ri-arrow-right-up-line" aria-hidden="true"></i>
             </a>
@@ -120,7 +120,7 @@
     } @else if (!frame()) {
       <div class="connecting">
         <span role="status">{{ t('Opening live demo…', 'جارٍ فتح العرض المباشر…') }}</span>
-        <a [href]="'/' + lang() + '/workspace#guides/' + role() + (entry() ? '/screen/' + entry()!.feature : '/tours')">
+        <a [href]="'/docs/' + lang() + '#guides/' + role() + (entry() ? '/screen/' + entry()!.feature : '/tours')">
           {{ t('Browse the screen guide', 'تصفّح دليل الشاشة') }}
         </a>
       </div>

@@ -18,7 +18,7 @@ import { DatePipe } from '@angular/common';
 import type { Subscription } from 'rxjs';
 import type { Pagination } from '@cartjoin/dashboard-core/pagination';
 import pageMeta from './page-meta.json';
-import { indexablePages, publicPageStructuredData } from './page-structured-data.mjs';
+import { indexablePages, platformPagePath, publicPageStructuredData } from './page-structured-data.mjs';
 import { type ApplicationPayload, type CustomerAuthCapabilities, type CustomerSessionEntry, LEGACY_CUSTOMER_AUTH_CAPABILITIES, PlatformApi, Plan, CustomerSession } from './platform-api';
 import { PlatformPagination } from './pagination';
 
@@ -44,7 +44,7 @@ export class App {
   readonly shopSample = computed(() => '/tour-screens/user-shop-native-' + this.language() + '.webp');
   readonly shopSampleSources = computed(() => screenImageSources(this.shopSample(), 1440));
   demo(screen: string) {
-    return '/' + this.language() + '/workspace#' + screen;
+    return this.path('workspace') + '#' + screen;
   }
   readonly homeFeatures = [
     {
@@ -419,6 +419,7 @@ export class App {
   private updateMetadata(): void {
     const page = this.view();
     const metadata = pageMeta[page][this.language()];
+    const origin = document.documentElement.dataset['platformPublicOrigin'] || location.origin;
     document.title = metadata.title + ' | CartJoin';
     const isPublic = indexablePages.includes(page);
     let schema = document.head.querySelector<HTMLScriptElement>('#cartjoin-page-schema');
@@ -434,7 +435,7 @@ export class App {
           metadata.title,
           metadata.description,
           this.language(),
-          location.origin + this.path(page),
+          origin + this.path(page),
         ),
       );
     } else {
@@ -445,7 +446,7 @@ export class App {
       robots: isPublic ? 'index,follow' : 'noindex,follow',
       'og:title': document.title,
       'og:description': metadata.description,
-      'og:url': location.origin + this.path(page),
+      'og:url': origin + this.path(page),
       'og:locale': this.arabic() ? 'ar_EG' : 'en_US',
     };
     for (const [key, value] of Object.entries(values)) {
@@ -469,8 +470,7 @@ export class App {
       }
       el.rel = locale ? 'alternate' : 'canonical';
       if (locale) el.hreflang = locale;
-      el.href =
-        location.origin + '/' + (locale ?? this.language()) + (page === 'home' ? '' : '/' + page);
+      el.href = origin + platformPagePath(locale ?? this.language(), page);
     }
   }
   @HostListener('window:popstate') syncRoute(): void {
@@ -501,7 +501,7 @@ export class App {
     );
   }
   path(view: Page): string {
-    return '/' + this.language() + (view === 'home' ? '' : '/' + view);
+    return platformPagePath(this.language(), view);
   }
   loadPlans(refresh = true, page = this.planPagination()?.current_page ?? 1): void {
     const locale = this.language();

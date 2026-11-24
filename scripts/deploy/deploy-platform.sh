@@ -32,7 +32,7 @@ bun install --frozen-lockfile
 bun run playwright install chromium
 bun run ng build --configuration production --output-path "$stage/build"
 node scripts/render-public-pages.mjs "$stage/build/browser"
-for page in index.html {en,ar}/workspace/index.html docs/{en,ar}/index.html; do
+for page in index.html {en,ar}/index.html docs/{en,ar}/index.html sitemap.xml robots.txt; do
   [[ -s "$stage/build/browser/$page" ]] || { echo "Build is missing $page" >&2; exit 1; }
 done
 

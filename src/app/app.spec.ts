@@ -17,7 +17,10 @@ describe('CartJoin public application',()=>{
   logout: vi.fn((_token: string) => of({})),
   plans:vi.fn(()=>of(planPage([]))),apply:vi.fn((_payload:ApplicationPayload)=>of({data:{reference:'application-reference',status:1}}))};
  beforeEach(()=>{sessionStorage.clear();vi.clearAllMocks();history.replaceState({},'','/en');api.plans.mockClear();api.apply.mockReset();TestBed.configureTestingModule({providers:[{provide:PlatformApi,useValue:api}]});vi.spyOn(window,'scrollTo').mockImplementation(()=>{});});
- afterEach(()=>vi.restoreAllMocks());
+ afterEach(()=>{
+  delete document.documentElement.dataset['platformPublicOrigin'];
+  vi.restoreAllMocks();
+ });
  it('renders phone-only sign-in in the account language from the server capability', () => {
   api.customerAuthCapabilities.mockReturnValueOnce(of({ ...LEGACY_CUSTOMER_AUTH_CAPABILITIES, login_mode: 'phone' }));
   history.replaceState({}, '', '/ar/account');
@@ -200,15 +203,21 @@ describe('CartJoin public application',()=>{
   expect(api.login).not.toHaveBeenCalled();
  });
  it('keeps private forms out of indexing and publishes localized public alternates', () => {
+  document.documentElement.dataset['platformPublicOrigin'] = 'https://platform.example.test';
   const app = TestBed.createComponent(App).componentInstance;
   app.navigate('account');
   expect(document.head.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content).toContain('noindex');
   app.navigate('features');
   app.switchLanguage();
   expect(document.head.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content).toBe('index,follow');
-  expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toMatch(/\/ar\/features$/);
+  expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe('https://platform.example.test/ar/features');
   expect(document.head.querySelector<HTMLLinkElement>('link[hreflang="en"]')?.href).toMatch(/\/en\/features$/);
   expect(JSON.parse(document.head.querySelector('#cartjoin-page-schema')!.textContent!).inLanguage).toBe('ar');
+  app.navigate('workspace');
+  expect(location.pathname).toBe('/docs/ar');
+  expect(document.head.querySelector<HTMLLinkElement>('link[rel="canonical"]')?.href).toBe('https://platform.example.test/docs/ar');
+  expect(document.head.querySelector<HTMLLinkElement>('link[hreflang="en"]')?.href).toBe('https://platform.example.test/docs/en');
+  expect(document.head.querySelector<HTMLMetaElement>('meta[name="robots"]')?.content).toBe('index,follow');
   app.navigate('status');
   expect(document.head.querySelector('#cartjoin-page-schema')).toBeNull();
  });

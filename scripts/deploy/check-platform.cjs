@@ -42,17 +42,18 @@ async function checkLocale(browser, lang) {
     await page.locator(`html[lang="${lang}"][dir="${labels.dir}"] cj-tour-library h1`).waitFor();
     console.log('Verified /docs/' + lang);
 
+    await page.goto('about:blank');
     const [opened, workspace] = await Promise.all([
       page.waitForResponse(r => r.url() === sessions && r.request().method() === 'POST',
         { timeout: 80000 }),
-      page.goto(origin + '/' + lang + '/workspace#catalog', { waitUntil: 'domcontentloaded' }),
+      page.goto(origin + '/docs/' + lang + '#catalog', { waitUntil: 'domcontentloaded' }),
     ]);
     assert.equal(opened.status(), 201, 'Expected the guest tour service to create a session for ' + lang);
     const catalog = await opened.json();
     assert.match(catalog.id, /^[a-f0-9-]{36}$/i, 'Expected a guest renderer session');
     sessionUrl = sessions + '/' + catalog.id;
     assert.ok(workspace?.ok(), 'Catalog page returned HTTP ' + workspace?.status());
-    await checkRelease(workspace, '/' + lang + '/workspace');
+    await checkRelease(workspace, '/docs/' + lang);
     assert.equal(catalog.path, '/products', 'Expected the live catalog');
     await page.getByRole('button', { name: labels.finder, exact: true }).click();
     const [activated] = await Promise.all([
@@ -64,7 +65,7 @@ async function checkLocale(browser, lang) {
     const frame = await activated.json();
     assert.equal(frame.path, '/products/import', 'Import action should open the import form');
     assert.match(frame.image?.slice(0, 25) || '', /^data:image\/(png|jpeg);base64,/, 'Expected a rendered import form');
-    console.log('Verified /' + lang + '/workspace#catalog → /products/import as a guest');
+    console.log('Verified /docs/' + lang + '#catalog → /products/import as a guest');
   } finally {
     try {
       if (sessionUrl) {

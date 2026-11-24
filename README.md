@@ -65,13 +65,14 @@ Use the supplied site block in place of the existing **port 8907 block only**. K
 | --- | --- |
 | `/api` and descendants | Laravel on 8901 |
 | `/product-demo` and descendants | Renderer on 4315, with the browser's `Origin` header |
-| `/docs`, `/docs/en`, `/docs/ar`, including their trailing slashes | Platform's generated localized guide indexes |
+| `/`, `/docs`, and legacy localized workspace paths | Permanent redirects to `/en` or the canonical localized guide index |
+| `/docs/en`, `/docs/ar` | Platform's generated localized guide indexes |
 | Other `/docs/*` paths, including `/docs/_next/*` and legacy media | Next.js docs on 3100 with the full path |
-| Localized pages, tour media and app assets | Caddy's file server, then the Angular fallback for client routes |
+| Localized pages, tour media and app assets | Caddy serves the generated files and returns 404 for unknown paths |
 
 Open `/docs/en`, `/docs/ar/`, a legacy article such as `/docs/en/start` and the shopper demo through the public site. Confirm the basket opens in a fresh browser. A range request for `/tour-media/en/f-user-cart.mp4` should return HTTP 206, and its matching `.vtt` should return `text/vtt`. Roll back a release by restoring the previous site block, static root and matching renderer revision, then reloading Caddy and restarting the renderer.
 
-The public tour library lives at `/en/workspace#guides` and `/ar/workspace#guides`. Its English and Arabic clip captions are built from the same steps as the interactive guides. After changing source captures or steps, regenerate videos with `python scripts/render-tour-clips.py` (Pillow and FFmpeg required for regeneration).
+The public tour library lives at `/docs/en#guides` and `/docs/ar#guides`. Its English and Arabic clip captions are built from the same steps as the interactive guides. After changing source captures or steps, regenerate videos with `python scripts/render-tour-clips.py` (Pillow and FFmpeg required for regeneration).
 
 ### Update the Dell for the storefront directory
 
@@ -111,7 +112,7 @@ Provisioning and owner handover belong to the protected admin/tenant workflows. 
 Customers retain one global identity; store baskets, invoices, addresses, rewards and balances stay private. Merchant application approval is separate from customer sign-in. Discover reads reviewed storefronts from `GET /api/platform/v1/discovery/stores`. The Products and Sellers views use the separately reviewed offers from `GET /api/platform/v1/discovery`. Each feed has its own cursor. Storefront links open the merchant's approved domain in the visitor's language. Purchases complete at the selected tenant; no cross-tenant cart or shared monetary balance is introduced. The API rechecks store and offer eligibility on each request. A content or price change requires a new offer review.
 
 
-The public home, feature, pricing and Discover pages have English and Arabic static HTML, description, canonical and alternate-language metadata and WebPage JSON-LD. Set PLATFORM_PUBLIC_ORIGIN to the externally served HTTP(S) origin when building to emit absolute URLs, sitemap.xml and its robots.txt reference. Public account, status and application forms are marked noindex.
+The public home, features, plans, Discover and guide indexes have English and Arabic static HTML, canonical and alternate-language URLs, and WebPage structured data. Set `PLATFORM_PUBLIC_ORIGIN` to the public HTTP(S) origin when building. The generated platform sitemap covers both languages, and `robots.txt` lists it alongside the Client Docs sitemap. Account, status and application forms are marked noindex.
 
 The three-step application retains input while navigating back. Status lookup posts the receipt UUID and original phone to /api/platform/v1/merchant-applications/status. Customer sign-in uses /api/platform/v1/customer/login and validates or revokes the per-tab session through /api/platform/v1/customer/session. It exposes the display name. Store accounts retain their own commerce and permission checks.
 

@@ -150,7 +150,7 @@ export class FeatureStory {
     return words[this.lang() === 'ar' ? 1 : 0];
   }
   guide(screen?: string): string {
-    const base = '/' + this.lang() + '/workspace#guides/' + this.selected().role;
+    const base = '/docs/' + this.lang() + '#guides/' + this.selected().role;
     return base + (screen ? '/screen/' + screen : '/features');
   }
 }
