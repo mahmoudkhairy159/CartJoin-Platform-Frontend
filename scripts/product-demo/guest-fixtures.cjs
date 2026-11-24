@@ -511,15 +511,6 @@ function shopperReads(m) {
     };
   const wallet = sampleWallet(m);
   const faq = t('Where can I collect my order?', 'أين أستلم طلبي؟');
-  const note = {
-    id: 'demo-order-41',
-    title: t('Your order is on its way', 'طلبك في الطريق'),
-    body: m.orders[1].order_number,
-    category: 'order',
-    channel: 'in_app',
-    read_at: stamp,
-    created_at: stamp
-  };
   const sale = {
     id: 1,
     name: t('Studio table edit', 'مختارات المائدة'),
@@ -613,11 +604,6 @@ function shopperReads(m) {
     ['shipments/orders/42', []],
     ['loyalty/expiring-points', []],
     [
-      'notifications/topics',
-      [{ key: 'orders', label: t('Order updates', 'تحديثات الطلبات'), subscribed: true }]
-    ],
-    ['notifications/subscriptions', ['orders']],
-    [
       'loyalty/account',
       {
         points_balance: 50,
@@ -681,7 +667,6 @@ function shopperReads(m) {
     ],
     ['gift-cards', [sampleGiftCard(m)]],
     ['gift-card-purchases', [sampleGiftPurchase(m)]],
-    ['notifications', [note]],
     [
       'payments',
       m.orders.map((o) => ({
@@ -832,7 +817,165 @@ function shopperCms(resource, query, locale, model) {
   return null;
 }
 
-function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, shopper) {
+function answerNotification(role, lang, request, resource, query, state, m, ok, absent, unsupported) {
+  const method = request.method();
+  const arabic = (request.headers?.()['accept-language'] ?? lang) === 'ar';
+  const t = (en, ar) => arabic ? ar : en;
+  const inboxPath = role === 'user' ? '/account/orders' : '/orders';
+  const definitions = [
+    [1, 'order_shipped', 'orders', t('Your order is on its way', 'طلبك في الطريق'), inboxPath],
+    [2, 'system_announcement', 'system', t('Welcome to Cedar Studio', 'مرحبًا بك في متجر سِدر'), null]
+  ];
+  const test = state.testCopy?.[arabic ? 'ar' : 'en'];
+  if (test) definitions.unshift([3, 'system_announcement', 'system', test.title, null]);
+  const items = definitions.filter(([id]) => !state.dismissed.has(id))
+    .map(([id, type, category, title, actionUrl]) => ({
+      id, type, category, title,
+      message: id === 1 ? m.orders[1].order_number : id === 3 ? test.message : '',
+      channel: 'database',
+      status: 'sent',
+      is_read: state.read.has(id),
+      read_at: state.read.get(id) ?? null,
+      created_at: m.stamp,
+      sent_at: m.stamp,
+      action_url: actionUrl,
+      data: {}
+    }));
+  const unreadCount = () => items.filter(({ id }) => !state.read.has(id)).length;
+  const read = (id) => {
+    if (!state.read.has(id)) state.read.set(id, new Date().toISOString());
+  };
+  const counter = () => ({ unread_count: unreadCount() });
+  const topicKey = 'orders';
+  const topic = { id: 1, key: topicKey, name: t('Order updates', 'تحديثات الطلبات'), channels: ['database'] };
+
+  if (method === 'GET') {
+    if (resource === 'notifications') {
+      const readFilter = query.has('read') ? ['1', 'true'].includes(query.get('read')) : undefined;
+      const category = query.get('category');
+      const filtered = items.filter((item) => (readFilter === undefined || item.is_read === readFilter) &&
+        (!category || item.category === category));
+      const page = limits(query, filtered);
+      return ok({ items: page.items, pagination: page.pagination, ...counter() });
+    }
+    if (resource === 'notifications/unread-count') return ok(counter());
+    if (resource === 'notifications/topics') return ok({ items: [topic] });
+    if (resource === 'notifications/subscriptions') {
+      const channels = state.channels;
+      return ok({ items: channels ? [{ topic_key: topicKey, channels }] : [] });
+    }
+    const itemId = /^notifications\/(\d+)$/.exec(resource);
+    const item = itemId && items.find(({ id }) => id === Number(itemId[1]));
+    return item ? ok(item) : absent();
+  }
+
+  if (method !== 'POST') return unsupported();
+  if (resource === 'notifications/mark-all-as-read') {
+    const count = unreadCount();
+    items.forEach(({ id }) => read(id));
+    return ok({ count, ...counter() });
+  }
+  if (resource === 'notifications/topics/subscribe' || resource === 'notifications/topics/unsubscribe') {
+    const body = request.postDataJSON() ?? {};
+    if (body.topic_key !== topicKey) return absent();
+    const subscribing = resource.endsWith('/subscribe');
+    state.channels = subscribing ? (body.channels ?? topic.channels) : null;
+    return ok({ topic_key: topicKey, channels: state.channels ?? [] });
+  }
+  const action = /^notifications\/(\d+)\/(mark-as-read|dismiss)$/.exec(resource);
+  const item = action && items.find(({ id }) => id === Number(action[1]));
+  if (!item) return absent();
+  if (action[2] === 'dismiss') {
+    state.dismissed.add(item.id);
+    return ok({ unread_count: items.filter(({ id }) => id !== item.id && !state.read.has(id)).length });
+  }
+  read(item.id);
+  return ok({ ...item, is_read: true, read_at: state.read.get(item.id), ...counter() });
+}
+
+function answerCampaign(role, request, resource, query, demo, m, ok, absent, unsupported) {
+  const immediate = resource === 'notifications/send-notification';
+  const route = immediate ? '' : resource.slice('notification-campaigns'.length);
+  const method = request.method();
+  const body = method === 'GET' ? {} : request.postDataJSON() ?? {};
+  if (route === '/segments' && role === 'tenant') {
+    if (method === 'GET') return ok({ items: demo.segments });
+    if (method === 'POST' && body.name && body.criteria) {
+      const segment = { id: demo.segments.length + 1, name: body.name, criteria: body.criteria };
+      demo.segments.push(segment);
+      return ok(segment);
+    }
+    return unsupported();
+  }
+  if (route === '') {
+    if (method === 'GET') return ok(limits(query, [...demo.campaigns].reverse()));
+    if (method !== 'POST') return unsupported();
+  }
+  const match = /^\/(\d+)(?:\/(send|schedule|cancel))?$/.exec(route);
+  const existing = match && demo.campaigns.find(({ id }) => id === Number(match[1]));
+  if (match && !existing) return absent();
+  if (existing && method === 'GET' && !match[2]) return ok({ ...existing, delivery_counts: {} });
+  if (existing && method === 'POST' && match[2]) {
+    const action = match[2];
+    if (action === 'cancel') {
+      if (!['draft', 'scheduled', 'processing'].includes(existing.status)) return unsupported();
+      existing.status = 'cancelled';
+    } else {
+      if (!['draft', 'scheduled'].includes(existing.status)) return unsupported();
+      existing.status = 'scheduled';
+      existing.scheduled_at = action === 'schedule' ? body.scheduled_at : m.stamp;
+    }
+    return ok(existing);
+  }
+
+  const tenant = role === 'tenant';
+  const translations = body.translations ?? (body.title && body.message
+    ? { en: { title: body.title, message: body.message } }
+    : {});
+  if (tenant && (body.purpose !== 'offers' || body.user_type !== 1 || body.channels?.join(',') !== 'email'
+    || !translations.en || !translations.ar)) return unsupported();
+  if (!tenant && (body.purpose !== 'operational' || body.channels?.join(',') !== 'database'
+    || !Object.keys(translations).length || !['all', 'selected'].includes(body.audience_mode))) return unsupported();
+  const segment = demo.segments.find(({ id }) => id === body.segment_id);
+  if (body.audience_mode === 'segment' && !segment) return absent();
+  const draft = {
+    purpose: body.purpose,
+    user_type: body.user_type,
+    channels: body.channels,
+    type: body.type ?? 'custom',
+    audience_mode: body.audience_mode,
+    user_ids: body.user_ids ?? [],
+    segment: segment?.criteria ?? null,
+    translations,
+    action_url: body.data?.url ?? null
+  };
+  if (route === '/preview' && method === 'POST') return ok({ ...draft, estimated_recipients: 1 });
+  if (route === '/test' && method === 'POST') {
+    demo.inbox.testCopy = draft.translations;
+    demo.inbox.read.delete(3);
+    demo.inbox.dismissed.delete(3);
+    return ok({ queued: true, channel: 'database' });
+  }
+  if (existing && method === 'PUT' && existing.status === 'draft') {
+    Object.assign(existing, draft);
+    return ok(existing);
+  }
+  if (route === '' && method === 'POST') {
+    const key = request.headers?.()['idempotency-key'];
+    const duplicate = key && demo.requestKeys.get(key);
+    if (duplicate) return ok(duplicate);
+    const campaign = {
+      ...draft, id: demo.campaigns.length + 1, status: immediate ? 'scheduled' : 'draft', recipients_count: 0,
+      created_at: m.stamp, scheduled_at: immediate ? m.stamp : null
+    };
+    demo.campaigns.push(campaign);
+    if (key) demo.requestKeys.set(key, campaign);
+    return ok(campaign);
+  }
+  return unsupported();
+}
+
+function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, shopper, inbox, campaigns) {
   const prefix = '/api/' + role + '/v1/';
   const unsupported = () => ({ status: 422, error: readonlyError[lang] });
   if (!url.pathname.startsWith(prefix)) return unsupported();
@@ -850,6 +993,15 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
     error: t('Sample record not found.', 'لم يُعثر على السجل التجريبي.')
   });
   const signedIn = Boolean(request.headers?.().authorization);
+  if (['admin', 'tenant'].includes(role) && (
+    resource === 'notification-campaigns' || resource.startsWith('notification-campaigns/')
+    || (role === 'admin' && resource === 'notifications/send-notification')
+  )) {
+    return answerCampaign(role, request, resource, query, campaigns, m, ok, absent, unsupported);
+  }
+  if (resource === 'notifications' || resource.startsWith('notifications/')) {
+    return answerNotification(role, lang, request, resource, query, inbox, m, ok, absent, unsupported);
+  }
   if (role === 'user') {
     const variantById = (id) => m.products.flatMap((product) => product.variants)
       .find((variant) => variant.id === id);
@@ -1278,7 +1430,6 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
     }
   }
   if (resource === 'return-policy') return ok({ return_window_days: 14 });
-  if (resource === 'notifications/unread-count') return ok({ count: 0, unread_count: 0 });
   const key = resource
     .split('/')
     .map((x) => (/^\d+$/.test(x) ? ':id' : x))
@@ -1316,6 +1467,11 @@ async function prepareGuest(context, role, lang = 'en') {
   const m = model(lang),
     catalog = role === 'tenant' ? tenantCatalog(m) : null,
     shopper = role === 'user' ? shopperReads(m) : null;
+  const inbox = { read: new Map([[2, m.stamp]]), dismissed: new Set(), channels: ['database'] };
+  const campaigns = {
+    campaigns: [], requestKeys: new Map(), inbox,
+    segments: [{ id: 1, name: m.t('Recent shoppers', 'المتسوقون مؤخرًا'), criteria: { purchased_last_days: 30 } }]
+  };
   const quantities = new Map([[118, 1]]),
     media = new Set([
       '/guest-media/tea-bowl.webp',
@@ -1384,7 +1540,7 @@ async function prepareGuest(context, role, lang = 'en') {
         contentType: 'image/webp'
       });
     if (/^\/api(?:\/|$)/i.test(url.pathname)) {
-      const result = apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, shopper);
+      const result = apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, shopper, inbox, campaigns);
       return route.fulfill({
         status: result.status,
         contentType: 'application/json',

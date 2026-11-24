@@ -105,3 +105,31 @@ test('CMS demo returns localized page content and a typed nested menu like the l
   assert.equal((await data('/content-blocks?placement=journal'))[0].key, 'journal_studio_notes');
   assert.deepEqual(await data('/content-blocks?placement=unassigned'), []);
 });
+
+test('a demo campaign can be scheduled and cancelled, and inbox dismissal survives refresh', async () => {
+  const route = await fixtureRouter('tenant');
+  const api = targets.tenant + '/api/tenant/v1';
+  const headers = { authorization: 'Bearer fixture' };
+  const call = async (path, method = 'GET', body) => {
+    const response = await route(api + path, 'fetch', { method, body, headers });
+    assert.equal(response.status, 200);
+    return JSON.parse(response.body).data;
+  };
+  const input = {
+    purpose: 'offers', audience_mode: 'all', user_type: 1, channels: ['email'],
+    translations: { en: { title: 'Offer', message: 'Today' }, ar: { title: 'عرض', message: 'اليوم' } }
+  };
+  const campaign = await call('/notification-campaigns', 'POST', input);
+  assert.equal(campaign.status, 'draft');
+  assert.equal((await call('/notification-campaigns/' + campaign.id + '/schedule', 'POST', { scheduled_at: '2099-01-01T12:00:00Z' })).status, 'scheduled');
+  assert.equal((await call('/notification-campaigns/' + campaign.id + '/cancel', 'POST', {})).status, 'cancelled');
+
+  await call('/notification-campaigns/test', 'POST', input);
+  const inbox = await call('/notifications');
+  assert.ok((inbox.items ?? inbox.data).some(({ id }) => id === 3));
+  const read = await call('/notifications/3/mark-as-read', 'POST', {});
+  assert.equal(read.unread_count, inbox.unread_count - 1);
+  await call('/notifications/3/dismiss', 'POST', {});
+  const refreshed = await call('/notifications');
+  assert.ok(!(refreshed.items ?? refreshed.data).some(({ id }) => id === 3));
+});
