@@ -942,6 +942,8 @@ function answerCampaign(role, request, resource, query, demo, m, ok, absent, uns
     purpose: body.purpose,
     user_type: body.user_type,
     channels: body.channels,
+    channel_availability: Object.fromEntries(body.channels.map((channel) => [channel, true])),
+    schedule_timezone: tenant ? 'Africa/Cairo' : 'UTC',
     type: body.type ?? 'custom',
     audience_mode: body.audience_mode,
     user_ids: body.user_ids ?? [],

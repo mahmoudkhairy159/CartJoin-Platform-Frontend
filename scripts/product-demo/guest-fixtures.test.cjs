@@ -120,6 +120,8 @@ test('a demo campaign can be scheduled and cancelled, and inbox dismissal surviv
     translations: { en: { title: 'Offer', message: 'Today' }, ar: { title: 'عرض', message: 'اليوم' } }
   };
   const campaign = await call('/notification-campaigns', 'POST', input);
+  assert.deepEqual(campaign.channel_availability, { email: true });
+  assert.equal(campaign.schedule_timezone, 'Africa/Cairo');
   assert.equal(campaign.status, 'draft');
   assert.equal((await call('/notification-campaigns/' + campaign.id + '/schedule', 'POST', { scheduled_at: '2099-01-01T12:00:00Z' })).status, 'scheduled');
   assert.equal((await call('/notification-campaigns/' + campaign.id + '/cancel', 'POST', {})).status, 'cancelled');
