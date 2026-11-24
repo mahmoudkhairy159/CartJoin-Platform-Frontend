@@ -203,10 +203,10 @@ export class TourLibrary {
     return Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB').format(n);
   }
   link(mode = '', id = '', role: string = this.role().id) {
-    return '/' + this.lang() + '/workspace#guides/' + [role, mode, id].filter(Boolean).join('/');
+    return '/docs/' + this.lang() + '#guides/' + [role, mode, id].filter(Boolean).join('/');
   }
   quick() {
-    return '/' + this.lang() + '/workspace#catalog';
+    return '/docs/' + this.lang() + '#catalog';
   }
   featuresIn(group: string) {
     return this.featureResults().filter((f) => f.group === group);
