@@ -1074,8 +1074,8 @@
     "groupAr": "النظام",
     "path": "/webhooks",
     "area": "webhooks",
-    "description": "Inspect configured endpoints for event notifications.",
-    "descriptionAr": "راجع نقاط الربط المضبوطة لإشعارات الأحداث."
+    "description": "Verify a new endpoint with a signed test before enabling it. Reconcile missed deliveries and replay eligible events.",
+    "descriptionAr": "تحقق من نقطة الاستقبال الجديدة باختبار موقّع قبل تفعيلها. طابق عمليات التسليم الفائتة وأعد إرسال الأحداث المؤهلة."
   },
   {
     "id": "tenant-reference-data",
