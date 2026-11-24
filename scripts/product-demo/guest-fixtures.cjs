@@ -707,12 +707,33 @@ function shopperReads(m) {
           id: 12,
           subject: t('Pickup time', 'موعد الاستلام'),
           description: t('When can I pick up my parcel?', 'متى يمكنني استلام طلبي؟'),
-          priority: 1,
+          priority: 2,
           priority_label: t('Normal', 'عادية'),
-          status: 1,
-          status_label: t('Open', 'مفتوحة'),
-          order_number: m.orders[0].order_number,
-          created_at: stamp
+          status: 5,
+          status_label: t('Waiting on customer', 'بانتظار العميل'),
+          order_id: m.orders[0].id,
+          version: 2,
+          created_at: stamp,
+          first_responded_at: stamp,
+          messages: [
+            {
+              id: 1,
+              body: t('When can I pick up my parcel?', 'متى يمكنني استلام طلبي؟'),
+              author: { id: m.customer.id, type: 'user' },
+              visibility: 1,
+              created_at: stamp,
+              attachments: []
+            },
+            {
+              id: 2,
+              body: t('Your parcel is ready. Which day would you like to collect it?', 'طلبك جاهز. في أي يوم ترغب في استلامه؟'),
+              author: { id: 1, type: 'tenant_admin', name: m.store.name },
+              visibility: 1,
+              created_at: stamp,
+              attachments: []
+            }
+          ],
+          attachments: []
         }
       ]
     ],
@@ -732,9 +753,9 @@ function shopperReads(m) {
       'faq-categories',
       [{ id: 1, name: t('Pickup and delivery', 'الاستلام والتوصيل'), faqs_count: 1 }]
     ],
-    ['faqs', [{ id: 1, category_id: 1, question: faq, answer: pickup }]]
+    ['faqs', [{ id: 1, faq_category_id: 1, question: faq, answer: pickup }]]
   ]);
-  return { direct, lists };
+  return { direct, lists, faqVotes: new Map() };
 }
 function shopperCms(resource, query, locale, model) {
   const t = (en, ar) => locale === 'ar' ? ar : en;
@@ -1041,6 +1062,33 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
       return cms === null ? absent() : ok(cms);
     }
     if (shopper.direct.has(resource)) return ok(shopper.direct.get(resource));
+    if (method === 'GET' && resource === 'faqs') {
+      const category = query.get('category_id');
+      const search = query.get('search')?.trim().toLocaleLowerCase() || '';
+      const items = shopper.lists.get('faqs').filter((row) =>
+        (!category || row.faq_category_id === Number(category))
+        && (!search || `${row.question} ${row.answer}`.toLocaleLowerCase().includes(search))
+      );
+      return ok(limits(query, items));
+    }
+    const faqMatch = /^faqs\/(\d+)(\/helpfulness)?$/.exec(resource);
+    if (faqMatch) {
+      if (method !== (faqMatch[2] ? 'PUT' : 'GET')) return absent();
+      const faq = shopper.lists.get('faqs').find((row) => row.id === Number(faqMatch[1]));
+      if (!faq) return absent();
+      if (faqMatch[2]) {
+        const vote = request.postDataJSON()?.helpful;
+        if (vote !== 0 && vote !== 1) return absent();
+        shopper.faqVotes.set(faq.id, vote);
+      }
+      const vote = shopper.faqVotes.get(faq.id) ?? null;
+      const feedback = {
+        helpful_count: vote === 1 ? 1 : 0,
+        not_helpful_count: vote === 0 ? 1 : 0,
+        viewer_vote: vote
+      };
+      return ok(faqMatch[2] ? feedback : { ...faq, ...feedback });
+    }
     if (shopper.lists.has(resource)) return ok(limits(query, shopper.lists.get(resource)));
     if (/^support-tickets\/\d+$/.test(resource)) {
       const ticket = shopper.lists.get('support-tickets').find((row) => row.id === Number(end));

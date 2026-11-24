@@ -1652,8 +1652,8 @@
     "groupAr": "الدعم",
     "path": "/faqs",
     "area": "support",
-    "description": "Find answers to common questions.",
-    "descriptionAr": "اطّلع على إجابات الأسئلة المتكررة."
+    "description": "Browse the current store’s published FAQs with read-only access.",
+    "descriptionAr": "تصفّح الأسئلة الشائعة المنشورة للمتجر الحالي بصلاحية القراءة فقط."
   },
   {
     "id": "vendor-fulfillment-orders-id",
