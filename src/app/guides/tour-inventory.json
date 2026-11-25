@@ -31,18 +31,18 @@
         "focus": [
           21,
           50,
-          34,
-          22
+          76,
+          21
         ]
       },
       "ar": {
         "image": "/tour-media/ar/tenant-products-detail.webp",
         "caption": "في «نظرة عامة»، راجع اسم البائع ورمز المنتج بجوار صورة المنتج.",
         "focus": [
-          2,
-          52,
-          77,
-          23
+          3,
+          50,
+          76,
+          21
         ]
       }
     }
@@ -184,19 +184,19 @@
         "caption": "The customer paid for one electric heater. The order still shows “Not shipped”.",
         "focus": [
           20,
-          17,
+          18,
           23,
-          10
+          9
         ]
       },
       "ar": {
         "image": "/tour-media/ar/tenant-orders-detail.webp",
         "caption": "دفع العميل ثمن دفاية كهربائية واحدة. تُظهر حالة الشحن أن الطلب لم يُشحن بعد.",
         "focus": [
-          53,
-          17,
-          27,
-          13
+          55,
+          18,
+          25,
+          9
         ]
       }
     }
@@ -1347,22 +1347,22 @@
     "clipDetail": {
       "en": {
         "image": "/tour-media/en/vendor-settlements-detail.webp",
-        "caption": "Sales came to EGP 250. After the EGP 25 commission, the seller’s net amount is EGP 225.",
+        "caption": "Sales came to EGP 40,676. After the EGP 4,067.60 commission, the seller’s net amount is EGP 36,608.40.",
         "focus": [
           21,
-          45,
-          28,
-          40
+          44,
+          77,
+          34
         ]
       },
       "ar": {
         "image": "/tour-media/ar/vendor-settlements-detail.webp",
-        "caption": "بلغت المبيعات ٢٥٠ جنيهًا والعمولة ٢٥ جنيهًا، فكان صافي مستحقات البائع ٢٢٥ جنيهًا.",
+        "caption": "بلغت المبيعات ٤٠٬٦٧٦ جنيهًا والعمولة ٤٬٠٦٧٫٦٠ جنيهًا، فكان صافي مستحقات البائع ٣٦٬٦٠٨٫٤٠ جنيهًا.",
         "focus": [
-          57,
-          46,
-          23,
-          42
+          2,
+          44,
+          77,
+          34
         ]
       }
     }

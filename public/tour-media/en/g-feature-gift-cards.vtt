@@ -1,11 +1,11 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:07.000
-Platform admin. Read outstanding card balances by store and currency. Do not add amounts from different currencies into one total.
+00:00:00.000 --> 00:00:09.000
+Platform admin. This overview groups liability by store and currency. Use reconciliation to inspect saved runs, and security cases to review assigned alerts.
 
-00:00:07.000 --> 00:00:15.000
-Store operator. Read the masked reference, state, balance and currency. The full secret is never needed in a screenshot or support conversation.
+00:00:09.000 --> 00:00:17.000
+Store operator. Use the masked reference to review this card’s state and balance. The card detail shows delivery and staff history when available.
 
-00:00:15.000 --> 00:00:23.000
-Customer. Read the masked reference, state, balance and currency. The full secret is never needed in a screenshot or support conversation.
+00:00:17.000 --> 00:00:25.000
+Customer. Claiming adds the card to the account. Review its activity, apply it in Cart or open the purchase form when the store offers digital cards.
 

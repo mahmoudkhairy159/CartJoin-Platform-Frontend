@@ -3,6 +3,6 @@ WEBVTT
 00:00:00.000 --> 00:00:04.000
 Price rules. Review the selling price of each product option.
 
-00:00:04.000 --> 00:00:13.000
-Related walkthrough. Store operator. Read the price rule or list together with its currency, quantity threshold and buyer group. The server determines the eligible line amount.
+00:00:04.000 --> 00:00:12.000
+Related walkthrough. Store operator. Check the product page and cart as the same buyer and at the same quantity. Checkout confirms the payable amount.
 

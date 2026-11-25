@@ -15,7 +15,7 @@ const currency = {
   is_default: true,
   decimal_places: 2
 };
-const studioGroupPrice = { amount: '225.00', minimumQuantity: 6 };
+const studioGroupPrice = { amount: '3000.00', minimumQuantity: 6 };
 const sampleCardId = 'a0000000-0000-4000-8000-000000000011';
 const samplePurchaseId = 'a0000000-0000-4000-8000-000000000012';
 const sampleGiftOfferId = 'a0000000-0000-4000-8000-000000000013';
@@ -168,17 +168,17 @@ function tenantCatalog(m) {
     };
   }
   const attributes = [
-    attribute(1, groups[0], 'Glaze colour', 'لون الطلاء', 3, true, true, [
-      ['Sand', 'رملي', '#C8AF91'],
-      ['Olive', 'زيتوني', '#71785B']
+    attribute(1, groups[0], 'Control type', 'نوع التحكم', 1, true, true, [
+      ['Standard', 'قياسي'],
+      ['Remote', 'عن بُعد']
     ]),
-    attribute(2, groups[1], 'Fabric', 'النسيج', 1, true, true, [
-      ['Linen', 'كتان'],
-      ['Cotton', 'قطن']
+    attribute(2, groups[1], 'Finish', 'التشطيب', 1, true, true, [
+      ['Gray', 'رمادي'],
+      ['Natural', 'طبيعي']
     ]),
-    attribute(3, groups[1], 'Hem finish', 'تشطيب الحواف', 1, false, false, [
-      ['Rolled hem', 'حافة ملفوفة'],
-      ['Fringe', 'هدب']
+    attribute(3, groups[1], 'Pieces', 'عدد القطع', 1, false, false, [
+      ['Four pieces', 'أربع قطع'],
+      ['Single piece', 'قطعة واحدة']
     ])
   ];
   const root = {
@@ -511,11 +511,19 @@ function shopperReads(m) {
       multiplier: '1.25'
     };
   const wallet = sampleWallet(m);
+  const shipment41 = {
+    id: 141, order_id: 41, order_number: 'CJ-DEMO-0041', carrier: 'Sample carrier',
+    tracking_number: 'CJ-TRACK-0041', status: 'shipped', status_label: t('Shipped', 'شُحن'),
+    is_voided: false, shipped_at: stamp, delivered_at: null,
+    estimated_delivery_at: '2026-11-22T18:00:00Z',
+    origin_label: m.store.name, destination_label: t('Cairo', 'القاهرة'),
+    events: [{ status: 'shipped', description: t('Parcel handed to carrier', 'سُلّم الطرد إلى الناقل'), occurred_at: stamp, is_test: true }]
+  };
   const faq = t('Where can I collect my order?', 'أين أستلم طلبي؟');
   const sale = {
     id: 1,
-    name: t('Studio table edit', 'مختارات المائدة'),
-    slug: 'studio-table',
+    name: t('Room heater offer', 'عرض دفاية الغرفة'),
+    slug: 'room-heater-offer',
     phase: 'active',
     currency: 'EGP',
     server_time: new Date().toISOString(),
@@ -525,18 +533,18 @@ function shopperReads(m) {
   const featuredVariant = {
     ...p.variants[0],
     id: 999,
-    sku: p.sku + '-OLIVE',
-    name: t('Olive glaze', 'طلاء زيتوني'),
-    attribute_values: [{ label: t('Colour', 'اللون'), value: t('Olive', 'زيتوني'), color_hex: '#71785B' }],
+    sku: p.sku + '-REMOTE',
+    name: t('Remote control edition', 'إصدار التحكم عن بُعد'),
+    attribute_values: [{ label: t('Control', 'التحكم'), value: t('Remote', 'عن بُعد') }],
     is_default: false
   };
-  p.variants[0].attribute_values = [{ label: t('Colour', 'اللون'), value: t('Sand', 'رملي'), color_hex: '#C8AF91' }];
+  p.variants[0].attribute_values = [{ label: t('Control', 'التحكم'), value: t('Standard', 'قياسي') }];
   p.variants.push(featuredVariant);
   const regularPrice = featuredVariant.price;
   featuredVariant.flash_sale = {
     ...sale,
     regular_price: regularPrice,
-    sale_price: '225.00',
+    sale_price: '2844.00',
     stock_limit: 10,
     remaining_stock: 6,
     availability: 'available',
@@ -549,7 +557,7 @@ function shopperReads(m) {
     product_name: p.name,
     image_url: p.image_url,
     regular_price: regularPrice,
-    sale_price: '225.00',
+    sale_price: '2844.00',
     currency: sale.currency,
     stock_limit: 10,
     sold_count: 4,
@@ -603,6 +611,23 @@ function shopperReads(m) {
     [`wallet/accounts/${wallet.public_id}`, {account: wallet}],
     ['wallet/cashback', {items: [], current_page: 1, last_page: 1}],
     ['shipments/orders/42', []],
+    ['shipments/orders/41', [shipment41]],
+    ['shipments/141/tracking', { shipment: shipment41, events: shipment41.events,
+      estimated_delivery_at: shipment41.estimated_delivery_at }],
+    ['shipments/orders/41/progress', {
+      packing_complete: true, all_dispatched: true, all_delivered: false, is_test: true,
+      required_quantity: 1, dispatched_quantity: 1, delivered_quantity: 0,
+      dispatched_at: stamp, delivered_at: null, parcels: [{
+        shipment_id: 141, quantity: 1, dispatched: true, delivered: false,
+        dispatched_at: stamp, delivered_at: null
+      }]
+    }],
+    ['shipments/orders/42/progress', {
+      packing_complete: false, all_dispatched: false, all_delivered: false, is_test: true,
+      required_quantity: 1, dispatched_quantity: 0, delivered_quantity: 0,
+      dispatched_at: null, delivered_at: null, parcels: []
+    }],
+    ['storefront/stock-watches/118', { watching: false }],
     ['loyalty/expiring-points', []],
     [
       'loyalty/account',
@@ -992,9 +1017,18 @@ const measurementPolicy = {
   journey_seconds: 86400
 };
 // Plan, setup and consent reads for a healthy store on an active plan. Undefined means "not one of these".
-function planRead(role, resource, m) {
+function planRead(role, resource, m, query) {
   if (resource === 'storefront/measurement/policy' && role !== 'vendor') return measurementPolicy;
   if (role === 'tenant') {
+    if (resource === 'subscription') return m.billing.overview;
+    if (resource === 'subscription/plans') return limits(query, m.billing.plans);
+    if (resource === 'subscription/invoices') return limits(query, m.billing.invoices);
+    const bill = /^subscription\/invoices\/(\d+)$/.exec(resource);
+    if (bill) return m.billing.invoices.find(({ id }) => id === Number(bill[1]));
+    if (/^orders\/\d+\/address-corrections$/.test(resource))
+      return { editable: false, address: null, receipts: [], revision: 1 };
+    if (/^orders\/\d+\/quantity-reductions$/.test(resource))
+      return { editable: false, revision: 1, lines: [], receipts: [] };
     if (resource === 'feature-access')
       return {
         actions: granted([
@@ -1082,6 +1116,12 @@ function planRead(role, resource, m) {
           .map((key) => 'customer.' + key))
       };
     if (resource === 'me/social-links/google') return { available: false, linked: false };
+    const settled = /^invoices\/(\d+)\/payment-action$/.exec(resource);
+    if (settled && m.invoices.some(({ id }) => id === Number(settled[1])))
+      return {
+        state: 'paid', reason_code: null, provider: 'cod', redirect_url: null, proof_required: false,
+        proof_expires_at: null, is_test: false, test_actions_available: false, payment_id: Number(settled[1])
+      };
     if (resource === 'marketing-consents')
       return {
         tenant_id: 1,
@@ -1272,8 +1312,27 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
     }
   }
   if (method !== 'GET' && method !== 'HEAD') return unsupported();
-  const plan = planRead(role, resource, m);
+  const plan = planRead(role, resource, m, query);
   if (plan) return ok(plan);
+  if (role === 'tenant' && /^subscription\/invoices\/\d+\/receipt$/.test(resource)) {
+    const bill = m.billing.invoices.find(({ id }) => id === Number(parts[2]));
+    if (!bill) return absent();
+    const row = [bill.number, bill.currency_code, bill.subtotal, bill.discount_total, bill.tax_total, bill.total,
+      bill.paid_at, bill.payment_reference];
+    return {
+      status: 200,
+      file: {
+        contentType: 'text/csv; charset=UTF-8',
+        body: 'number,currency,subtotal,discount,tax,total,paid_at,payment_reference\n' + row.join(',') + '\n'
+      }
+    };
+  }
+  const packing = role !== 'user' && /^shipping\/orders\/(\d+)\/packing(\/events)?$/.exec(resource);
+  if (packing) {
+    const order = m.orders.find(({ id }) => id === Number(packing[1]));
+    if (!order) return absent();
+    return ok(packing[2] ? { items: [], next_before_id: null } : m.packing(order));
+  }
   if (role === 'tenant' && resource.startsWith('wallet/')) {
     const wallet = sampleWallet(m);
     const runId = 'a0000000-0000-4000-8000-000000000003';
@@ -1492,6 +1551,45 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
         resource.endsWith('/summary') ? { avg_rating: 0, review_count: 0, distribution: {} } : []
       );
   }
+  if (role === 'vendor' && method === 'GET') {
+    // These list contracts are Paginated<T> in the vendor API services. An
+    // empty page accurately represents a sample workspace with no records.
+    if (['vendor-roles', 'refunds', 'reviews', 'taxes', 'colors', 'tags'].includes(resource))
+      return ok(limits(query, []));
+    if (resource === 'configs') return ok({}); // CoreConfigMap
+  }
+  if (role === 'tenant' && method === 'GET') {
+    // Route-only list pages use the shared Paginated<T> contract.
+    if (['tenant-roles', 'audit-logs', 'refunds', 'reviews', 'search/query-log',
+      'seo/redirects', 'support-tickets', 'tenant-admins', 'webhooks'].includes(resource))
+      return ok(limits(query, []));
+    if (resource === 'loyalty/program') return ok({
+      public_id: '00000000-0000-4000-8000-000000000001', code: 'CEDAR_REWARDS',
+      status: 'draft', status_id: 1, currency_id: 1, current_version: null
+    });
+    if (resource === 'settings') return ok({ tenant_id: 1, settings: {
+      default_locale: { value: lang, type: 'string', display_name: 'Default storefront language', writable: true, source: 'tenant' },
+      allow_guest_checkout: { value: true, type: 'boolean', display_name: 'Allow Guest Checkout', writable: true, source: 'storefront' },
+      return_window_days: { value: 14, type: 'number', display_name: 'Return Window (days)', writable: true, source: 'tenant' },
+      vendor_product_auto_publish: { value: false, type: 'boolean', display_name: 'Vendor Product Auto-Publish', writable: false, source: 'platform' },
+      timezone: { value: 'Africa/Cairo', type: 'string', display_name: 'Timezone (derived from shipping origin country)', writable: false, source: 'derived' }
+    } });
+    if (resource === 'webhooks/events') return ok({ events: [], delivery: {
+      max_automatic_attempts: 3, replay_retention_days: 30
+    } });
+    if (resource === 'search/analytics') {
+      const date = m.stamp.slice(0, 10);
+      return ok({ from: query.get('from') || date, to: query.get('to') || date,
+        searches: 0, zero_results: 0, zero_result_rate: null, measured_searches: 0,
+        clicked_searches: 0, no_click_searches: 0, top_terms: [] });
+    }
+  }
+  if (role === 'user' && resource === 'invoices' && (query.has('order_reference') || query.has('order_id'))) {
+    const reference = query.get('order_reference');
+    const id = query.get('order_id');
+    return ok(limits(query, m.invoices.filter(invoice => invoice.orders.some(order =>
+      (reference && order.order_number === reference) || (id && String(order.id) === id)))));
+  }
   if (catalog) {
     if (resource === 'category/categories/tree') return ok(limits(query, catalog.categoryTree));
     if (/^inventory\/balances\/\d+$/.test(resource)) {
@@ -1603,16 +1701,6 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
     return ok(limits(query, []));
   return unsupported();
 }
-function spoonTile(photo) {
-  // Fit the full museum piece within the storefront's portrait product card.
-  const webp = fs.readFileSync(photo).toString('base64');
-  return (
-    '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="800" viewBox="0 0 600 800">' +
-    '<rect width="600" height="800" fill="#f6f6e8"/><image href="data:image/webp;base64,' +
-    webp +
-    '" x="0" y="16" width="600" height="768" preserveAspectRatio="xMidYMid meet"/></svg>'
-  );
-}
 async function prepareGuest(context, role, lang = 'en') {
   if (!Object.hasOwn(targets, role) || !['en', 'ar'].includes(lang))
     throw new Error('Unknown guest workspace or language');
@@ -1684,11 +1772,6 @@ async function prepareGuest(context, role, lang = 'en') {
       ['fetch', 'xhr'].includes(request.resourceType()) &&
       url.pathname.startsWith('/api/' + role + '/v1/');
     if (url.origin !== origin && !remoteApi) return route.abort('blockedbyclient');
-    if (url.pathname === '/guest-media/wooden-spoon.svg')
-      return route.fulfill({
-        body: spoonTile(path.join(__dirname, 'fixtures', 'wooden-spoon.webp')),
-        contentType: 'image/svg+xml'
-      });
     if (media.has(url.pathname))
       return route.fulfill({
         path: path.join(__dirname, 'fixtures', path.basename(url.pathname)),
@@ -1696,10 +1779,13 @@ async function prepareGuest(context, role, lang = 'en') {
       });
     if (/^\/api(?:\/|$)/i.test(url.pathname)) {
       const result = apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, shopper, inbox, campaigns);
+      const headers = { 'cache-control': 'no-store', 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' };
+      // A download, such as a receipt, is served as the file itself and not in the JSON envelope.
+      if (result.file) return route.fulfill({ status: result.status, headers, ...result.file });
       return route.fulfill({
         status: result.status,
         contentType: 'application/json',
-        headers: { 'cache-control': 'no-store', 'access-control-allow-origin': origin, 'access-control-allow-credentials': 'true' },
+        headers,
         body: JSON.stringify({
           data: result.data ?? null,
           success: result.status === 200,

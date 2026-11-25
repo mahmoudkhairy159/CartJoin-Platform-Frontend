@@ -53,6 +53,85 @@ test('a merchant on an active plan gets plan access and a complete setup checkli
   const setup = await read('onboarding');
   assert.equal(setup.ready, true);
   assert.ok(Object.values(setup.steps).every(Boolean));
+
+  const billing = await read('subscription');
+  assert.equal(billing.subscription.plan.name, 'Marketplace');
+  assert.equal(billing.subscription.plan.price, '1499.00');
+  assert.equal(billing.subscription.status_label, 'Active');
+  assert.equal(billing.service_access.state, 'active');
+  assert.equal(billing.new_sales_allowed, true);
+  assert.equal(billing.legacy_access, false);
+  assert.deepEqual(
+    [billing.usage.products, billing.usage.staff, billing.usage.vendors],
+    [access.quotas.products.used, access.quotas.staff.used, access.quotas.vendors.used]
+  );
+  assert.ok(Date.parse(billing.subscription.period_ends_at) > Date.parse(billing.subscription.period_starts_at));
+  const offers = await read('subscription/plans?page=1&per_page=20');
+  assert.ok(offers.items.some(({ id }) => id === billing.subscription.plan.id));
+  const bills = await read('subscription/invoices');
+  assert.equal(bills.items.length, 1);
+  assert.equal(bills.items[0].total, billing.subscription.plan.price);
+  assert.equal(bills.items[0].failure_code, null);
+  assert.ok(bills.items[0].paid_at);
+  const receipt = await route(targets.tenant + '/api/tenant/v1/subscription/invoices/1/receipt');
+  assert.match(receipt.contentType, /^text\/csv/);
+  assert.match(receipt.body, new RegExp('\\n' + bills.items[0].number + ',EGP,'));
+});
+
+for (const role of ['tenant', 'vendor']) {
+  test(`${role} fulfilment records agree with the sample orders`, async () => {
+    const route = await fixtureRouter(role);
+    const api = targets[role] + `/api/${role}/v1/`;
+    const read = async (path) => JSON.parse((await route(api + path)).body).data;
+    const order = await read('orders/41');
+    const record = await read('shipping/orders/41/packing');
+    assert.equal(record.order_number, order.order_number);
+    assert.deepEqual(record.items.map(({ id, sku, quantity }) => [id, sku, quantity]),
+      order.items.map(({ id, sku, quantity }) => [id, sku, quantity]));
+    assert.equal(record.order_ready, true);
+    assert.equal(record.status, 2);
+    assert.match(record.content_fingerprint, /^[a-f0-9]{64}$/);
+    assert.deepEqual(record.allocations, [{ shipment_id: record.parcels[0].id, order_item_id: order.items[0].id, quantity: 1 }]);
+    assert.equal(record.physical_progress.dispatched_quantity, record.physical_progress.required_quantity);
+    assert.deepEqual(await read('shipping/orders/41/packing/events?before_id=1'), { items: [], next_before_id: null });
+
+    const pending = await read('shipping/orders/42/packing');
+    assert.equal(pending.order_blocked_code, 'order_state');
+    assert.deepEqual(pending.parcels, []);
+    assert.equal((await route(api + 'shipping/orders/999/packing')).status, 404);
+  });
+}
+
+test('route-only guide reads use the current heater and order samples', async () => {
+  const tenant = await fixtureRouter('tenant');
+  const vendor = await fixtureRouter('vendor');
+  const user = await fixtureRouter('user');
+  const read = async (route, role, resource) => {
+    const response = await route(targets[role] + `/api/${role}/v1/${resource}`);
+    assert.equal(response.status, 200, resource);
+    return JSON.parse(response.body).data;
+  };
+  const settlement = (await read(tenant, 'tenant', 'settlements')).items[0];
+  assert.equal(settlement.gross_amount, '40676.00');
+  assert.equal(settlement.net_amount, '36608.40');
+  assert.deepEqual((await read(tenant, 'tenant', 'tenant-roles')).items, []);
+  assert.deepEqual((await read(vendor, 'vendor', 'vendor-roles')).items, []);
+  assert.equal((await read(user, 'user', 'storefront/stock-watches/118')).watching, false);
+  const progress = await read(user, 'user', 'shipments/orders/42/progress');
+  assert.equal(progress.required_quantity, 1);
+  assert.deepEqual(progress.parcels, []);
+});
+
+test('the shopper confirmation reads a paid invoice for the sample order', async () => {
+  const route = await fixtureRouter('user');
+  const api = targets.user + '/api/user/v1/';
+  const read = async (path) => JSON.parse((await route(api + path)).body).data;
+  const invoice = await read('invoices/42');
+  assert.equal(invoice.status, 3);
+  assert.equal(invoice.orders[0].order_number, 'CJ-DEMO-0042');
+  assert.equal(invoice.grand_total, invoice.orders[0].grand_total);
+  assert.equal((await read('invoices/42/payment-action')).state, 'paid');
+  assert.equal((await route(api + 'invoices/999/payment-action')).status, 422);
 });
 
 test('foreign documents, scripts, media, other guards and unrelated endpoints stay blocked', async () => {
@@ -84,7 +163,7 @@ test('buyer display and cart fixtures apply the same quantity-qualified price', 
   });
   const { quotes } = JSON.parse(batch.body).data;
   assert.equal(quotes.length, 1);
-  assert.equal(quotes[0].payable_unit_amount, '225.00');
+  assert.equal(quotes[0].payable_unit_amount, '3000.00');
   assert.notEqual(quotes[0].payable_unit_amount, guest.payable_unit_amount);
 
   const cart = await route(api + '/cart/items/118', 'fetch', {

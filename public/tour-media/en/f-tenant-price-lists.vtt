@@ -1,8 +1,8 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.000
-Price lists. Check a price list and see which customers can buy at those prices.
+00:00:00.000 --> 00:00:07.000
+Price lists. Review the list’s audience, dates, and quantity thresholds. Check the storefront and cart for the intended buyer.
 
-00:00:04.000 --> 00:00:13.000
-Related walkthrough. Store operator. Read the price rule or list together with its currency, quantity threshold and buyer group. The server determines the eligible line amount.
+00:00:07.000 --> 00:00:15.000
+Related walkthrough. Store operator. Check the product page and cart as the same buyer and at the same quantity. Checkout confirms the payable amount.
 

@@ -3,6 +3,6 @@ WEBVTT
 00:00:00.000 --> 00:00:04.000
 Wallet liability. Review wallet balances across the operator’s scope.
 
-00:00:04.000 --> 00:00:13.000
-Related walkthrough. Platform admin. Read available credit and its ledger, not just the total. Holds reserve value; gift-card claims and refunds require their own recorded transactions.
+00:00:04.000 --> 00:00:12.000
+Related walkthrough. Platform admin. Choose a currency before reviewing liability. Open reconciliation runs to see which accounts were checked.
 

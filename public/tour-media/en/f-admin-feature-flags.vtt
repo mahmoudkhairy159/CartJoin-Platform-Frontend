@@ -1,8 +1,8 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.000
-Archived feature flags. Review the saved values of retired flags.
+00:00:00.000 --> 00:00:07.000
+Archived feature flags. Review stored values from retired feature flags. Live rollouts are managed in Feature releases.
 
-00:00:04.000 --> 00:00:13.000
+00:00:07.000 --> 00:00:16.000
 Related walkthrough. Platform admin. Read editable fields and platform-controlled values separately. A displayed setting does not by itself prove a related workflow is enabled.
 

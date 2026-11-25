@@ -36,8 +36,4 @@ Frames include PNG image data, native viewport dimensions, the current path and 
 
 The browser uses a virtual origin for each role. API reads and supported temporary actions resolve from private synthetic fixtures in memory. The adapter discards each session when its browser context closes. The JSON files in `fixtures` contain response shapes with type placeholders. Compiled assets can come from disk or an explicitly configured static origin. The only requests a configured origin receives are static file reads, without browser cookies, tokens or query parameters.
 
-The sample product photograph is *Tea Bowl*, Japan, c. 1600, glazed stoneware (Karatsu ware), accession 1983.158. Gift of Iwao and Takako Setsu in honor of Dr. and Mrs. Sherman E. Lee. The Cleveland Museum of Art releases the image under CC0. [Museum collection](https://www.clevelandart.org/art/1983.158) · [Open-access record](https://openaccess-api.clevelandart.org/api/artworks/151303)
-
-The linen photograph is *Napkin*, Dresden, 1867, linen damask, accession 1921.1146, gift of Mrs. Roger Conant Hatch. The Cleveland Museum of Art releases the image under CC0. [Museum collection](https://www.clevelandart.org/art/1921.1146)
-
-The wooden spoon photograph is *Spoon*, Egypt, ca. 1200–1080 BCE, accession 22.1.676, Rogers Fund and Edward S. Harkness Gift, 1922. The Metropolitan Museum of Art makes this public-domain image available through its Open Access program. [Museum collection](https://www.metmuseum.org/art/collection/search/568374)
+The sample product photographs are supplied by the CartJoin owner for demonstration. The store, seller and brand names are invented.

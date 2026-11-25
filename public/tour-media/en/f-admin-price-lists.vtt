@@ -1,8 +1,8 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:04.000
-Price lists. Check a price list and see which customers can buy at those prices.
+00:00:00.000 --> 00:00:05.000
+Price lists. Inspect the audience, effective status, and individual prices on a store’s list.
 
-00:00:04.000 --> 00:00:13.000
-Related walkthrough. Platform admin. Read the price rule or list together with its currency, quantity threshold and buyer group. The server determines the eligible line amount.
+00:00:05.000 --> 00:00:14.000
+Related walkthrough. Platform admin. Check the store, audience, currency, and quantity threshold for each price. The storefront and cart use the same eligibility rules.
 
