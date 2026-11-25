@@ -1175,17 +1175,8 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
   }
   // Release-aware capability gates (tenant-feature-access.store / vendor-feature-access.store):
   // the sample workspaces run on an unlimited demo plan, so every gated action is available.
+  // The tenant answer, with plan quotas, comes from planRead below.
   if (method === 'GET' && resource === 'feature-access') {
-    if (role === 'tenant') {
-      return ok({
-        actions: [
-          'tenant.catalog.create', 'tenant.catalog.export', 'tenant.catalog.import', 'tenant.catalog.publish',
-          'tenant.coupons.create', 'tenant.questions.answer', 'tenant.reviews.respond',
-          'tenant.staff.activate', 'tenant.vendors.approve', 'tenant.webhooks.create',
-        ].map((key) => ({ key, available: true, reason: '' })),
-        quotas: {},
-      });
-    }
     if (role === 'vendor') {
       return ok({
         tenant_id: 1,
