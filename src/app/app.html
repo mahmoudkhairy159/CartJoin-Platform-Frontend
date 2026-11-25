@@ -211,7 +211,7 @@
             <ul>
               @for (pack of capacityPacks(); track pack.id) {
                 <li>+{{ pack.units }} {{ pack.resource === 'staff' ? text('staff', 'موظف') : text('branches', 'فرع') }} ·
-                  {{ pack.price }} {{ pack.currency_code }} · {{ pack.billing_cycle === 2 ? text('yearly', 'سنويًا') : text('monthly', 'شهريًا') }}</li>
+                  {{ formatMoney(pack.price) }} {{ pack.currency_code }} · {{ pack.billing_cycle === 2 ? text('yearly', 'سنويًا') : text('monthly', 'شهريًا') }}</li>
               }
             </ul>
           </section>
@@ -514,7 +514,7 @@
                 <p>{{ message }}</p>
               }
               @if (proposedMerchantOffer(); as offer) {
-                <p>{{ offer.name }} · {{ offer.total }} {{ offer.currency_code }} ·
+                <p>{{ offer.name }} · {{ formatMoney(offer.total) }} {{ offer.currency_code }} ·
                   {{ offer.billing_cycle === 2 ? text('Yearly', 'سنوي') : text('Monthly', 'شهري') }}</p>
                 <label>
                   <input type="checkbox" name="acceptOffer" [(ngModel)]="acceptProposedMerchantOffer">

@@ -1,4 +1,5 @@
 import type { ProposedMerchantOffer, RequestedMerchantDocument } from './platform-api';
+import { formatMoney } from './money-format';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { screenImageSources } from './guides/screen-image-dimensions';
@@ -42,6 +43,7 @@ const pages: Page[] = [
   templateUrl: './app.html',
 })
 export class App {
+  readonly formatMoney = formatMoney;
   readonly shopSample = computed(() => '/tour-screens/user-shop-native-' + this.language() + '.webp');
   readonly shopSampleSources = computed(() => screenImageSources(this.shopSample(), 1440));
   demo(screen: string) {

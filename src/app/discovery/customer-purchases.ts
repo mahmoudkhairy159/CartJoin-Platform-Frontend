@@ -6,6 +6,7 @@ import type { Pagination } from '@cartjoin/dashboard-core/pagination';
 import { PlatformApi, PurchaseSummary } from "../platform-api";
 import { PlatformPagination } from '../pagination';
 import { discoveryDestination } from "./discovery";
+import { formatMoney } from '../money-format';
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -15,6 +16,7 @@ import { discoveryDestination } from "./discovery";
   styleUrl: "./customer-purchases.scss",
 })
 export class CustomerPurchases {
+  readonly formatMoney = formatMoney;
   readonly lang = input<"en" | "ar">("en");
   readonly token = input.required<string>();
   private readonly api = inject(PlatformApi);

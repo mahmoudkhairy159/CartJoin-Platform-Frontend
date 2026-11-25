@@ -57,7 +57,7 @@
       </div>
       <div>
         <dt>{{ t('Purchase total', 'إجمالي الشراء') }}</dt>
-        <dd class="total"><bdi>{{ order.total }} {{ order.currency }}</bdi></dd>
+        <dd class="total"><bdi>{{ formatMoney(order.total) }} {{ order.currency }}</bdi></dd>
       </div>
     </dl>
   </article>
