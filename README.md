@@ -1,10 +1,18 @@
-# CartJoin Platform Frontend
+# CartJoin — Merchant platform
 
-Private global CartJoin website for services, Store/Marketplace comparison, versioned packages and assisted merchant applications. Tenant shops stay in `CartJoin-Storefront-Frontend`; their branding, catalog and commerce are isolated.
+Merchants compare plans, apply to open a store or marketplace, and track their applications in English or Arabic.
+
+[![CI](https://github.com/mahmoudkhairy159/CartJoin-Platform-Frontend/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/mahmoudkhairy159/CartJoin-Platform-Frontend/actions/workflows/ci.yml)
+
+[Explore CartJoin](https://platform-cart-join.mahmoud-khairy.com/en) · [Laravel API](https://github.com/mahmoudkhairy159/CartJoin-Backend) · [Product guides](https://github.com/mahmoudkhairy159/CartJoin-Client-Docs)
+
+A merchant can change language partway through an application. The [application tests](src/app/app.spec.ts) cover keeping the selected plan, ignoring late responses in the old language and retrying an application when a plan retires. The [directory tests](src/app/discovery/store-directory.spec.ts) check that store listings work independently of product offers.
+
+![English pricing page comparing the store and marketplace plans](https://raw.githubusercontent.com/mahmoudkhairy159/CartJoin-Platform-Frontend/fa359d47885c6f9ac085aa5cff8fad8e390212f2/public/guided-screens/platform-plans-en-960w.webp)
 
 ## Run and verify
 
-Requires Bun and a Node.js version compatible with the installed Angular release.
+Use Node.js 24.15+ (24.x) and the Bun version in `package.json`. Run the development server in a separate terminal.
 
 ```sh
 bun install --frozen-lockfile

@@ -76,7 +76,8 @@ describe("Public storefront directory", () => {
     expect(fixture.nativeElement.textContent).not.toContain(
       "لا توجد متاجر منشورة",
     );
-    fixture.nativeElement.querySelector(".load-more").click();
+    // The directory follows a sparse page automatically, without a second user action.
+    expect(fixture.nativeElement.querySelector(".load-more")).toBeNull();
     http.expectOne("/api/platform/v1/discovery/stores?after=12").flush({
       data: {
         data: [
@@ -122,7 +123,11 @@ describe("Public storefront directory", () => {
     const api = {
       discoverStores: vi
         .fn()
-        .mockReturnValue(of({ items: [], pagination: cursor(42) })),
+        .mockReturnValueOnce(of({
+          items: [{ reference: "17", name: { en: "Approved store" }, shop_url: offer.shop_url }],
+          pagination: cursor(42),
+        }))
+        .mockReturnValueOnce(of({ items: [], pagination: cursor(null) })),
       discover: vi.fn().mockReturnValue(
         of({
           items: [
@@ -154,6 +159,7 @@ describe("Public storefront directory", () => {
     fixture.detectChanges();
     fixture.nativeElement.querySelector(".load-more").click();
     expect(api.discoverStores).toHaveBeenLastCalledWith(42);
+    expect(api.discoverStores).toHaveBeenCalledTimes(2);
     expect(api.discover).toHaveBeenCalledTimes(1);
   });
 });

@@ -23,7 +23,7 @@ describe('Central customer API contract', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     const api = TestBed.inject(PlatformApi);
     const http = TestBed.inject(HttpTestingController);
-    const path = '/api/platform/v1/plans?page=1&per_page=20';
+    const path = '/api/platform/v1/plans?page=1&per_page=20&group_family=1';
     const response = { data: { data: [], pagination: {
       mode: 'offset', current_page: 1, last_page: 1, total: 0, per_page: 20, from: null, to: null,
     } } };

@@ -1,4 +1,5 @@
 import type { ProposedMerchantOffer, RequestedMerchantDocument } from './platform-api';
+import { readPendingApplicationKey, rememberPendingApplicationKey } from './application-retry';
 import { formatMoney } from './money-format';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
@@ -25,7 +26,6 @@ import { type ApplicationPayload, type CustomerAuthCapabilities, type CustomerSe
 import { PlatformPagination } from './pagination';
 
 type Page = 'home' | 'plans' | 'join' | 'discover' | 'features' | 'status' | 'account' | 'workspace';
-const APPLICATION_RETRY_KEY = 'cartjoin.platform.application-attempt';
 const pages: Page[] = [
   'home',
   'plans',
@@ -129,8 +129,9 @@ export class App {
   selectedPlan: number | null = null;
   readonly offerUnavailable = signal(false);
   private rejectedOfferId: number | null = null;
-  private applicationKey = this.readPendingApplicationKey() ?? crypto.randomUUID();
-  readonly restoredApplicationAttempt = signal(this.readPendingApplicationKey() !== null);
+  private readonly pendingKeyOnLoad = readPendingApplicationKey();
+  private applicationKey = this.pendingKeyOnLoad ?? crypto.randomUUID();
+  readonly restoredApplicationAttempt = signal(this.pendingKeyOnLoad !== null);
   private lastApplicationPayload = '';
   private uncertainApplication = '';
   readonly error = signal('');
@@ -720,12 +721,12 @@ export class App {
     if (this.lastApplicationPayload && this.lastApplicationPayload !== serialized)
       this.applicationKey = crypto.randomUUID();
     this.lastApplicationPayload = serialized;
-    this.rememberPendingApplicationKey(this.applicationKey);
+    rememberPendingApplicationKey(this.applicationKey);
     this.api.apply({ ...payload, idempotency_key: this.applicationKey }).subscribe({
       next: (r) => {
         this.uncertainApplication = '';
         this.restoredApplicationAttempt.set(false);
-        this.rememberPendingApplicationKey(null);
+        rememberPendingApplicationKey(null);
         this.receipt.set(r.data.reference);
         this.submitted.set(true);
         this.busy.set(false);
@@ -744,7 +745,7 @@ export class App {
         if (response.status === 422 && response.error?.errors?.code === 'offer_unavailable') {
           this.uncertainApplication = '';
           this.restoredApplicationAttempt.set(false);
-          this.rememberPendingApplicationKey(null);
+          rememberPendingApplicationKey(null);
           this.rejectedOfferId = payload.plan_id ?? null;
           this.offerUnavailable.set(true);
           this.step.set(2);
@@ -773,25 +774,7 @@ export class App {
     this.uncertainApplication = '';
     this.error.set('');
     this.restoredApplicationAttempt.set(false);
-    this.rememberPendingApplicationKey(null);
-  }
-
-  private readPendingApplicationKey(): string | null {
-    try {
-      const key = sessionStorage.getItem(APPLICATION_RETRY_KEY);
-      return key && /^[a-f\d-]{36}$/i.test(key) ? key : null;
-    } catch {
-      return null;
-    }
-  }
-
-  private rememberPendingApplicationKey(key: string | null): void {
-    try {
-      if (key) sessionStorage.setItem(APPLICATION_RETRY_KEY, key);
-      else sessionStorage.removeItem(APPLICATION_RETRY_KEY);
-    } catch {
-      /* The current page can still retry with its in-memory key. */
-    }
+    rememberPendingApplicationKey(null);
   }
 
   private applicationPayload(): Omit<ApplicationPayload, 'idempotency_key'> {
