@@ -50,9 +50,9 @@ PLAYWRIGHT_BROWSERS_PATH="$HOME/.cache/ms-playwright" bunx playwright install --
 Keep the platform dependencies installed in the renderer checkout. It reads the three sibling production bundles from their respective `dist/<angular-project>/browser` directories. When a sibling build is unavailable locally, set its static origin in the optional `/etc/cartjoin/product-demo.env` file. These are the deployed CartJoin bundle origins on this host. Set only the roles that need a fallback. An explicitly configured origin takes precedence over the local directory for that role.
 
 ```ini
-PRODUCT_DEMO_TENANT_ORIGIN=https://tenant-cart-join.mahmoud-khairy.com
-PRODUCT_DEMO_VENDOR_ORIGIN=https://vendor-cart-join.mahmoud-khairy.com
-PRODUCT_DEMO_USER_ORIGIN=https://cart-join.mahmoud-khairy.com
+PRODUCT_DEMO_TENANT_ORIGIN=https://tenant.cartjoin.com
+PRODUCT_DEMO_VENDOR_ORIGIN=https://vendor.cartjoin.com
+PRODUCT_DEMO_USER_ORIGIN=https://cartjoin.com
 ```
 
 The renderer fetches static files from configured origins without cookies or credentials. It intercepts the application API and uses per-visitor sample data. [Renderer settings](scripts/product-demo/README.md)
@@ -100,7 +100,7 @@ cd ~/my-projects/CartJoin-Platform-Frontend
 git pull --ff-only origin master
 ./scripts/deploy/deploy-platform.sh
 
-site=https://platform-cart-join.mahmoud-khairy.com
+site=https://platform.cartjoin.com
 curl -fsS "$site/api/platform/v1/discovery/stores?after=0"
 for page in /en/discover /ar/discover /docs/en /docs/ar; do
   curl -fsSL -o /dev/null -w '%{http_code} %{url_effective}\n' "$site$page"
