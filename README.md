@@ -4,7 +4,7 @@ Merchants compare plans, apply to open a store or marketplace, and track their a
 
 [![CI](https://github.com/mahmoudkhairy159/CartJoin-Platform-Frontend/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/mahmoudkhairy159/CartJoin-Platform-Frontend/actions/workflows/ci.yml)
 
-[Explore CartJoin](https://platform-cart-join.mahmoud-khairy.com/en) · [Laravel API](https://github.com/mahmoudkhairy159/CartJoin-Backend) · [Product guides](https://github.com/mahmoudkhairy159/CartJoin-Client-Docs)
+[Storefront](https://cartjoin.com) · [Merchant platform](https://platform.cartjoin.com/) · [Laravel API](https://github.com/mahmoudkhairy159/CartJoin-Backend) · [Product guides](https://github.com/mahmoudkhairy159/CartJoin-Client-Docs)
 
 A merchant can change language partway through an application. The [application tests](src/app/app.spec.ts) cover keeping the selected plan, ignoring late responses in the old language and retrying an application when a plan retires. The [directory tests](src/app/discovery/store-directory.spec.ts) check that store listings work independently of product offers.
 
