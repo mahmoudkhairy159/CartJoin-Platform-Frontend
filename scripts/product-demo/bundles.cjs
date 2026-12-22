@@ -2,9 +2,9 @@ const { readFile, realpath, stat } = require('node:fs/promises');
 const path = require('node:path');
 
 const repositories = {
-  tenant: 'CartJoin-Tenant-Dashboard-Frontend',
-  vendor: 'CartJoin-Vendor-Dashboard-Frontend',
-  user: 'CartJoin-Storefront-Frontend'
+  tenant: 'Angular-Multitenancy-Ecommerce-Tenant-Dashboard-Frontend',
+  vendor: 'Angular-Multitenancy-Ecommerce-Vendor-Dashboard-Frontend',
+  user: 'Angular-Multitenancy-Ecommerce-Storefront-Frontend'
 };
 const targets = Object.freeze(
   Object.fromEntries(
