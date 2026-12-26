@@ -1,0 +1,82 @@
+<button type="button" class="button" [class.secondary]="challenge()" [disabled]="busy()" (click)="requestCode()">
+  {{ challenge() ? text('Request another code', 'اطلب رمزًا آخر') : text('Send a verification code', 'أرسل رمز تحقق') }}
+</button>
+@if (error(); as issue) {
+  <p class="status-issue" role="alert">{{ errorText(issue) }}</p>
+}
+@if (challenge()) {
+  <form #correctionForm="ngForm" (ngSubmit)="correctionForm.valid && submit()" [attr.aria-busy]="busy()">
+    <div class="status-field">
+      <label for="correction-code">{{ text('SMS code', 'رمز الرسالة النصية') }}</label>
+      <p id="correction-code-hint">{{ text('Enter the six digits sent to your application phone.', 'أدخل الأرقام الستة المرسلة إلى هاتفك المسجّل في الطلب.') }}</p>
+      <input id="correction-code" name="correctionCode" #codeField="ngModel" [(ngModel)]="code"
+        (ngModelChange)="clearReview()" autocomplete="one-time-code" inputmode="numeric" dir="ltr"
+        pattern="[0-9٠-٩۰-۹]{6}" maxlength="6" required [readOnly]="busy()" aria-describedby="correction-code-hint"
+        [attr.aria-invalid]="codeField.invalid && codeField.touched ? 'true' : null">
+    </div>
+    <button type="button" class="button secondary" [disabled]="busy() || codeField.invalid" (click)="loadChanges()">
+      {{ text('View requested changes and offers', 'عرض التغييرات والعروض المطلوبة') }}
+    </button>
+    @if (message(); as note) {
+      <p class="status-response" role="status" dir="auto">{{ note }}</p>
+    }
+    @if (offer(); as plan) {
+      <div class="status-field">
+        <p id="proposed-offer"><bdi>{{ plan.name }}</bdi> · <bdi>{{ formatMoney(plan.total) }} {{ plan.currency_code }}</bdi> ·
+          {{ plan.billing_cycle === 2 ? text('Yearly', 'سنوي') : text('Monthly', 'شهري') }}</p>
+        <label class="offer-consent">
+          <input type="checkbox" name="acceptOffer" [(ngModel)]="acceptOffer" required [disabled]="busy()" aria-describedby="proposed-offer">
+          {{ text('I accept this offer', 'أوافق على هذا العرض') }}
+        </label>
+      </div>
+    }
+    @if (documents().length) {
+      <p id="document-guidance">{{ text('Upload only requested documents. PDF, JPG or PNG, up to 5 MB each.', 'ارفع المستندات المطلوبة فقط بصيغة PDF أو JPG أو PNG، بحد أقصى ٥ ميغابايت لكل ملف.') }}</p>
+    }
+    @for (document of documents(); track document.reference) {
+      <div class="status-field">
+        @if (document.uploaded_at) {
+          <p role="status"><bdi>{{ document.type }}</bdi> ·
+            {{ document.verified_at ? text('Verified', 'تم التحقق') : text('Uploaded', 'تم الرفع') }}</p>
+        } @else {
+          <label [for]="'document-' + document.reference"><bdi>{{ document.type }}</bdi></label>
+          <input #file [id]="'document-' + document.reference" type="file" accept=".pdf,.jpg,.jpeg,.png"
+            aria-describedby="document-guidance" [disabled]="busy()" (change)="upload(document.reference, file)">
+        }
+      </div>
+    }
+    <div class="status-field">
+      <label for="correction-business">{{ text('Business name', 'اسم النشاط') }}</label>
+      <input id="correction-business" name="correctionBusiness" #businessField="ngModel" [(ngModel)]="business"
+        required minlength="3" maxlength="255" autocomplete="organization" [readOnly]="busy()"
+        [attr.aria-invalid]="businessField.invalid && businessField.touched ? 'true' : null"
+        [attr.aria-describedby]="businessField.invalid && businessField.touched ? 'correction-business-error' : null">
+      @if (businessField.invalid && businessField.touched) {
+        <p class="field-error" id="correction-business-error">{{ text('Enter at least 3 characters.', 'أدخل ٣ أحرف على الأقل.') }}</p>
+      }
+    </div>
+    <div class="status-field">
+      <label for="correction-owner">{{ text('Owner name', 'اسم المالك') }}</label>
+      <input id="correction-owner" name="correctionOwner" #ownerField="ngModel" [(ngModel)]="owner"
+        required minlength="3" maxlength="255" autocomplete="name" [readOnly]="busy()"
+        [attr.aria-invalid]="ownerField.invalid && ownerField.touched ? 'true' : null"
+        [attr.aria-describedby]="ownerField.invalid && ownerField.touched ? 'correction-owner-error' : null">
+      @if (ownerField.invalid && ownerField.touched) {
+        <p class="field-error" id="correction-owner-error">{{ text('Enter at least 3 characters.', 'أدخل ٣ أحرف على الأقل.') }}</p>
+      }
+    </div>
+    <div class="status-field">
+      <label for="correction-email">{{ text('Email (optional)', 'البريد الإلكتروني (اختياري)') }}</label>
+      <input id="correction-email" name="correctionEmail" #emailField="ngModel" [(ngModel)]="email"
+        email type="email" maxlength="255" dir="ltr" autocomplete="email" [readOnly]="busy()"
+        [attr.aria-invalid]="emailField.invalid && emailField.touched ? 'true' : null"
+        [attr.aria-describedby]="emailField.invalid && emailField.touched ? 'correction-email-error' : null">
+      @if (emailField.invalid && emailField.touched) {
+        <p class="field-error" id="correction-email-error">{{ text('Enter an email like name@example.com, or leave it empty.', 'أدخل بريدًا مثل name@example.com أو اترك الحقل فارغًا.') }}</p>
+      }
+    </div>
+    <button class="button" type="submit" [disabled]="busy() || !ready() || correctionForm.invalid || (offer() && !acceptOffer)">
+      {{ text('Resubmit', 'أعد إرسال الطلب') }}
+    </button>
+  </form>
+}

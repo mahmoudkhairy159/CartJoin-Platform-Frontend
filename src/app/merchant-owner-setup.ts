@@ -3,6 +3,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { PlatformApi } from './platform-api';
+import { merchantDigits } from './merchant-digits';
 
 @Component({
   selector: 'app-merchant-owner-setup',
@@ -61,9 +62,7 @@ export class MerchantOwnerSetup {
       reference: this.applicationReference(),
       phone: this.phone(),
       challenge_id: challengeId,
-      code: this.code.trim()
-        .replace(/[٠-٩]/g, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-        .replace(/[۰-۹]/g, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit))),
+      code: merchantDigits(this.code),
       password: this.password,
       password_confirmation: this.confirmation,
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({

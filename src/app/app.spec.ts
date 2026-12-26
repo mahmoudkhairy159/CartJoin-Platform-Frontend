@@ -137,6 +137,19 @@ describe('CartJoin public application',()=>{
  it('reuses evidence for the same retry and uses a fresh key after corrected details',()=>{
   api.apply.mockReturnValue(throwError(()=>new Error('offline')));const app=TestBed.createComponent(App).componentInstance;app.businessName='Independent store';app.ownerName='Demo owner';app.phone='+201012345678';app.submit();app.submit();const first=api.apply.mock.calls[0][0];expect(api.apply.mock.calls[1][0].idempotency_key).toBe(first.idempotency_key);expect(first).not.toHaveProperty('tenant_id');app.businessName='Corrected store';app.submit();expect(api.apply.mock.calls[2][0].idempotency_key).not.toBe(first.idempotency_key);
  });
+ it('treats localized phone digits as the same phone when recovering an interrupted application', () => {
+  api.apply.mockReturnValue(throwError(() => ({ status: 0 })));
+  const app = TestBed.createComponent(App).componentInstance;
+  app.businessName = 'Example store';
+  app.ownerName = 'Demo owner';
+  app.phone = '+٢٠۱۲٣۴٥۶٧۸٩٠';
+  app.submit();
+  const first = api.apply.mock.calls[0][0];
+  expect(first.phone).toBe('+201234567890');
+  app.phone = '+201234567890';
+  app.submit();
+  expect(api.apply.mock.calls[1][0].idempotency_key).toBe(first.idempotency_key);
+ });
  it('shows the review receipt without implying that the merchant is activated',()=>{
   api.apply.mockReturnValue(of({data:{reference:'application-reference',status:1}}));const app=TestBed.createComponent(App).componentInstance;app.submit();expect(app.receipt()).toBe('application-reference');expect(app.submitted()).toBe(true);app.submit();expect(api.apply).toHaveBeenCalledOnce();
  });

@@ -313,7 +313,7 @@
               <div class="field">
                 <label for="join-phone">{{ text('Phone', 'الهاتف') }}</label>
                 <input id="join-phone" #phoneJoinField="ngModel" [(ngModel)]="phone" name="phone"
-                  required pattern="[+]?[0-9]{10,15}" type="tel" dir="ltr" autocomplete="tel"
+                  required pattern="[+]?[0-9٠-٩۰-۹]{10,15}" type="tel" dir="ltr" autocomplete="tel"
                   [attr.aria-invalid]="phoneJoinField.invalid && (phoneJoinField.touched || applicationForm.submitted) ? 'true' : null"
                   [attr.aria-describedby]="phoneJoinField.invalid && (phoneJoinField.touched || applicationForm.submitted) ? 'join-phone-error' : null" />
                 @if (phoneJoinField.invalid && (phoneJoinField.touched || applicationForm.submitted)) {
@@ -489,55 +489,9 @@
           }
         </form>
 
-        @if (correctionIdentity()) {
-          @if (correctionError()) {
-            <p role="alert">{{ correctionError() }}</p>
-          }
-          @if (correctionChallenge()) {
-            <form #correctionForm="ngForm" (ngSubmit)="submitCorrection()">
-              <label>{{ text('Business name', 'اسم النشاط') }}
-                <input [(ngModel)]="correctionBusiness" name="correctionBusiness" required minlength="3" maxlength="255">
-              </label>
-              <label>{{ text('Owner name', 'اسم المالك') }}
-                <input [(ngModel)]="correctionOwner" name="correctionOwner" required minlength="3" maxlength="255">
-              </label>
-              <label>{{ text('Email', 'البريد الإلكتروني') }}
-                <input [(ngModel)]="correctionEmail" name="correctionEmail" type="email">
-              </label>
-              <label>{{ text('SMS code', 'رمز الرسالة النصية') }}
-                <input [(ngModel)]="correctionCode" name="correctionCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required>
-              </label>
-              <button type="button" class="button" [disabled]="lookupBusy() || correctionCode.length !== 6" (click)="loadRequestedDocuments()">
-                {{ text('View requested changes and offers', 'عرض التغييرات والعروض المطلوبة') }}
-              </button>
-              @if (correctionMessage(); as message) {
-                <p>{{ message }}</p>
-              }
-              @if (proposedMerchantOffer(); as offer) {
-                <p>{{ offer.name }} · {{ formatMoney(offer.total) }} {{ offer.currency_code }} ·
-                  {{ offer.billing_cycle === 2 ? text('Yearly', 'سنوي') : text('Monthly', 'شهري') }}</p>
-                <label>
-                  <input type="checkbox" name="acceptOffer" [(ngModel)]="acceptProposedMerchantOffer">
-                  {{ text('I accept this offer', 'أوافق على هذا العرض') }}
-                </label>
-              }
-              @for (document of requestedDocuments(); track document.reference) {
-                <label>{{ document.type }}
-                  @if (document.uploaded_at) {
-                    <span>{{ text('Uploaded', 'تم الرفع') }}</span>
-                  } @else {
-                    <input type="file" accept=".pdf,.jpg,.jpeg,.png" [disabled]="lookupBusy()" (change)="uploadRequestedDocument(document.reference, $event)">
-                  }
-                </label>
-              }
-              <button class="button" type="submit" [disabled]="lookupBusy() || correctionForm.invalid">
-                {{ text('Resubmit', 'أعد إرسال الطلب') }}
-              </button>
-            </form>
-          }
-          <button type="button" class="button" [disabled]="lookupBusy()" (click)="requestCorrection()">
-            {{ text('Send a verification code', 'أرسل رمز تحقق') }}
-          </button>
+        @if (correctionIdentity(); as identity) {
+          <app-merchant-correction [identity]="identity" [language]="language()"
+            [(busy)]="lookupBusy" (resubmitted)="correctionSubmitted($event)" />
         }
         @if (ownerSetupIdentity(); as identity) {
           <app-merchant-owner-setup [applicationReference]="identity.reference" [phone]="identity.phone" [language]="language()" />
