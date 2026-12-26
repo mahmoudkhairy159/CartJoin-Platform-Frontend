@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
-import { of, throwError } from 'rxjs';
+import { of, Subject, throwError } from 'rxjs';
 import { App } from './app';
 import pageMeta from './page-meta.json';
 import { LEGACY_CUSTOMER_AUTH_CAPABILITIES, PlatformApi } from './platform-api';
@@ -11,6 +11,7 @@ describe('Public page loading', () => {
   const plans = vi.fn();
   const applicationStatus = vi.fn();
   const purchases = vi.fn();
+  const session = vi.fn();
   const emptyPage = { items: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 20 } };
 
   beforeEach(() => {
@@ -19,6 +20,7 @@ describe('Public page loading', () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     plans.mockReset().mockReturnValue(of(emptyPage));
     purchases.mockReset().mockReturnValue(of(emptyPage));
+    session.mockReset().mockReturnValue(of({ data: { name: 'Example' } }));
     stores.mockReset().mockReturnValue(of({ items: [], pagination: { next_cursor: null } }));
     TestBed.configureTestingModule({
       deferBlockBehavior: DeferBlockBehavior.Manual,
@@ -28,7 +30,11 @@ describe('Public page loading', () => {
         {
           provide: PlatformApi,
           useValue: {
-            plans, applicationStatus, purchases, discoverStores: stores,
+            plans, applicationStatus, purchases, session, discoverStores: stores,
+            customerSessions: () => of({
+              items: [{ id: 17, current: true, surface: 'platform', created_at: '2025-03-01T00:00:00Z' }],
+              pagination: { current_page: 1, last_page: 1 },
+            }),
             capacityPacks: () => of({ data: [] }),
             customerAuthCapabilities: () => of(LEGACY_CUSTOMER_AUTH_CAPABILITIES),
             logout: () => of({}),
@@ -173,7 +179,7 @@ describe('Public page loading', () => {
   it('requests private account panels only after signing in and removes them on logout', async () => {
     const { fixture, app, root } = open('/en/account');
     const http = TestBed.inject(HttpTestingController);
-    app.acceptCustomerRegistration({ name: 'Example', token: 'verified', expires_in_minutes: 20 });
+    app.account.accept({ name: 'Example', token: 'verified', expires_in_minutes: 20 });
     fixture.detectChanges();
     expect(purchases).not.toHaveBeenCalled();
     const endpoint = '/api/platform/v1/customer/social-links/google';
@@ -186,8 +192,92 @@ describe('Public page loading', () => {
     expect(link.request.headers.get('Authorization')).toBe('Bearer verified');
     link.flush({ data: { available: false, linked: false } });
     expect(root.querySelector('cj-customer-purchases')).not.toBeNull();
-    app.signOut();
+    app.account.signOut();
     fixture.detectChanges();
+    expect(root.querySelector('cj-customer-purchases, cj-customer-google-link')).toBeNull();
+  });
+
+  it('waits for a verified tab session and retries a failed check before loading private panels', async () => {
+    const pending = new Subject<{ data: { name: string } }>();
+    session.mockReturnValueOnce(pending);
+    sessionStorage.setItem('cartjoin.platform.customer', 'saved');
+    const { fixture, root } = open('/en/account');
+    expect(root.querySelector('.account-session-skeleton')).not.toBeNull();
+    expect(await fixture.getDeferBlocks()).toHaveLength(0);
+    pending.error({ status: 500 });
+    fixture.detectChanges();
+    expect(sessionStorage.getItem('cartjoin.platform.customer')).toBe('saved');
+    expect(root.querySelector('#account-password')).toBeNull();
+    expect(await fixture.getDeferBlocks()).toHaveLength(0);
+    root.querySelector<HTMLButtonElement>('[data-testid="session-retry"]')!.click();
+    fixture.detectChanges();
+    expect(session).toHaveBeenCalledTimes(2);
+    expect(session).toHaveBeenLastCalledWith('saved');
+    expect(root.querySelector('.application-card h2')?.textContent).toContain('Example');
+    expect(await fixture.getDeferBlocks()).toHaveLength(1);
+  });
+
+  it.each([401, 403])('clears a rejected tab session on %i before showing sign-in', (status) => {
+    session.mockReturnValueOnce(throwError(() => ({ status })));
+    sessionStorage.setItem('cartjoin.platform.customer', 'expired');
+    const { root } = open('/ar/account');
+    expect(sessionStorage.getItem('cartjoin.platform.customer')).toBeNull();
+    expect(root.querySelector('#account-password')).not.toBeNull();
+    expect(root.querySelector('cj-customer-purchases, cj-customer-google-link')).toBeNull();
+  });
+
+  it('drops unsubmitted customer credentials when leaving the account page', () => {
+    const { app } = open('/en/account');
+    app.account.identity = 'example';
+    app.account.password = 'sample';
+    app.navigate('features');
+    expect(app.account.identity).toBe('');
+    expect(app.account.password).toBe('');
+  });
+
+  it('rechecks a previously verified session on re-entry without showing the cached account', async () => {
+    const { app, fixture, root } = open('/en/account');
+    app.account.accept({ name: 'Example', token: 'saved', expires_in_minutes: 20 });
+    app.account.showSessions();
+    fixture.detectChanges();
+    expect(root.querySelector('.application-card li')).not.toBeNull();
+    app.navigate('features');
+    fixture.detectChanges();
+    const pending = new Subject();
+    session.mockReturnValueOnce(pending);
+    app.navigate('account');
+    fixture.detectChanges();
+    expect(session).toHaveBeenCalledWith('saved');
+    expect(app.account.name()).toBe('');
+    expect(app.account.sessions()).toBeNull();
+    expect(await fixture.getDeferBlocks()).toHaveLength(0);
+    pending.error({ status: 401 });
+    fixture.detectChanges();
+    expect(sessionStorage.getItem('cartjoin.platform.customer')).toBeNull();
+    expect(root.querySelector('#account-password')).not.toBeNull();
+    expect(root.querySelector('.application-card li')).toBeNull();
+  });
+
+  it.each(['purchases', 'google'])('clears the active account after a %s 401', async (panel) => {
+    const waiting = new Subject();
+    purchases.mockReturnValueOnce(waiting);
+    const { app, fixture, root } = open('/en/account');
+    app.account.accept({ name: 'Example', token: 'saved', expires_in_minutes: 20 });
+    app.account.showSessions();
+    fixture.detectChanges();
+    const [account] = await fixture.getDeferBlocks();
+    await account.render(DeferBlockState.Complete);
+    const link = TestBed.inject(HttpTestingController).expectOne('/api/platform/v1/customer/social-links/google');
+    if (panel === 'google') {
+      link.flush({}, { status: 401, statusText: 'Unauthorized' });
+    } else {
+      link.flush({ data: { available: true, linked: false } });
+      waiting.error({ status: 401 });
+    }
+    fixture.detectChanges();
+    expect(app.account.token()).toBe('');
+    expect(app.account.sessions()).toBeNull();
+    expect(sessionStorage.getItem('cartjoin.platform.customer')).toBeNull();
     expect(root.querySelector('cj-customer-purchases, cj-customer-google-link')).toBeNull();
   });
 

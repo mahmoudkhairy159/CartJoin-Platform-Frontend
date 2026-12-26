@@ -4,6 +4,26 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { PlatformApi } from '../platform-api';
 
 describe('Central customer API contract', () => {
+  it('rejects malformed session pages before the template can render stale actions', () => {
+    TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
+    const api = TestBed.inject(PlatformApi);
+    const http = TestBed.inject(HttpTestingController);
+    const pagination = { current_page: 1, last_page: 1 };
+    const row = { id: 3, surface: 'platform', current: true, created_at: '2025-01-05T14:00:00Z' };
+    const next = vi.fn();
+    const error = vi.fn();
+    for (const data of [{}, { data: [] }, { data: [], pagination: { ...pagination, last_page: 0 } },
+      { data: [null], pagination }, { data: [{ ...row, created_at: 'invalid' }], pagination }]) {
+      api.customerSessions('saved', 1).subscribe({ next, error });
+      http.expectOne('/api/platform/v1/customer/sessions?page=1').flush({ data });
+    }
+    expect(next).not.toHaveBeenCalled();
+    expect(error).toHaveBeenCalledTimes(5);
+    api.customerSessions('saved', 1).subscribe(next);
+    http.expectOne('/api/platform/v1/customer/sessions?page=1').flush({ data: { data: [row], pagination } });
+    expect(next).toHaveBeenCalledWith({ items: [row], pagination });
+    http.verify();
+  });
   it('fetches effective authentication capabilities without retaining a client cache', () => {
     TestBed.configureTestingModule({ providers: [provideHttpClient(), provideHttpClientTesting()] });
     const api = TestBed.inject(PlatformApi);

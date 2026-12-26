@@ -1,4 +1,4 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, effect, inject, input, signal } from "@angular/core";
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, effect, inject, input, output, signal } from "@angular/core";
 import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { takeUntilDestroyed } from "@angular/core/rxjs-interop";
 import { Subscription } from "rxjs";
@@ -19,6 +19,7 @@ export class CustomerPurchases {
   readonly formatMoney = formatMoney;
   readonly lang = input<"en" | "ar">("en");
   readonly token = input.required<string>();
+  readonly sessionExpired = output<string>();
   private readonly api = inject(PlatformApi);
   readonly orders = signal<PurchaseSummary[]>([]);
   readonly loading = signal(false);
@@ -97,10 +98,11 @@ export class CustomerPurchases {
         this.pagination.set(r.pagination);
         this.loading.set(false);
       },
-      error: () => {
+      error: (error) => {
         if (token !== this.token()) return;
-        this.error.set(true);
         this.loading.set(false);
+        if (error?.status === 401) this.sessionExpired.emit(token);
+        else this.error.set(true);
       },
     });
   }

@@ -15,7 +15,28 @@ export interface CustomerSessionEntry {
   id: number;
   surface: 'storefront' | 'platform';
   current: boolean;
-  created_at: string;
+  created_at: string | null;
+}
+
+export interface CustomerSessionPage {
+  items: CustomerSessionEntry[];
+  pagination: { current_page: number; last_page: number };
+}
+
+function sessionPage(response: Envelope<{ data: CustomerSessionEntry[]; pagination: CustomerSessionPage['pagination'] }>): CustomerSessionPage {
+  const items = response?.data?.data;
+  const pagination = response?.data?.pagination;
+  if (!Number.isSafeInteger(pagination?.current_page) || pagination.current_page < 1 ||
+      !Number.isSafeInteger(pagination?.last_page) || pagination.last_page < 1 ||
+      !Array.isArray(items) || !items.every((entry) =>
+        Number.isSafeInteger(entry?.id) && entry.id > 0 &&
+        (entry.surface === 'platform' || entry.surface === 'storefront') &&
+        typeof entry.current === 'boolean' &&
+        (entry.created_at === null || (typeof entry.created_at === 'string' && Number.isFinite(Date.parse(entry.created_at))))
+      )) {
+    throw new Error('Invalid customer session page');
+  }
+  return { items, pagination };
 }
 
 export interface Plan {
@@ -264,9 +285,7 @@ export class PlatformApi {
     );
   }
   login(identity: string, password: string) {
-    return this.http.post<
-      Envelope<{ name: string; token: string; expires_in_minutes: number }>
-    >("/api/platform/v1/customer/login", { identity, password });
+    return this.http.post<Envelope<CustomerSession>>("/api/platform/v1/customer/login", { identity, password });
   }
   session(token: string) {
     return this.http.get<Envelope<{ name: string }>>(
@@ -281,9 +300,9 @@ export class PlatformApi {
   }
 
   customerSessions(token: string, page: number) {
-    return this.http.get<Envelope<{ data: CustomerSessionEntry[]; pagination: { current_page: number; last_page: number } }>>(
+    return this.http.get<Envelope<{ data: CustomerSessionEntry[]; pagination: CustomerSessionPage['pagination'] }>>(
       "/api/platform/v1/customer/sessions", { params: { page }, headers: { Authorization: "Bearer " + token } },
-    ).pipe(map((response) => ({ items: response.data.data, pagination: response.data.pagination })));
+    ).pipe(map(sessionPage));
   }
 
   revokeCustomerSession(token: string, id: number) {

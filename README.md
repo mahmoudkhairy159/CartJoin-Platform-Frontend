@@ -167,6 +167,8 @@ The public home, features, plans, Discover and guide indexes have English and Ar
 
 The three-step application retains input while navigating back. Status lookup posts the receipt UUID and original phone to /api/platform/v1/merchant-applications/status. Customer sign-in uses /api/platform/v1/customer/login and validates or revokes the per-tab session through /api/platform/v1/customer/session. It exposes the display name. Store accounts retain their own commerce and permission checks.
 
+Each visit to Account checks the saved session before showing the customer name, purchases or Google account settings. If the check is interrupted, **Try again** checks the same session. **Sign in again** clears the saved credential in this tab and opens the sign-in form. A rejected session returns directly to sign-in, including when a private panel reports that the current session has expired. If the session list fails to load, choose **Show signed-in sessions** to refresh it.
+
 
 ## Opt-in discovery and customer purchase summaries
 

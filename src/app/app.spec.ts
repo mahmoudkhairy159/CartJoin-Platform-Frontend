@@ -191,18 +191,18 @@ describe('CartJoin public application',()=>{
  });
  it('restores a tab session and removes its token when the customer signs out', () => {
   const app = TestBed.createComponent(App).componentInstance;
-  app.identity = 'demo';
-  app.password = 'sample';
-  app.signIn();
-  expect(app.customer()).toBe('Demo Customer');
-  expect(app.password).toBe('');
+  app.account.identity = 'demo';
+  app.account.password = 'sample';
+  app.account.signIn();
+  expect(app.account.name()).toBe('Demo Customer');
+  expect(app.account.password).toBe('');
   const restored = TestBed.createComponent(App).componentInstance;
   expect(api.session).not.toHaveBeenCalled();
   restored.navigate('account');
   expect(api.session).toHaveBeenCalledWith('test-session');
-  restored.signOut();
+  restored.account.signOut();
   expect(api.logout).toHaveBeenCalledWith('test-session', false);
-  expect(restored.customer()).toBe('');
+  expect(restored.account.name()).toBe('');
   expect(sessionStorage.getItem('cartjoin.platform.customer')).toBeNull();
  });
  it('reuses the in-flight localized plan request when moving between catalog pages', () => {
@@ -216,13 +216,13 @@ describe('CartJoin public application',()=>{
  });
  it('accepts verified registration as the same central customer session and clears private form values', () => {
   const app = TestBed.createComponent(App).componentInstance;
-  app.identity = 'registration-phone'; app.password = 'private-form-value';
-  app.authError.set('earlier error');
-  app.acceptCustomerRegistration({name: 'New customer', token: 'verified-session', expires_in_minutes: 20});
-  expect(app.customer()).toBe('New customer');
-  expect(app.customerToken()).toBe('verified-session');
+  app.account.identity = 'registration-phone'; app.account.password = 'private-form-value';
+  app.account.error.set('login');
+  app.account.accept({name: 'New customer', token: 'verified-session', expires_in_minutes: 20});
+  expect(app.account.name()).toBe('New customer');
+  expect(app.account.token()).toBe('verified-session');
   expect(sessionStorage.getItem('cartjoin.platform.customer')).toBe('verified-session');
-  expect(app.identity).toBe(''); expect(app.password).toBe(''); expect(app.authError()).toBe('');
+  expect(app.account.identity).toBe(''); expect(app.account.password).toBe(''); expect(app.authError()).toBe('');
   expect(api.login).not.toHaveBeenCalled();
  });
  it('keeps private forms out of indexing and publishes localized public alternates', () => {

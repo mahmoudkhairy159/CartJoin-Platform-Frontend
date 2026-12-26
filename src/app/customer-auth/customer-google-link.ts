@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Observable, finalize } from 'rxjs';
 import type { Envelope } from '../platform-api';
@@ -47,6 +47,7 @@ export class CustomerGoogleLink {
   private readonly destroyRef = inject(DestroyRef);
   private readonly endpoint = '/api/platform/v1/customer/social-links/google';
   readonly token = input.required<string>();
+  readonly sessionExpired = output<string>();
   readonly lang = input.required<'en' | 'ar'>();
   readonly status = signal<LinkStatus | null>(null);
   readonly flow = signal<LinkFlow | null>(null);
@@ -61,7 +62,12 @@ export class CustomerGoogleLink {
       const token = this.token();
       if (!token) return;
       const request = this.http.get<Envelope<LinkStatus>>(this.endpoint, this.options(token))
-        .subscribe({ next: (response) => this.status.set(response.data), error: () => undefined });
+        .subscribe({
+          next: (response) => { if (token === this.token()) this.status.set(response.data); },
+          error: (error) => {
+            if (error?.status === 401 && token === this.token()) this.sessionExpired.emit(token);
+          },
+        });
       onCleanup(() => request.unsubscribe());
     });
   }
@@ -104,7 +110,11 @@ export class CustomerGoogleLink {
     this.failed.set(false);
     request.pipe(finalize(() => this.busy.set(false)), takeUntilDestroyed(this.destroyRef)).subscribe({
       next: (result) => { if (token === this.token()) success(result); },
-      error: () => { if (token === this.token()) this.failed.set(true); },
+      error: (error) => {
+        if (token !== this.token()) return;
+        if (error?.status === 401) this.sessionExpired.emit(token);
+        else this.failed.set(true);
+      },
     });
   }
 }

@@ -37,7 +37,7 @@
       (click)="$event.preventDefault(); navigate('status')"
       >{{ text('Track application', 'متابعة طلب فتح متجر') }}</a
     >
-    <a class="mobile-nav-link" [attr.aria-current]="view() === 'account' ? 'page' : null" [href]="path('account')" (click)="$event.preventDefault(); navigate('account')">{{ customerToken() ? text('My account', 'حسابي') : text('Customer sign in', 'تسجيل دخول العملاء') }}</a>
+    <a class="mobile-nav-link" [attr.aria-current]="view() === 'account' ? 'page' : null" [href]="path('account')" (click)="$event.preventDefault(); navigate('account')">{{ account.hasCredential() ? text('My account', 'حسابي') : text('Customer sign in', 'تسجيل دخول العملاء') }}</a>
     <button class="icon-button mobile-theme" type="button" [attr.aria-pressed]="darkTheme()" [attr.aria-label]="text('Dark theme', 'المظهر الداكن')" (click)="toggleTheme()"><i [class]="darkTheme() ? 'ri-sun-line' : 'ri-moon-line'" aria-hidden="true"></i>{{ text('Theme', 'المظهر') }}</button>
   </nav>
   <div class="header-actions">
@@ -559,69 +559,81 @@
           <p class="lede">{{ text('Looking for an order or a return? Open the store where you bought the item to see its details.', 'تبحث عن طلب سابق أو تريد إرجاع منتج؟ راجع تفاصيله في المتجر الذي اشتريت منه.') }}</p>
           <a class="line-link" [href]="path('discover')" (click)="$event.preventDefault(); navigate('discover')">{{ text('Find your store', 'ابحث عن متجرك') }} <i class="ri-arrow-right-line" aria-hidden="true"></i></a>
         </div>
-        @if (!restoringSession()) {
-        <form
-          class="application-card"
-          (ngSubmit)="customer() ? signOut() : signIn()"
-          #accountForm="ngForm"
-        >
-          @if (customer()) {
-            <h2>{{ customer() }}</h2>
-            <p>
-              {{
-                text(
-                  'Your purchases are listed below. Visit the store where you placed an order to see its details, request a return or check your store credit.',
-                  'تجد مشترياتك أدناه. زُر المتجر الذي اشتريت منه للاطّلاع على تفاصيل الطلب أو طلب إرجاع أو مراجعة رصيدك فيه.'
-                )
-              }}
-            </p>
-          } @else {
-            <h2>{{ text('Sign in to your shopping account', 'ادخل إلى حساب التسوّق') }}</h2>
-            <div class="field">
-              <label for="account-identity">{{ customerLoginLabel() }}</label>
-              <input id="account-identity" name="identity" [(ngModel)]="identity" required maxlength="255" autocomplete="username"
-                [attr.inputmode]="customerAuthCapabilities()?.login_mode === 'phone' ? 'tel' : null" />
+        @if (account.error() === 'restore') {
+          <div class="application-card">
+            <p class="form-error" role="alert">{{ text('We couldn’t check your saved session. Try again or sign in again.', 'تعذّر التحقق من جلستك المحفوظة. حاول مجددًا أو سجّل الدخول مرة أخرى.') }}</p>
+            <div class="cover-actions">
+              <button class="button" type="button" data-testid="session-retry" (click)="account.restore()">{{ text('Try again', 'إعادة المحاولة') }}</button>
+              <button class="button secondary" type="button" (click)="account.signInAgain()">{{ text('Sign in again', 'تسجيل الدخول مجددًا') }}</button>
             </div>
-            <div class="field">
-              <label for="account-password">{{ text('Password', 'كلمة المرور') }}</label>
-              <input id="account-password" name="password" type="password" [(ngModel)]="password" required autocomplete="current-password" />
+          </div>
+        } @else if (!account.restoring()) {
+          <form
+            class="application-card"
+            (ngSubmit)="account.name() ? account.signOut() : account.signIn()"
+            #accountForm="ngForm"
+          >
+            @if (account.name()) {
+              <h2>{{ account.name() }}</h2>
+              <p>
+                {{
+                  text(
+                    'Your purchases are listed below. Visit the store where you placed an order to see its details, request a return or check your store credit.',
+                    'تجد مشترياتك أدناه. زُر المتجر الذي اشتريت منه للاطّلاع على تفاصيل الطلب أو طلب إرجاع أو مراجعة رصيدك فيه.'
+                  )
+                }}
+              </p>
+            } @else {
+              <h2>{{ text('Sign in to your shopping account', 'ادخل إلى حساب التسوّق') }}</h2>
+              <div class="field">
+                <label for="account-identity">{{ customerLoginLabel() }}</label>
+                <input id="account-identity" name="identity" [(ngModel)]="account.identity" required maxlength="255" autocomplete="username"
+                  [attr.inputmode]="customerAuthCapabilities()?.login_mode === 'phone' ? 'tel' : null" />
+              </div>
+              <div class="field">
+                <label for="account-password">{{ text('Password', 'كلمة المرور') }}</label>
+                <input id="account-password" name="password" type="password" [(ngModel)]="account.password" required autocomplete="current-password" />
+              </div>
+            }
+            <div class="cover-actions">
+              <button class="button" type="submit" [disabled]="account.busy() || accountForm.invalid">
+                {{ account.name() ? text('Sign out', 'تسجيل الخروج') : text('Sign in', 'تسجيل الدخول') }}
+              </button>
+              @if (account.name()) {
+                <button class="button secondary" type="button" [disabled]="account.busy()" (click)="account.signOut(true)">
+                  {{ text('Sign out everywhere', 'تسجيل الخروج من جميع الأجهزة') }}
+                </button>
+                <button class="button secondary" type="button" [disabled]="account.busy()" (click)="account.showSessions()">
+                  {{ text('Show signed-in sessions', 'عرض جلسات تسجيل الدخول') }}
+                </button>
+              }
             </div>
-          }
-          <button class="button" type="submit" [disabled]="authBusy() || accountForm.invalid">
-            {{ customer() ? text('Sign out', 'تسجيل الخروج') : text('Sign in', 'تسجيل الدخول') }}
-          </button>
-          @if (customer()) {
-            <button class="button secondary" type="button" [disabled]="authBusy()" (click)="signOut(true)">
-              {{ text('Sign out everywhere', 'تسجيل الخروج من جميع الأجهزة') }}
-            </button>
-            <button class="button secondary" type="button" [disabled]="authBusy()" (click)="showCustomerSessions()">
-              {{ text('Show signed-in sessions', 'عرض جلسات تسجيل الدخول') }}
-            </button>
-            @if (sessionPage(); as sessions) {
+            @if (account.sessions(); as sessions) {
               <ul>
                 @for (session of sessions.items; track session.id) {
                   <li>
                     {{ session.surface === 'platform' ? text('CartJoin platform', 'منصة CartJoin') : text('Storefront', 'واجهة المتجر') }}
-                    · {{ session.created_at | date: 'medium' }}
+                    @if (session.created_at) { · {{ session.created_at | date: 'medium' }} }
                     @if (session.current) { <span>{{ text('This session', 'هذه الجلسة') }}</span> }
-                    <button class="button secondary" type="button" [disabled]="authBusy()" (click)="revokeCustomerSession(session.id)">
+                    <button class="button secondary" type="button" [disabled]="account.busy()" (click)="account.revoke(session.id)">
                       {{ text('Sign out', 'تسجيل الخروج') }}
                     </button>
                   </li>
                 } @empty { <li>{{ text('There are no tracked sessions.', 'لا توجد جلسات مسجّلة.') }}</li> }
               </ul>
               @if (sessions.pagination.last_page > 1) {
-                <button class="button secondary" type="button" [disabled]="authBusy() || sessions.pagination.current_page <= 1"
-                  (click)="showCustomerSessions(sessions.pagination.current_page - 1)">{{ text('Previous', 'السابق') }}</button>
-                <button class="button secondary" type="button" [disabled]="authBusy() || sessions.pagination.current_page >= sessions.pagination.last_page"
-                  (click)="showCustomerSessions(sessions.pagination.current_page + 1)">{{ text('Next', 'التالي') }}</button>
+                <div class="cover-actions">
+                  <button class="button secondary" type="button" [disabled]="account.busy() || sessions.pagination.current_page <= 1"
+                    (click)="account.showSessions(sessions.pagination.current_page - 1)">{{ text('Previous', 'السابق') }}</button>
+                  <button class="button secondary" type="button" [disabled]="account.busy() || sessions.pagination.current_page >= sessions.pagination.last_page"
+                    (click)="account.showSessions(sessions.pagination.current_page + 1)">{{ text('Next', 'التالي') }}</button>
+                </div>
               }
             }
-          }
-          @if (authError()) {
-            <p class="form-error" role="alert">{{ authError() }}</p>
-          }
-        </form>
+            @if (authError()) {
+              <p class="form-error" role="alert">{{ authError() }}</p>
+            }
+          </form>
         } @else {
           <div class="account-session-skeleton" aria-busy="true">
             <cj-skeleton kind="form" [repeat]="2" [columns]="1"
@@ -630,21 +642,19 @@
         }
       </section>
     }
-    @if (view() === 'account' && !customer() && !restoringSession()) {
+    @if (view() === 'account' && !account.hasCredential()) {
       @defer (on immediate) {
-        <cj-customer-auth [lang]="language()" [capabilities]="customerAuthCapabilities()" (registered)="acceptCustomerRegistration($event)" />
+        <cj-customer-auth [lang]="language()" [capabilities]="customerAuthCapabilities()" (registered)="account.accept($event)" />
       } @placeholder {
         <ng-container *ngTemplateOutlet="sectionLoading" />
       } @error {
         <ng-container *ngTemplateOutlet="sectionError" />
       }
     }
-    @if (view() === 'account' && customerToken()) {
+    @if (view() === 'account' && account.token()) {
       @defer (on immediate) {
-        <cj-customer-google-link [lang]="language()" [token]="customerToken()" />
-        <div [hidden]="!customer()">
-          <cj-customer-purchases [lang]="language()" [token]="customerToken()" />
-        </div>
+        <cj-customer-google-link [lang]="language()" [token]="account.token()" (sessionExpired)="account.expire($event)" />
+        <cj-customer-purchases [lang]="language()" [token]="account.token()" (sessionExpired)="account.expire($event)" />
       } @placeholder {
         <ng-container *ngTemplateOutlet="sectionLoading" />
       } @error {
@@ -687,7 +697,7 @@
       <a [href]="path('status')" (click)="$event.preventDefault(); navigate('status')">{{ text('Track application', 'متابعة طلب فتح متجر') }}</a>
     </div>
     <div><h2>{{ text('Shoppers', 'المتسوقون') }}</h2>
-      <a [href]="path('account')" (click)="$event.preventDefault(); navigate('account')">{{ customerToken() ? text('My account', 'حسابي') : text('Customer sign in', 'تسجيل دخول العملاء') }}</a>
+      <a [href]="path('account')" (click)="$event.preventDefault(); navigate('account')">{{ account.hasCredential() ? text('My account', 'حسابي') : text('Customer sign in', 'تسجيل دخول العملاء') }}</a>
     </div>
   </nav>
   <p>{{ text('Product tours use sample data.', 'تستخدم جولات المنتج بيانات تجريبية.') }}</p>

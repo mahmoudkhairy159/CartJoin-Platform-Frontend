@@ -6,6 +6,7 @@ import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { screenImageSources } from './guides/screen-image-dimensions';
 import { CustomerPurchases } from './discovery/customer-purchases';
+import { CustomerSessionStore } from './customer-auth/customer-session.store';
 import { CustomerAuth } from './customer-auth/customer-auth';
 import { CustomerGoogleLink } from './customer-auth/customer-google-link';
 import { Discovery } from './discovery/discovery';
@@ -23,7 +24,7 @@ import type { Subscription } from 'rxjs';
 import type { Pagination } from '@cartjoin/dashboard-core/pagination';
 import pageMeta from './page-meta.json';
 import { indexablePages, platformPagePath, publicPageStructuredData } from './page-structured-data.mjs';
-import { type ApplicationPayload, type CustomerAuthCapabilities, type CustomerSessionEntry, LEGACY_CUSTOMER_AUTH_CAPABILITIES, PlatformApi, Plan, CustomerSession } from './platform-api';
+import { type ApplicationPayload, type CustomerAuthCapabilities, LEGACY_CUSTOMER_AUTH_CAPABILITIES, PlatformApi, Plan } from './platform-api';
 import { PlatformPagination } from './pagination';
 
 type Page = 'home' | 'plans' | 'join' | 'discover' | 'features' | 'status' | 'account' | 'workspace';
@@ -40,6 +41,7 @@ const pages: Page[] = [
 
 @Component({
   selector: 'app-root',
+  providers: [CustomerSessionStore],
   imports: [AppImageComponent, SkeletonComponent, DatePipe, FormsModule, NgTemplateOutlet, Workspace, StorePreview, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, CustomerGoogleLink, PlatformPagination, MerchantOwnerSetup, MerchantCorrection],
   templateUrl: './app.html',
 })
@@ -188,12 +190,23 @@ export class App {
   readonly lookupBusy = signal(false);
   reference = '';
   verificationPhone = '';
-  identity = '';
-  password = '';
-  readonly customer = signal('');
-  readonly authBusy = signal(false);
-  readonly sessionPage = signal<{ items: CustomerSessionEntry[]; pagination: { current_page: number; last_page: number } } | null>(null);
-  readonly authError = signal('');
+  readonly account = inject(CustomerSessionStore);
+  readonly authError = computed(() => {
+    switch (this.account.error()) {
+      case 'password': return this.text(
+        'Set a password before signing in. Choose Set or reset password below.',
+        'عيّن كلمة مرور قبل تسجيل الدخول. اختر تعيين أو إعادة تعيين كلمة المرور أدناه.',
+      );
+      case 'rate-limit': return this.text('Too many sign-in attempts. Wait a moment and try again.', 'أجريت محاولات دخول كثيرة. انتظر قليلًا ثم حاول مرة أخرى.');
+      case 'login': return this.text(
+        'Unable to sign in. Check your details or choose Set or reset password below.',
+        'تعذّر تسجيل الدخول. تحقق من بياناتك أو اختر تعيين أو إعادة تعيين كلمة المرور أدناه.',
+      );
+      case 'logout': return this.text('Sign-out did not finish. Please retry.', 'تعذّر إكمال تسجيل الخروج. أعد المحاولة.');
+      case 'sessions': return this.text('Couldn’t update your sessions. Try again.', 'تعذّر تحديث جلساتك. حاول مجددًا.');
+      default: return '';
+    }
+  });
   readonly customerAuthCapabilities = signal<CustomerAuthCapabilities | null>(null);
   readonly customerLoginLabel = computed(() => {
     switch (this.customerAuthCapabilities()?.login_mode) {
@@ -204,10 +217,6 @@ export class App {
     }
   });
   private customerAuthRequest?: Subscription;
-  private readonly storageKey = 'cartjoin.platform.customer';
-  private readonly token = signal('');
-  readonly customerToken = this.token.asReadonly();
-  readonly restoringSession = signal(false);
   constructor() {
     effect((onCleanup) => {
       if (this.view() !== 'plans') return;
@@ -223,11 +232,6 @@ export class App {
       this.lookupRequest?.unsubscribe();
       this.customerAuthRequest?.unsubscribe();
     });
-    try {
-      this.token.set(sessionStorage.getItem(this.storageKey) ?? '');
-    } catch {
-      /* Storage may be disabled. */
-    }
     this.syncRoute();
   }
   previousStep = (step: number) => Math.max(1, step - 1);
@@ -335,136 +339,6 @@ export class App {
       this.text('Verify your phone to update and resubmit your application.', 'تحقق من هاتفك لتحديث طلبك وإعادة إرساله.'),
     ][value - 1] ?? '';
   }
-  signIn(): void {
-    if (this.authBusy()) return;
-    this.authBusy.set(true);
-    this.authError.set('');
-    this.api.login(this.identity.trim(), this.password).subscribe({
-      next: (r) => {
-        this.token.set(r.data.token);
-        try {
-          sessionStorage.setItem(this.storageKey, r.data.token);
-        } catch {
-          /* Keep the session in memory. */
-        }
-        this.customer.set(r.data.name);
-        this.password = '';
-        this.identity = '';
-        this.authBusy.set(false);
-      },
-      error: (e: HttpErrorResponse) => {
-        this.authBusy.set(false);
-        this.password = '';
-        if (e.status === 428) {
-          this.authError.set(this.text(
-            'Set a password before signing in. Choose Set or reset password below.',
-            'عيّن كلمة مرور قبل تسجيل الدخول. اختر تعيين أو إعادة تعيين كلمة المرور أدناه.',
-          ));
-        } else if (e.status === 429) {
-          this.authError.set(this.text('Too many sign-in attempts. Wait a moment and try again.', 'أجريت محاولات دخول كثيرة. انتظر قليلًا ثم حاول مرة أخرى.'));
-        } else {
-          this.authError.set(this.text(
-            'Unable to sign in. Check your details or choose Set or reset password below.',
-            'تعذّر تسجيل الدخول. تحقق من بياناتك أو اختر تعيين أو إعادة تعيين كلمة المرور أدناه.',
-          ));
-        }
-      },
-    });
-  }
-  acceptCustomerRegistration(session: CustomerSession): void {
-    this.token.set(session.token);
-    try {
-      sessionStorage.setItem(this.storageKey, session.token);
-    } catch {
-      /* Keep the session in memory when storage is disabled. */
-    }
-    this.customer.set(session.name);
-    this.password = '';
-    this.identity = '';
-    this.authError.set('');
-  }
-  signOut(everywhere = false): void {
-    if (this.authBusy()) return;
-    this.authBusy.set(true);
-    this.api.logout(this.token(), everywhere).subscribe({
-      next: () => {
-        this.clearSession();
-        this.authBusy.set(false);
-      },
-      error: (e: HttpErrorResponse) => {
-        this.authBusy.set(false);
-        if (e.status === 401) this.clearSession();
-        else
-          this.authError.set(
-            this.text(
-              'Sign-out did not finish. Please retry.',
-              'تعذّر إكمال تسجيل الخروج. أعد المحاولة.',
-            ),
-          );
-      },
-    });
-  }
-
-  showCustomerSessions(page = 1): void {
-    if (this.authBusy() || !this.token()) return;
-    this.authBusy.set(true);
-    this.authError.set('');
-    this.api.customerSessions(this.token(), page).subscribe({
-      next: (result) => {
-        this.sessionPage.set(result);
-        this.authBusy.set(false);
-      },
-      error: (error: HttpErrorResponse) => this.sessionActionFailed(error),
-    });
-  }
-
-  revokeCustomerSession(id: number): void {
-    if (this.authBusy() || !this.token()) return;
-    this.authBusy.set(true);
-    this.authError.set('');
-    this.api.revokeCustomerSession(this.token(), id).subscribe({
-      next: (result) => {
-        this.authBusy.set(false);
-        if (result.data.current) this.clearSession();
-        else this.showCustomerSessions();
-      },
-      error: (error: HttpErrorResponse) => this.sessionActionFailed(error),
-    });
-  }
-
-  private sessionActionFailed(error: HttpErrorResponse): void {
-    this.authBusy.set(false);
-    if (error.status === 401) this.clearSession();
-    else this.authError.set(this.text('Couldn’t update your sessions. Try again.', 'تعذّر تحديث جلساتك. حاول مجددًا.'));
-  }
-
-  private clearSession(): void {
-    this.sessionPage.set(null);
-    this.customer.set('');
-    this.token.set('');
-    this.authError.set('');
-    try {
-      sessionStorage.removeItem(this.storageKey);
-    } catch {
-      /* Storage may be disabled. */
-    }
-  }
-  private restoreCustomerSession(): void {
-    const token = this.token();
-    if (!token || this.customer() || this.restoringSession()) return;
-
-    this.restoringSession.set(true);
-    this.api.session(token).subscribe({
-      next: (r) => {
-        if (this.token() === token) this.customer.set(r.data.name);
-        this.restoringSession.set(false);
-      },
-      error: () => {
-        if (this.token() === token) this.clearSession();
-        this.restoringSession.set(false);
-      },
-    });
-  }
   private updateMetadata(): void {
     const page = this.view();
     const metadata = this.pageSummary();
@@ -524,6 +398,7 @@ export class App {
   }
   private setView(view: Page): void {
     this.menuOpen.set(false);
+    if (this.view() === 'account' && view !== 'account') this.account.leaveAccount();
     if (this.view() === 'status' && view !== 'status') {
       this.clearLookup();
       this.reference = '';
@@ -637,7 +512,7 @@ export class App {
     }
     this.customerAuthRequest?.unsubscribe();
     if (view === 'account') {
-      this.restoreCustomerSession();
+      this.account.restore();
       this.refreshCustomerPolicy();
     } else {
       this.customerAuthCapabilities.set(null);
