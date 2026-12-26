@@ -111,6 +111,8 @@ A successful store response can contain an empty `data.stores` array. A merchant
 
 ## API and application behavior
 
+The home page loads its opening content immediately. The plan picker loads when its section enters the viewport. Direct links to plans, discovery, guides and feature stories load the relevant section on arrival. The page keeps its localized summary and offers a reload action if a section cannot load. [Deferred view tests](src/app/app-deferred.spec.ts) cover the loading, success and recovery states. Publish the browser directory as one release so that every referenced JavaScript chunk is available.
+
 Published package versions come from `GET /api/platform/v1/plans`. A published annual offer takes priority in its currency. When that currency has only monthly billing, the yearly view shows the cost of twelve monthly payments and keeps the application linked to the published monthly plan. `POST /api/platform/v1/merchant-applications` sends business/owner contact details, requested mode, optional package and a stable request key. Unchanged retries reuse the key; corrected data creates a new key. A receipt means received for review, never automatic merchant access or payment acceptance.
 
 On `/en/status` and `/ar/status`, the application reference and phone are sent in the body of `POST /api/platform/v1/merchant-applications/status`. Phones and six-digit codes accept Western, Arabic-Indic and extended Arabic-Indic digits. The client normalizes them before submission, including when comparing application retries.

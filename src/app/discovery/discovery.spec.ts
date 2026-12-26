@@ -1,6 +1,7 @@
 import { TestBed } from "@angular/core/testing";
 import { of, Subject, throwError } from "rxjs";
-import { Discovery, discoveryDestination } from "./discovery";
+import { Discovery } from "./discovery";
+import { discoveryDestination } from "./discovery-destination";
 import { CustomerPurchases } from "./customer-purchases";
 import { PlatformApi, PublicOffer, PurchaseSummary } from "../platform-api";
 

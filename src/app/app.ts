@@ -18,7 +18,7 @@ import { Workspace } from './guides/workspace';
 import { effect, Component, computed, DestroyRef, signal, inject, HostListener } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import type { Subscription } from 'rxjs';
 import type { Pagination } from '@cartjoin/dashboard-core/pagination';
 import pageMeta from './page-meta.json';
@@ -40,7 +40,7 @@ const pages: Page[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [AppImageComponent, SkeletonComponent, DatePipe, FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, CustomerGoogleLink, PlatformPagination, MerchantOwnerSetup, MerchantCorrection],
+  imports: [AppImageComponent, SkeletonComponent, DatePipe, FormsModule, NgTemplateOutlet, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, CustomerGoogleLink, PlatformPagination, MerchantOwnerSetup, MerchantCorrection],
   templateUrl: './app.html',
 })
 export class App {
@@ -112,6 +112,13 @@ export class App {
   readonly language = signal<'en' | 'ar'>('en');
   readonly arabic = computed(() => this.language() === 'ar');
   readonly view = signal<Page>('home');
+  readonly pageSummary = computed(() => pageMeta[this.view()][this.language()]);
+
+  reloadPage(): void {
+    // A failed import can be cached. Reload the current URL, including its query and tour hash.
+    location.reload();
+  }
+
   private readonly api = inject(PlatformApi);
   readonly plans = signal<Plan[]>([]);
   readonly plansLoading = signal(false);
@@ -444,7 +451,7 @@ export class App {
   }
   private updateMetadata(): void {
     const page = this.view();
-    const metadata = pageMeta[page][this.language()];
+    const metadata = this.pageSummary();
     const origin = document.documentElement.dataset['platformPublicOrigin'] || location.origin;
     document.title = metadata.title + ' | CartJoin';
     const isPublic = indexablePages.includes(page);

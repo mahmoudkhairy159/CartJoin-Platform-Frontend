@@ -1,0 +1,162 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
+import { of, throwError } from 'rxjs';
+import { App } from './app';
+import pageMeta from './page-meta.json';
+import { LEGACY_CUSTOMER_AUTH_CAPABILITIES, PlatformApi } from './platform-api';
+
+describe('Public page loading', () => {
+  const stores = vi.fn();
+  const plans = vi.fn();
+  const applicationStatus = vi.fn();
+  const purchases = vi.fn();
+  const emptyPage = { items: [], pagination: { current_page: 1, last_page: 1, total: 0, per_page: 20 } };
+
+  beforeEach(() => {
+    sessionStorage.clear();
+    vi.stubGlobal('ResizeObserver', class { observe() {} disconnect() {} });
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    plans.mockReset().mockReturnValue(of(emptyPage));
+    purchases.mockReset().mockReturnValue(of(emptyPage));
+    stores.mockReset().mockReturnValue(of({ items: [], pagination: { next_cursor: null } }));
+    TestBed.configureTestingModule({
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        {
+          provide: PlatformApi,
+          useValue: {
+            plans, applicationStatus, purchases, discoverStores: stores,
+            capacityPacks: () => of({ data: [] }),
+            customerAuthCapabilities: () => of(LEGACY_CUSTOMER_AUTH_CAPABILITIES),
+            logout: () => of({}),
+          },
+        },
+      ],
+    });
+  });
+
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+    sessionStorage.clear();
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+    history.replaceState({}, '', '/en');
+  });
+
+  function open(path: string) {
+    history.replaceState({}, '', path);
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    return { fixture, app: fixture.componentInstance, root: fixture.nativeElement as HTMLElement };
+  }
+
+  it('keeps the hero interactive and the inline plans separate from the standalone pricing page', async () => {
+    const { fixture, app, root } = open('/en');
+    expect(root.querySelector('.cover cj-live-product')).not.toBeNull();
+    expect(root.querySelector('cj-plan-picker')).toBeNull();
+    const [inline] = await fixture.getDeferBlocks();
+    await inline.render(DeferBlockState.Complete);
+    expect(root.querySelector('.request-pricing h3')).not.toBeNull();
+    app.navigate('plans');
+    fixture.detectChanges();
+    const [standalone] = await fixture.getDeferBlocks();
+    await standalone.render(DeferBlockState.Complete);
+    expect(root.querySelector('.request-pricing h2')).not.toBeNull();
+    expect(stores).not.toHaveBeenCalled();
+  });
+
+  it('preserves a direct tour link and locale changes while loading', async () => {
+    const { fixture, app, root } = open('/docs/ar#orders');
+    expect(root.querySelector('main h1')?.textContent).toBe(pageMeta.workspace.ar.title);
+    expect(root.querySelector('main p')?.textContent).toBe(pageMeta.workspace.ar.description);
+    expect(root.querySelector('main [role="status"]')?.textContent).toContain('جارٍ التحميل');
+    app.switchLanguage();
+    fixture.detectChanges();
+    expect(location.pathname + location.hash).toBe('/docs/en#orders');
+    const [workspace] = await fixture.getDeferBlocks();
+    await workspace.render(DeferBlockState.Complete);
+    expect(root.querySelector('a[aria-current="step"]')?.getAttribute('href')).toBe('/docs/en#orders');
+    expect(root.querySelectorAll('main#main')).toHaveLength(1);
+  });
+
+  it('retains localized page details and offers a reload if a view fails to download', async () => {
+    const { fixture, app, root } = open('/ar/features');
+    const reload = vi.spyOn(app, 'reloadPage').mockImplementation(() => {});
+    const [features] = await fixture.getDeferBlocks();
+    await features.render(DeferBlockState.Error);
+    expect(root.querySelector('main h1')?.textContent).toBe(pageMeta.features.ar.title);
+    expect(root.querySelector('main [role="alert"]')?.textContent).toContain('تعذّر');
+    const retry = root.querySelector<HTMLButtonElement>('main button')!;
+    expect(retry.textContent).toContain('إعادة تحميل الصفحة');
+    retry.click();
+    expect(reload).toHaveBeenCalledOnce();
+  });
+
+  it('waits for the directory before requesting stores and keeps its API retry local', async () => {
+    stores.mockReturnValueOnce(throwError(() => new Error('Offline')));
+    const { fixture, root } = open('/en/discover');
+    expect(stores).not.toHaveBeenCalled();
+    const [directory] = await fixture.getDeferBlocks();
+    await directory.render(DeferBlockState.Complete);
+    expect(root.querySelector('.directory-notice [role="alert"]')?.textContent).toContain('couldn’t load');
+    root.querySelector<HTMLButtonElement>('.directory-notice button')!.click();
+    fixture.detectChanges();
+    expect(stores).toHaveBeenCalledTimes(2);
+    expect(root.querySelector('.directory-notice.retry')).toBeNull();
+  });
+
+  it('keeps account sign-in usable before registration and recovery are ready', async () => {
+    const { fixture, root } = open('/ar/account');
+    expect(root.querySelector('#account-password')).not.toBeNull();
+    expect(root.querySelector('cj-customer-auth')).toBeNull();
+    const [help] = await fixture.getDeferBlocks();
+    await help.render(DeferBlockState.Complete);
+    expect(root.querySelector('cj-customer-auth h2')?.textContent).toContain('حساب تسوّق واحد');
+    expect(root.querySelector('cj-customer-purchases')).toBeNull();
+  });
+
+  it('requests private account panels only after signing in and removes them on logout', async () => {
+    const { fixture, app, root } = open('/en/account');
+    const http = TestBed.inject(HttpTestingController);
+    app.acceptCustomerRegistration({ name: 'Example', token: 'verified', expires_in_minutes: 20 });
+    fixture.detectChanges();
+    expect(purchases).not.toHaveBeenCalled();
+    const endpoint = '/api/platform/v1/customer/social-links/google';
+    http.expectNone(endpoint);
+    const [account] = await fixture.getDeferBlocks();
+    await account.render(DeferBlockState.Complete);
+    expect(purchases).toHaveBeenCalledWith('verified', 1);
+    expect(stores).not.toHaveBeenCalled();
+    const link = http.expectOne(endpoint);
+    expect(link.request.headers.get('Authorization')).toBe('Bearer verified');
+    link.flush({ data: { available: false, linked: false } });
+    expect(root.querySelector('cj-customer-purchases')).not.toBeNull();
+    app.signOut();
+    fixture.detectChanges();
+    expect(root.querySelector('cj-customer-purchases, cj-customer-google-link')).toBeNull();
+  });
+
+  it.each([[5, 'app-merchant-owner-setup'], [7, 'app-merchant-correction']] as const)(
+    'loads only the form requested by application status %i',
+    async (status, selector) => {
+      applicationStatus.mockReturnValueOnce(of({ data: { status } }));
+      const { fixture, app, root } = open('/en/status');
+      expect(await fixture.getDeferBlocks()).toHaveLength(0);
+      app.reference = 'reference';
+      app.verificationPhone = '+201012345678';
+      app.lookup();
+      fixture.detectChanges();
+      expect(root.querySelector(selector)).toBeNull();
+      const blocks = await fixture.getDeferBlocks();
+      expect(blocks).toHaveLength(1);
+      await blocks[0].render(DeferBlockState.Complete);
+      expect(root.querySelector(selector)).not.toBeNull();
+      app.clearLookup();
+      fixture.detectChanges();
+      expect(root.querySelector(selector)).toBeNull();
+    },
+  );
+});
