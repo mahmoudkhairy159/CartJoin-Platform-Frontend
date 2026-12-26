@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
@@ -15,6 +15,7 @@ export class MerchantOwnerSetup {
   private readonly api = inject(PlatformApi);
   private readonly destroyRef = inject(DestroyRef);
   private readonly challengeId = signal('');
+  private readonly workspace = signal<{ code: string; dashboardUrl?: string | null } | null>(null);
   private expiresAt = 0;
   readonly applicationReference = input.required<string>();
   readonly phone = input.required<string>();
@@ -22,7 +23,13 @@ export class MerchantOwnerSetup {
   readonly busy = signal(false);
   readonly codeRequested = this.challengeId.asReadonly();
   readonly delivery = signal<'queued' | 'sent' | 'failed' | null>(null);
-  readonly completed = signal<{ code: string; url: string | null } | null>(null);
+  readonly completed = computed(() => {
+    const workspace = this.workspace();
+    return workspace && {
+      code: workspace.code,
+      url: dashboardSignIn(workspace.dashboardUrl, workspace.code, this.language()),
+    };
+  });
   readonly error = signal('');
   code = '';
   password = '';
@@ -67,7 +74,7 @@ export class MerchantOwnerSetup {
       password_confirmation: this.confirmation,
     }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: ({ data }) => {
-        this.completed.set({ code: data.tenant_code, url: dashboardSignIn(data.dashboard_url, data.tenant_code) });
+        this.workspace.set({ code: data.tenant_code, dashboardUrl: data.dashboard_url });
         this.code = '';
         this.password = '';
         this.confirmation = '';
@@ -93,7 +100,7 @@ export class MerchantOwnerSetup {
   }
 }
 
-function dashboardSignIn(configured: string | null | undefined, workspace: string): string | null {
+function dashboardSignIn(configured: string | null | undefined, workspace: string, language: 'en' | 'ar'): string | null {
   if (!configured) return null;
   try {
     const destination = new URL(configured);
@@ -101,6 +108,7 @@ function dashboardSignIn(configured: string | null | undefined, workspace: strin
     if (destination.pathname === '/') destination.pathname = '/auth/login';
     destination.hash = '';
     destination.searchParams.set('workspace', workspace);
+    destination.searchParams.set('lang', language);
     return destination.href;
   } catch {
     return null;
