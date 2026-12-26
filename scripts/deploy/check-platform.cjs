@@ -3,7 +3,8 @@ const { existsSync, readFileSync } = require('node:fs');
 const { join, posix } = require('node:path');
 const { chromium } = require('playwright');
 
-const origin = new URL(process.argv[2] || 'https://platform-cart-join.mahmoud-khairy.com').origin;
+const { platformOrigin } = require('./platform-origin.cjs');
+const origin = platformOrigin(process.argv[2]);
 const buildDirectory = process.argv[3];
 const sessions = origin + '/product-demo/sessions';
 const languages = {

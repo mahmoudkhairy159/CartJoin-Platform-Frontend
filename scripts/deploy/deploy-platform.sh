@@ -4,7 +4,8 @@ set -euo pipefail
 umask 022
 
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
-export PLATFORM_PUBLIC_ORIGIN=https://platform-cart-join.mahmoud-khairy.com
+PLATFORM_PUBLIC_ORIGIN=$(node scripts/deploy/platform-origin.cjs)
+export PLATFORM_PUBLIC_ORIGIN
 output="$(pwd -P)/dist/cartjoin-platform"
 live="$output/browser"
 command -v rsync >/dev/null || { echo "Install rsync in WSL before deploying." >&2; exit 1; }

@@ -38,6 +38,15 @@ cd ~/my-projects/CartJoin-Platform-Frontend && git pull --ff-only origin master 
 
 The script installs locked dependencies and builds beside Caddy's existing `dist/cartjoin-platform/browser` root on port 8907. It uses `rsync` to publish assets before updating the HTML, so visitors can keep using open tabs. It restarts `cartjoin-product-demo`, opens the public English and Arabic guides in Chromium, and checks that a guest can open **Import products** in each catalog tour. A failed check exits with an error. If a release fails during or after publishing, the script prints the location of the previous static build when one exists.
 
+The release script, verification command and supplied demo service default to
+`https://platform.cartjoin.com`. To use a different public host, export
+`PLATFORM_PUBLIC_ORIGIN` before building and include that same exact origin
+in `PRODUCT_DEMO_PUBLIC_ORIGINS` in `/etc/cartjoin/product-demo.env`. The
+service accepts a comma-separated list for deployments serving multiple
+hosts. Set only the origins you serve. Existing installations must update
+the installed unit or its override and reload systemd before restarting
+the renderer. An ordinary static release does not replace the installed unit.
+
 ### Dell setup
 
 The release command needs `rsync` and the Chromium system libraries in WSL. On a fresh Dell setup, run the following as `administrator` after installing the project's locked dependencies. Later releases install the browser version required by Playwright automatically.

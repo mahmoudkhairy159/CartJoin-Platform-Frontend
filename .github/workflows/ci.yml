@@ -32,4 +32,5 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bun run typecheck
       - run: bun run test
+      - run: node --test scripts/deploy/platform-origin.test.cjs
       - run: bun run build
