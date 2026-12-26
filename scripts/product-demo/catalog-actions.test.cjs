@@ -27,9 +27,12 @@ for (const [lang, width] of [['en', 1366], ['ar', 390]]) {
       await link.scrollIntoViewIfNeeded();
       await page.evaluate(() => document.fonts.ready);
 
-      const button = await link.boundingBox();
-      const label = await link.locator('.mdc-button__label').boundingBox();
-      assert.ok(button && label);
+      // Read both boxes in one frame while the page can still be sliding into view.
+      const { button, label } = await link.evaluate(element => ({
+        button: element.getBoundingClientRect().toJSON(),
+        label: element.querySelector('.mdc-button__label')?.getBoundingClientRect().toJSON(),
+      }));
+      assert.ok(label);
       assert.ok(button.height >= 44);
       const topGap = label.y - button.y;
       const bottomGap = button.y + button.height - label.y - label.height;
