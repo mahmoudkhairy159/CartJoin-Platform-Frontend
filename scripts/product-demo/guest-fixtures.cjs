@@ -1425,7 +1425,10 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
         (!category || row.faq_category_id === Number(category))
         && (!search || `${row.question} ${row.answer}`.toLocaleLowerCase().includes(search))
       );
-      return ok(limits(query, items));
+      // The generic search in limits() has no question or answer fields.
+      const pageQuery = new URLSearchParams(query);
+      pageQuery.delete('search');
+      return ok(limits(pageQuery, items));
     }
     const faqMatch = /^faqs\/(\d+)(\/helpfulness)?$/.exec(resource);
     if (faqMatch) {

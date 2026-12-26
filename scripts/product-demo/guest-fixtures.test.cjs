@@ -32,12 +32,12 @@ test('the demo skips an unbuilt checkout when a sibling storefront build is avai
   assert.equal(response.body.toString(), 'storefront fixture');
 });
 
-async function fixtureRouter(role) {
+async function fixtureRouter(role, lang = 'en') {
   let handler;
   await prepareGuest({
     addInitScript() {},
     route(_pattern, handle) { handler = handle; }
-  }, role);
+  }, role, lang);
   return (url, resourceType = 'fetch', options = {}) => handler({
     request: () => ({
       url: () => url,
@@ -151,6 +151,31 @@ test('route-only guide reads use the current heater and order samples', async ()
   assert.equal(progress.required_quantity, 1);
   assert.deepEqual(progress.parcels, []);
 });
+
+for (const [lang, question, answer] of [
+  ['en', ' ORDER ', 'collection desk'],
+  ['ar', 'طلبي', 'الاستلام']
+]) {
+  test(`shopper FAQ search keeps matching questions and answers within the selected category (${lang})`, async () => {
+    const route = await fixtureRouter('user', lang);
+    const search = async (term, category = '1', page = '1') => {
+      const query = new URLSearchParams({ search: term, category_id: category, page, per_page: '1' });
+      const response = await route(targets.user + '/api/user/v1/faqs?' + query);
+      assert.equal(response.status, 200);
+      return JSON.parse(response.body).data;
+    };
+    for (const term of [question, answer]) {
+      const result = await search(term);
+      assert.deepEqual(result.items.map(item => item.id), [1]);
+      assert.equal(result.pagination.total, 1);
+    }
+    assert.deepEqual((await search(question, '2')).items, []);
+    assert.deepEqual((await search('unrelated')).items, []);
+    const secondPage = await search(question, '1', '2');
+    assert.deepEqual(secondPage.items, []);
+    assert.equal(secondPage.pagination.total, 1);
+  });
+}
 
 test('the shopper confirmation reads a paid invoice for the sample order', async () => {
   const route = await fixtureRouter('user');
