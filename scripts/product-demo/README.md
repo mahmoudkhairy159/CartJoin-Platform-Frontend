@@ -18,7 +18,9 @@ The service listens on loopback port 4315. Proxy `/product-demo` to it without s
 | `PRODUCT_DEMO_TENANT_BUNDLE`, `PRODUCT_DEMO_VENDOR_BUNDLE`, `PRODUCT_DEMO_USER_BUNDLE` | Compile-output directory for a role, overriding sibling discovery |
 | `PRODUCT_DEMO_TENANT_ORIGIN`, `PRODUCT_DEMO_VENDOR_ORIGIN`, `PRODUCT_DEMO_USER_ORIGIN` | Optional server-configured origins for compiled static bundles. An origin overrides local directory lookup for that role. The renderer also answers a bundle’s absolute API requests for its own role from local sample data. |
 
-With Chromium and the merchant bundle available, run `bun run test:tour` to check the catalog’s shared action styling and import link in English and Arabic.
+With Chromium and the tenant dashboard build available, run `bun run test:tour` to check the catalog’s shared action styling and import link in English and Arabic.
+
+The renderer looks for `CartJoin-Tenant-Dashboard-Frontend`, `CartJoin-Vendor-Dashboard-Frontend` and `CartJoin-Customer-Frontend` first. It also recognizes the GitHub clone name `CartJoin-Storefront-Frontend` and the earlier `Angular-Multitenancy-Ecommerce-*` directories. If you keep multiple copies, choose the intended build using the bundle settings above.
 
 ## Visitor requests
 

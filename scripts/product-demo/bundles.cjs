@@ -2,9 +2,9 @@ const { readFile, realpath, stat } = require('node:fs/promises');
 const path = require('node:path');
 
 const repositories = {
-  tenant: 'Angular-Multitenancy-Ecommerce-Tenant-Dashboard-Frontend',
-  vendor: 'Angular-Multitenancy-Ecommerce-Vendor-Dashboard-Frontend',
-  user: 'Angular-Multitenancy-Ecommerce-Storefront-Frontend'
+  tenant: ['CartJoin-Tenant-Dashboard-Frontend', 'Angular-Multitenancy-Ecommerce-Tenant-Dashboard-Frontend'],
+  vendor: ['CartJoin-Vendor-Dashboard-Frontend', 'Angular-Multitenancy-Ecommerce-Vendor-Dashboard-Frontend'],
+  user: ['CartJoin-Customer-Frontend', 'CartJoin-Storefront-Frontend', 'Angular-Multitenancy-Ecommerce-Storefront-Frontend']
 };
 const targets = Object.freeze(
   Object.fromEntries(
@@ -55,10 +55,18 @@ async function bundleRoot(role) {
   const override = process.env['PRODUCT_DEMO_' + role.toUpperCase() + '_BUNDLE'];
   let dir = override;
   if (!dir) {
-    const repo = path.resolve(__dirname, '../../..', repositories[role]);
-    const config = JSON.parse(await readFile(path.join(repo, 'angular.json'), 'utf8'));
-    const [project] = Object.keys(config.projects);
-    dir = path.join(repo, 'dist', project, 'browser');
+    for (const name of repositories[role]) {
+      const repo = path.resolve(__dirname, '../../..', name);
+      try {
+        const config = JSON.parse(await readFile(path.join(repo, 'angular.json'), 'utf8'));
+        const [project] = Object.keys(config.projects);
+        dir = path.join(repo, 'dist', project, 'browser');
+        break;
+      } catch (error) {
+        if (error.code !== 'ENOENT') throw error;
+      }
+    }
+    if (!dir) throw new Error('Missing Angular workspace for ' + role);
   }
   const root = await realpath(dir);
   roots.set(role, root);
