@@ -10,7 +10,7 @@ import { CustomerAuth } from './customer-auth/customer-auth';
 import { CustomerGoogleLink } from './customer-auth/customer-google-link';
 import { Discovery } from './discovery/discovery';
 import { FeatureStory } from './features/feature-story';
-import { LiveProduct } from './product-demo/live-product';
+import { StorePreview } from './store-preview/store-preview';
 import { MerchantOwnerSetup } from './merchant-owner-setup';
 import { PlanPicker } from './pricing/plan-picker';
 import { Workspace } from './guides/workspace';
@@ -40,7 +40,7 @@ const pages: Page[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [AppImageComponent, SkeletonComponent, DatePipe, FormsModule, NgTemplateOutlet, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, CustomerGoogleLink, PlatformPagination, MerchantOwnerSetup, MerchantCorrection],
+  imports: [AppImageComponent, SkeletonComponent, DatePipe, FormsModule, NgTemplateOutlet, Workspace, StorePreview, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, CustomerGoogleLink, PlatformPagination, MerchantOwnerSetup, MerchantCorrection],
   templateUrl: './app.html',
 })
 export class App {

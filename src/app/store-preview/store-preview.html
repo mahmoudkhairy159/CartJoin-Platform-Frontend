@@ -1,0 +1,38 @@
+<section [attr.aria-label]="t('A sample sale', 'مثال على عملية بيع')">
+  <div class="choices" role="group" [attr.aria-label]="t('View a sale by stage', 'اعرض مراحل البيع')">
+    @for (step of steps; track step.id) {
+      <button type="button" [attr.aria-pressed]="selected() === step.id" (click)="selected.set(step.id)">
+        <i [class]="step.icon" aria-hidden="true"></i>{{ step[lang()] }}
+      </button>
+    }
+  </div>
+  <div class="sample">
+    <img appImage appImagePriority src="/cedar-watch.svg" alt="" width="320" height="400" />
+    <div class="receipt">
+      <div class="shop">
+        <strong>{{ t('Cedar Studio', 'سيدار ستوديو') }}</strong>
+        <span>{{ t('Sample store', 'متجر تجريبي') }}</span>
+      </div>
+      <div class="stages" aria-live="polite" aria-atomic="true">
+        <div [attr.aria-hidden]="selected() !== 'shop'">
+          <h2>{{ t('Cairo watch', 'ساعة القاهرة') }}</h2>
+          <p>{{ t('Leather strap · Gold finish', 'سوار جلدي · لون ذهبي') }}</p>
+          <p>{{ t('Published · 12 in stock', 'منشورة · ١٢ قطعة متاحة') }}</p>
+          <strong>{{ t('EGP 1,200', '١٬٢٠٠ ج.م.') }}</strong>
+        </div>
+        <div [attr.aria-hidden]="selected() !== 'order'">
+          <h2>{{ t('New order', 'طلب جديد') }}</h2>
+          <p>{{ t('1 × Cairo watch', 'ساعة القاهرة × ١') }}</p>
+          <p>{{ t('Paid · 11 in stock', 'مدفوع · ١١ قطعة متاحة') }}</p>
+          <strong>{{ t('EGP 1,200', '١٬٢٠٠ ج.م.') }}</strong>
+        </div>
+        <div [attr.aria-hidden]="selected() !== 'seller'">
+          <h2>{{ t('Seller earnings', 'مستحقات البائع') }}</h2>
+          <p>{{ t('Sale · EGP 1,200', 'قيمة البيع · ١٬٢٠٠ ج.م.') }}</p>
+          <p>{{ t('Marketplace fee · EGP 120', 'عمولة السوق · ١٢٠ ج.م.') }}</p>
+          <strong>{{ t('EGP 1,080', '١٬٠٨٠ ج.م.') }}</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

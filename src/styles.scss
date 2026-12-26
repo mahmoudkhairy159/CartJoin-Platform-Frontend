@@ -487,14 +487,10 @@ main:focus {
   text-wrap: pretty;
 }
 
-/* Home hero: the one Noir band, real product beside the copy. */
+/* Home hero */
 .cover {
   @include site.noir;
   @include site.wrap;
-  /* Show the merchant's desktop overview beside the copy on wide screens. */
-  /* Stacked hero: from 600px wide the demo renders the whole dashboard scaled down, not a strip of its top bar. */
-  --demo-overview-width: 1200;
-  --demo-inline-height: clamp(360px, 62vw, 600px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   align-items: center;
@@ -503,6 +499,7 @@ main:focus {
   border-block-end: 1px solid var(--cj-hairline);
   h1 {
     @include site.display(xl);
+    font-size: clamp(var(--cj-text-4xl), 4.5vw, var(--cj-text-6xl));
     em {
       display: block;
       color: var(--cj-accent-text);
@@ -517,10 +514,8 @@ main:focus {
     line-height: var(--cj-leading-relaxed);
     text-wrap: pretty;
   }
-  @include site.cj-up(xl) {
-    --demo-overview-width: 1200;
-    --demo-inline-height: clamp(320px, calc(100svh - 264px), 464px);
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr);
+  @include site.cj-up(lg) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
     gap: var(--cj-space-12);
     padding-block: var(--cj-space-16);
   }
@@ -530,8 +525,14 @@ main:focus {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--cj-space-3) var(--cj-space-6);
+  @include site.cj-down(sm) {
+    column-gap: var(--cj-space-3);
+    .button {
+      padding-inline: var(--cj-space-3);
+    }
+  }
 }
-.cover .cover-copy > .cover-note { margin-block: var(--cj-space-4) 0; color: var(--cj-muted); font-size: var(--cj-text-sm); }
+.cover .cover-copy > .cover-note { margin-block: var(--cj-space-4) 0; max-inline-size: none; color: var(--cj-muted); font-size: var(--cj-text-sm); }
 .home-steps, .home-models, .home-faq { @include site.wrap; padding-block: var(--cj-space-12); }
 .home-steps h2, .home-models h2, .home-faq h2 { @include site.display(lg); margin-block: 0 var(--cj-space-6); }
 .home-steps ol { display: grid; gap: var(--cj-space-6); padding-inline-start: var(--cj-space-8); margin-block: 0 var(--cj-space-8); }
@@ -551,9 +552,6 @@ main:focus {
 @media (prefers-reduced-motion: no-preference) {
   .cover-copy {
     animation: site-enter var(--cj-duration-slow) var(--cj-ease-out) both;
-  }
-  .cover cj-live-product {
-    animation: site-enter var(--cj-duration-slow) var(--cj-ease-out) 80ms both;
   }
 }
 @keyframes site-enter {

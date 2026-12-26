@@ -1,0 +1,59 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 400" width="320" height="400">
+  <defs>
+    <linearGradient id="linen" x2=".7" y2="1">
+      <stop stop-color="#e0c097"/><stop offset=".4" stop-color="#f7e6c9"/>
+      <stop offset="1" stop-color="#b98b59"/>
+    </linearGradient>
+    <linearGradient id="strap">
+      <stop stop-color="#2e150c"/><stop offset=".05" stop-color="#9a5e38"/>
+      <stop offset=".12" stop-color="#814524"/><stop offset=".2" stop-color="#a96336"/>
+      <stop offset=".78" stop-color="#8f4a23"/><stop offset=".91" stop-color="#58260f"/>
+      <stop offset=".96" stop-color="#703317"/><stop offset="1" stop-color="#281209"/>
+    </linearGradient>
+    <linearGradient id="brass" x2=".86" y2=".6">
+      <stop stop-color="#69411b"/><stop offset=".16" stop-color="#e5ad61"/>
+      <stop offset=".27" stop-color="#fff7d9"/><stop offset=".39" stop-color="#d69c49"/>
+      <stop offset=".58" stop-color="#8e5219"/><stop offset=".7" stop-color="#ffdf93"/>
+      <stop offset=".82" stop-color="#fff2ce"/><stop offset="1" stop-color="#a86825"/>
+    </linearGradient>
+    <radialGradient id="face" cx=".32" cy=".24" r=".74">
+      <stop stop-color="#48554e"/><stop offset=".55" stop-color="#22302b"/>
+      <stop offset=".95" stop-color="#101915"/><stop offset="1" stop-color="#060907"/>
+    </radialGradient>
+    <filter id="shade" x="-60%" y="-40%" width="220%" height="180%">
+      <feGaussianBlur stdDeviation="9"/>
+    </filter>
+    <g id="band">
+      <path fill="url(#strap)" d="M-52-90l6-195h92l6 195z"/>
+      <path fill="none" stroke="#d99f65" stroke-width="2" stroke-dasharray="5 4" d="M-44-107l6-180m82 180-6-180"/>
+      <path fill="url(#brass)" stroke="#89531e" d="M-75-65l9-53q1-4 6-4h8v56h104v-56h8q5 0 6 4l9 53Z"/>
+    </g>
+    <path id="hour" d="M0-84v10" stroke="#f4d699" stroke-width="4"/>
+    <g id="quarter">
+      <use href="#hour"/><use href="#hour" transform="rotate(30)"/><use href="#hour" transform="rotate(60)"/>
+    </g>
+  </defs>
+  <path fill="url(#linen)" d="M0 0h320v400H0z"/>
+  <g transform="translate(160 200) rotate(24)">
+    <g fill="#4e260e" opacity=".55" filter="url(#shade)" transform="translate(20 11)">
+      <circle r="109"/><path d="M-50-270h100v540H-50z"/>
+    </g>
+    <use href="#band"/><use href="#band" transform="rotate(180)"/>
+    <rect x="100" y="-13" width="20" height="26" rx="4" fill="url(#brass)" stroke="#835224"/>
+    <path stroke="#8e5a26" stroke-width="11" stroke-dasharray="1 2.5" d="M113-12v24"/>
+    <circle r="108" fill="url(#brass)" stroke="#9e672c" stroke-width="2"/>
+    <circle r="102" fill="none" stroke="#ffecbc" stroke-width="2"/>
+    <circle r="99" fill="url(#brass)" transform="rotate(90)"/>
+    <circle r="95" fill="url(#face)" stroke="#825526" stroke-width="2"/>
+    <circle r="89" stroke="#efdbad" fill="none" stroke-width="4" pathLength="60" stroke-dasharray=".12 .88"/>
+    <use href="#quarter"/><use href="#quarter" transform="rotate(90)"/>
+    <use href="#quarter" transform="rotate(180)"/><use href="#quarter" transform="rotate(270)"/>
+    <path d="M-3-84v10M3-84v10" stroke="#f4d699" stroke-width="2"/>
+    <path fill="#eecb8b" d="M0-60l8 8h-4l8 8H-12l8-8h-4Z"/>
+    <circle cy="42" r="21" fill="none" stroke="#ddbc7e" stroke-dasharray="1 2"/>
+    <path d="M0 44l-9-16" stroke="#ffdc99" stroke-width="1.5"/>
+    <path fill="#ebc378" stroke="#fff5ce" d="M-6 0l6-54L6 0 0 9Z" transform="rotate(-60)"/>
+    <path fill="#ebc378" stroke="#fff5ce" d="M-4 0l4-74L4 0 0 9Z" transform="rotate(57)"/>
+    <circle r="5" fill="url(#brass)" stroke="#764917"/>
+  </g>
+</svg>

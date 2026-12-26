@@ -55,7 +55,8 @@ describe('Public page loading', () => {
 
   it('keeps the hero interactive and the inline plans separate from the standalone pricing page', async () => {
     const { fixture, app, root } = open('/en');
-    expect(root.querySelector('.cover cj-live-product')).not.toBeNull();
+    expect(root.querySelector('.cover cj-store-preview')).not.toBeNull();
+    expect(root.querySelector('cj-live-product')).toBeNull();
     expect(root.querySelector('cj-plan-picker')).toBeNull();
     const [inline] = await fixture.getDeferBlocks();
     await inline.render(DeferBlockState.Complete);
@@ -66,6 +67,31 @@ describe('Public page loading', () => {
     await standalone.render(DeferBlockState.Complete);
     expect(root.querySelector('.request-pricing h2')).not.toBeNull();
     expect(stores).not.toHaveBeenCalled();
+  });
+
+  it('shows the same sample sale across languages without starting a renderer', () => {
+    const { fixture, app, root } = open('/en');
+    const preview = root.querySelector('cj-store-preview')!;
+    const choices = preview.querySelectorAll('button');
+    const current = () => preview.querySelector('[aria-hidden="false"]')?.textContent;
+    expect(choices).toHaveLength(3);
+    expect(choices[0].getAttribute('aria-pressed')).toBe('true');
+    expect(current()).toContain('12 in stock');
+    choices[1].click();
+    fixture.detectChanges();
+    expect(current()).toContain('11 in stock');
+    expect(current()).toContain('1,200');
+    choices[2].click();
+    fixture.detectChanges();
+    expect(current()).toContain('1,080');
+    expect(preview.querySelectorAll('[aria-pressed="true"]')).toHaveLength(1);
+    app.switchLanguage();
+    fixture.detectChanges();
+    expect(choices[2].getAttribute('aria-pressed')).toBe('true');
+    expect(current()).toContain('مستحقات البائع');
+    expect(root.querySelector('.cover-actions .line-link')?.getAttribute('href')).toBe('/docs/ar#catalog');
+    expect(root.querySelector('.cover-actions .button')?.getAttribute('href')).toBe('/ar/join');
+    expect(root.querySelector('cj-live-product')).toBeNull();
   });
 
   it('preserves a direct tour link and locale changes while loading', async () => {
