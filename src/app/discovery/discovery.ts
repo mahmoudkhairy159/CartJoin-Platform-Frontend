@@ -1,3 +1,4 @@
+import { SellerApplication } from './seller-application';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { DOCUMENT } from '@angular/common';
@@ -46,7 +47,7 @@ function emptyFeed<T>(): Feed<T> {
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
-  imports: [AppImageComponent, SkeletonComponent],
+  imports: [AppImageComponent, SkeletonComponent, SellerApplication],
   selector: "cj-discovery",
   templateUrl: "./discovery.html",
   styleUrl: "./discovery.scss",
@@ -56,31 +57,6 @@ export class Discovery implements OnInit {
   readonly sampleImage = computed(() => '/tour-screens/user-shop-native-' + this.lang() + '.webp');
   readonly sampleSources = computed(() => screenImageSources(this.sampleImage(), 1440));
   private readonly api = inject(PlatformApi);
-  readonly sellerStep = signal<'application' | 'verification' | 'submitted'>('application');
-  readonly sellerBusy = signal(false);
-  readonly sellerError = signal(false);
-
-  applyAsSeller(event: SubmitEvent, form: HTMLFormElement): void {
-    event.preventDefault();
-    if (this.sellerBusy()) return;
-    const payload = Object.fromEntries(
-      [...new FormData(form)].map(([key, value]) => [key, String(value)]),
-    );
-    const verification = this.sellerStep() === 'verification';
-    this.sellerBusy.set(true);
-    this.sellerError.set(false);
-    const request = verification ? this.api.verifySeller(payload) : this.api.applyAsSeller(payload);
-    request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
-        this.sellerStep.set(verification ? 'submitted' : 'verification');
-        this.sellerBusy.set(false);
-      },
-      error: () => {
-        this.sellerError.set(true);
-        this.sellerBusy.set(false);
-      },
-    });
-  }
   private readonly destroyRef = inject(DestroyRef);
   private readonly document = inject(DOCUMENT);
   private readonly imagePreview = viewChild<ElementRef<HTMLDialogElement>>('imagePreview');
