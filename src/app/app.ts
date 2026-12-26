@@ -1,4 +1,5 @@
-import type { ProposedMerchantOffer, RequestedMerchantDocument } from './platform-api';
+import { MerchantCorrection } from './merchant-correction';
+import { merchantDigits } from './merchant-digits';
 import { readPendingApplicationKey, rememberPendingApplicationKey } from './application-retry';
 import { formatMoney } from './money-format';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
@@ -17,7 +18,7 @@ import { Workspace } from './guides/workspace';
 import { effect, Component, computed, DestroyRef, signal, inject, HostListener } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
-import { DatePipe } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import type { Subscription } from 'rxjs';
 import type { Pagination } from '@cartjoin/dashboard-core/pagination';
 import pageMeta from './page-meta.json';
@@ -39,7 +40,7 @@ const pages: Page[] = [
 
 @Component({
   selector: 'app-root',
-  imports: [AppImageComponent, SkeletonComponent, DatePipe, FormsModule, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, CustomerGoogleLink, PlatformPagination, MerchantOwnerSetup],
+  imports: [AppImageComponent, SkeletonComponent, DatePipe, FormsModule, NgTemplateOutlet, Workspace, LiveProduct, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, CustomerGoogleLink, PlatformPagination, MerchantOwnerSetup, MerchantCorrection],
   templateUrl: './app.html',
 })
 export class App {
@@ -111,6 +112,13 @@ export class App {
   readonly language = signal<'en' | 'ar'>('en');
   readonly arabic = computed(() => this.language() === 'ar');
   readonly view = signal<Page>('home');
+  readonly pageSummary = computed(() => pageMeta[this.view()][this.language()]);
+
+  reloadPage(): void {
+    // A failed import can be cached. Reload the current URL, including its query and tour hash.
+    location.reload();
+  }
+
   private readonly api = inject(PlatformApi);
   readonly plans = signal<Plan[]>([]);
   readonly plansLoading = signal(false);
@@ -143,17 +151,8 @@ export class App {
   mode = 1;
   readonly step = signal(1);
   readonly capacityPacks = signal<{ id: number; resource: 'staff' | 'branches'; units: number; billing_cycle: number; price: string; currency_code: string }[]>([]);
-  readonly correctionMessage = signal<string | null>(null);
-  readonly proposedMerchantOffer = signal<ProposedMerchantOffer | null>(null);
-  acceptProposedMerchantOffer = false;
-  readonly requestedDocuments = signal<RequestedMerchantDocument[]>([]);
-  readonly correctionError = signal('');
-  readonly correctionChallenge = signal<string | null>(null);
+  private lookupRequest?: Subscription;
   readonly correctionIdentity = signal<{ reference: string; phone: string } | null>(null);
-  correctionBusiness = '';
-  correctionOwner = '';
-  correctionEmail = '';
-  correctionCode = '';
   readonly statusResult = signal<number | null>(null);
   readonly ownerSetupIdentity = signal<{ reference: string; phone: string } | null>(null);
   private readonly lookupHttpStatus = signal<number | null>(null);
@@ -205,6 +204,7 @@ export class App {
     const authRefreshTimer = window.setInterval(() => this.refreshVisibleCustomerPolicy(), 60_000);
     inject(DestroyRef).onDestroy(() => {
       window.clearInterval(authRefreshTimer);
+      this.lookupRequest?.unsubscribe();
       this.customerAuthRequest?.unsubscribe();
     });
     try {
@@ -264,12 +264,10 @@ export class App {
       (this.plansLoading() || this.planError() || this.offerUnavailable() || !this.selectedOffer());
   }
   clearLookup(): void {
+    this.lookupRequest?.unsubscribe();
+    this.lookupBusy.set(false);
     this.statusResult.set(null);
     this.correctionIdentity.set(null);
-    this.correctionChallenge.set(null);
-    this.correctionError.set('');
-    this.correctionMessage.set(null);
-    this.requestedDocuments.set([]);
     this.ownerSetupIdentity.set(null);
     this.lookupHttpStatus.set(null);
   }
@@ -277,11 +275,9 @@ export class App {
     if (this.lookupBusy()) return;
     this.clearLookup();
     this.lookupBusy.set(true);
-    const phone = this.verificationPhone.trim()
-      .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-      .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)));
+    const phone = merchantDigits(this.verificationPhone);
     const reference = this.reference.trim();
-    this.api.applicationStatus(reference, phone).subscribe({
+    this.lookupRequest = this.api.applicationStatus(reference, phone).subscribe({
       next: (r) => {
         this.statusResult.set(r.data.status);
         if (r.data.status === 7) this.correctionIdentity.set({ reference, phone });
@@ -294,69 +290,9 @@ export class App {
       },
     });
   }
-  requestCorrection(): void {
-    const identity = this.correctionIdentity();
-    if (!identity || this.lookupBusy()) return;
-    this.lookupBusy.set(true);
-    this.correctionError.set('');
-    this.api.requestCorrectionCode(identity.reference, identity.phone).subscribe({
-      next: (result) => { this.correctionChallenge.set(result.data.challenge_id); this.lookupBusy.set(false); },
-      error: () => { this.correctionError.set(this.text('Could not send a code. Try again.', 'تعذر إرسال رمز. حاول مجددًا.')); this.lookupBusy.set(false); },
-    });
-  }
-
-  loadRequestedDocuments(): void {
-    const identity = this.correctionIdentity();
-    const challenge = this.correctionChallenge();
-    if (!identity || !challenge || !/^\d{6}$/.test(this.correctionCode) || this.lookupBusy()) return;
-    this.lookupBusy.set(true);
-    this.correctionError.set('');
-    this.api.requestedDocuments({ ...identity, challenge_id: challenge, code: this.correctionCode }).subscribe({
-      next: (result) => {
-        this.requestedDocuments.set(result.data.documents ?? []);
-        this.correctionMessage.set(result.data.message ?? null);
-        this.proposedMerchantOffer.set(result.data.offer ?? null);
-        this.acceptProposedMerchantOffer = false;
-        if (!result.data.verified) this.correctionError.set(this.text('Check your verification code.', 'تحقق من رمز التحقق.'));
-        this.lookupBusy.set(false);
-      },
-      error: () => { this.correctionError.set(this.text('Could not load documents.', 'تعذر تحميل المستندات.')); this.lookupBusy.set(false); },
-    });
-  }
-
-  uploadRequestedDocument(reference: string, event: Event): void {
-    const identity = this.correctionIdentity();
-    const challenge = this.correctionChallenge();
-    const file = (event.target as HTMLInputElement).files?.[0];
-    if (!identity || !challenge || !file || this.lookupBusy()) return;
-    this.lookupBusy.set(true);
-    this.api.uploadRequestedDocument(reference, { ...identity, challenge_id: challenge, code: this.correctionCode }, file).subscribe({
-      next: (result) => { this.requestedDocuments.set(result.data); this.lookupBusy.set(false); },
-      error: () => { this.correctionError.set(this.text('Could not upload the document.', 'تعذر رفع المستند.')); this.lookupBusy.set(false); },
-    });
-  }
-
-  submitCorrection(): void {
-    const identity = this.correctionIdentity();
-    const challenge = this.correctionChallenge();
-    if (!identity || !challenge || this.lookupBusy()) return;
-    this.lookupBusy.set(true);
-    this.correctionError.set('');
-    this.api.resubmitApplication({
-      ...identity, challenge_id: challenge, code: this.correctionCode.trim(),
-      business_name: this.correctionBusiness.trim(), owner_name: this.correctionOwner.trim(),
-      email: this.correctionEmail.trim() || null,
-      ...(this.acceptProposedMerchantOffer && this.proposedMerchantOffer() ? { accept_offer_id: this.proposedMerchantOffer()!.id } : {}),
-    }).subscribe({
-      next: (result) => {
-        this.statusResult.set(result.data.status);
-        this.correctionIdentity.set(null);
-        this.correctionChallenge.set(null);
-        this.correctionCode = '';
-        this.lookupBusy.set(false);
-      },
-      error: () => { this.correctionError.set(this.text('Check your code and application details.', 'تحقق من الرمز وبيانات الطلب.')); this.lookupBusy.set(false); },
-    });
+  correctionSubmitted(status: number): void {
+    this.clearLookup();
+    this.statusResult.set(status);
   }
 
   statusLabel(value: number): string {
@@ -515,7 +451,7 @@ export class App {
   }
   private updateMetadata(): void {
     const page = this.view();
-    const metadata = pageMeta[page][this.language()];
+    const metadata = this.pageSummary();
     const origin = document.documentElement.dataset['platformPublicOrigin'] || location.origin;
     document.title = metadata.title + ' | CartJoin';
     const isPublic = indexablePages.includes(page);
@@ -570,6 +506,15 @@ export class App {
       el.href = origin + platformPagePath(locale ?? this.language(), page);
     }
   }
+  private setView(view: Page): void {
+    if (this.view() === 'status' && view !== 'status') {
+      this.clearLookup();
+      this.reference = '';
+      this.verificationPhone = '';
+    }
+    this.view.set(view);
+  }
+
   @HostListener('window:popstate') syncRoute(): void {
     const segments = location.pathname.split('/').filter(Boolean);
     const docs = segments[0] === 'docs';
@@ -578,7 +523,7 @@ export class App {
     if (locale === 'en' || locale === 'ar') this.language.set(segments.shift() as 'en' | 'ar');
     this.applyLanguage();
     const path = docs ? 'workspace' : (segments[0] ?? 'home');
-    this.view.set(pages.includes(path as Page) ? (path as Page) : 'home');
+    this.setView(pages.includes(path as Page) ? (path as Page) : 'home');
     if (this.view() === 'join') {
       const params = new URLSearchParams(location.search);
       const id = Number(params.get('plan'));
@@ -781,7 +726,7 @@ export class App {
     return {
       business_name: this.businessName.trim(),
       owner_name: this.ownerName.trim(),
-      phone: this.phone.trim(),
+      phone: merchantDigits(this.phone),
       ...(this.email.trim() ? { email: this.email.trim() } : {}),
       requested_mode: this.mode,
       ...(this.selectedPlan !== null ? { plan_id: this.selectedPlan } : {}),
@@ -799,7 +744,7 @@ export class App {
   }
   navigate(view: Page): void {
     this.menuOpen.set(false);
-    this.view.set(view);
+    this.setView(view);
     history.pushState({}, '', this.path(view));
     if (view === 'join') this.updateChoice(this.mode, this.selectedPlan);
     this.updateMetadata();

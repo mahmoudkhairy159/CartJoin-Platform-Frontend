@@ -66,8 +66,30 @@
     </button>
   </div>
 </header>
+<ng-template #sectionLoading>
+  <cj-skeleton kind="text" [repeat]="3" [label]="text('Loading…', 'جارٍ التحميل…')" />
+</ng-template>
+<ng-template #sectionError>
+  <p role="alert">{{ text('This section couldn’t load.', 'تعذّر تحميل هذا القسم.') }}</p>
+  <button class="button secondary" type="button" (click)="reloadPage()">
+    {{ text('Reload page', 'إعادة تحميل الصفحة') }}
+  </button>
+</ng-template>
+<ng-template #pagePreview let-failed="failed">
+  <section class="section">
+    <h1>{{ pageSummary().title }}</h1>
+    <p class="lede">{{ pageSummary().description }}</p>
+    <ng-container *ngTemplateOutlet="failed ? sectionError : sectionLoading" />
+  </section>
+</ng-template>
 @if (view() === 'workspace') {
-  <cj-workspace [lang]="language()" />
+  @defer (on immediate) {
+    <cj-workspace [lang]="language()" />
+  } @placeholder {
+    <main id="main" tabindex="-1"><ng-container *ngTemplateOutlet="pagePreview" /></main>
+  } @error {
+    <main id="main" tabindex="-1"><ng-container *ngTemplateOutlet="pagePreview; context: { failed: true }" /></main>
+  }
 } @else {
   <main id="main" tabindex="-1">
     @if (view() === 'home') {
@@ -161,16 +183,22 @@
             <i class="ri-arrow-right-line" aria-hidden="true"></i></a
           >
         </div>
-        <cj-plan-picker
-          [lang]="language()"
-          [plans]="plans()"
-          [loading]="plansLoading()"
-          [error]="planError()"
-          (retry)="loadPlans()"
-          (chosen)="choosePlan($event)"
-        />
-        <cj-pagination [pagination]="planPagination()" [loading]="plansLoading()" [lang]="language()"
-          [label]="text('Plan pages', 'صفحات الباقات')" (pageChange)="loadPlans(false, $event)" />
+        @defer (on viewport(pricing)) {
+          <cj-plan-picker
+            [lang]="language()"
+            [plans]="plans()"
+            [loading]="plansLoading()"
+            [error]="planError()"
+            (retry)="loadPlans()"
+            (chosen)="choosePlan($event)"
+          />
+          <cj-pagination [pagination]="planPagination()" [loading]="plansLoading()" [lang]="language()"
+            [label]="text('Plan pages', 'صفحات الباقات')" (pageChange)="loadPlans(false, $event)" />
+        } @placeholder {
+          <ng-container *ngTemplateOutlet="sectionLoading" />
+        } @error {
+          <ng-container *ngTemplateOutlet="sectionError" />
+        }
       </section>
       <section class="home-faq" aria-labelledby="home-faq-title">
         <h2 id="home-faq-title">{{ text('Common questions', 'أسئلة شائعة') }}</h2>
@@ -194,17 +222,23 @@
             )
           }}
         </p>
-        <cj-plan-picker
-          [standalone]="true"
-          [lang]="language()"
-          [plans]="plans()"
-          [loading]="plansLoading()"
-          [error]="planError()"
-          (retry)="loadPlans()"
-          (chosen)="choosePlan($event)"
-        />
-        <cj-pagination [pagination]="planPagination()" [loading]="plansLoading()" [lang]="language()"
-          [label]="text('Plan pages', 'صفحات الباقات')" (pageChange)="loadPlans(false, $event)" />
+        @defer (on immediate) {
+          <cj-plan-picker
+            [standalone]="true"
+            [lang]="language()"
+            [plans]="plans()"
+            [loading]="plansLoading()"
+            [error]="planError()"
+            (retry)="loadPlans()"
+            (chosen)="choosePlan($event)"
+          />
+          <cj-pagination [pagination]="planPagination()" [loading]="plansLoading()" [lang]="language()"
+            [label]="text('Plan pages', 'صفحات الباقات')" (pageChange)="loadPlans(false, $event)" />
+        } @placeholder {
+          <ng-container *ngTemplateOutlet="sectionLoading" />
+        } @error {
+          <ng-container *ngTemplateOutlet="sectionError" />
+        }
         @if (capacityPacks().length) {
           <section aria-labelledby="pack-title">
             <h2 id="pack-title">{{ text('Capacity packs', 'إضافات السعة') }}</h2>
@@ -313,7 +347,7 @@
               <div class="field">
                 <label for="join-phone">{{ text('Phone', 'الهاتف') }}</label>
                 <input id="join-phone" #phoneJoinField="ngModel" [(ngModel)]="phone" name="phone"
-                  required pattern="[+]?[0-9]{10,15}" type="tel" dir="ltr" autocomplete="tel"
+                  required pattern="[+]?[0-9٠-٩۰-۹]{10,15}" type="tel" dir="ltr" autocomplete="tel"
                   [attr.aria-invalid]="phoneJoinField.invalid && (phoneJoinField.touched || applicationForm.submitted) ? 'true' : null"
                   [attr.aria-describedby]="phoneJoinField.invalid && (phoneJoinField.touched || applicationForm.submitted) ? 'join-phone-error' : null" />
                 @if (phoneJoinField.invalid && (phoneJoinField.touched || applicationForm.submitted)) {
@@ -489,58 +523,24 @@
           }
         </form>
 
-        @if (correctionIdentity()) {
-          @if (correctionError()) {
-            <p role="alert">{{ correctionError() }}</p>
+        @if (correctionIdentity(); as identity) {
+          @defer (on immediate) {
+            <app-merchant-correction [identity]="identity" [language]="language()"
+              [(busy)]="lookupBusy" (resubmitted)="correctionSubmitted($event)" />
+          } @placeholder {
+            <ng-container *ngTemplateOutlet="sectionLoading" />
+          } @error {
+            <ng-container *ngTemplateOutlet="sectionError" />
           }
-          @if (correctionChallenge()) {
-            <form #correctionForm="ngForm" (ngSubmit)="submitCorrection()">
-              <label>{{ text('Business name', 'اسم النشاط') }}
-                <input [(ngModel)]="correctionBusiness" name="correctionBusiness" required minlength="3" maxlength="255">
-              </label>
-              <label>{{ text('Owner name', 'اسم المالك') }}
-                <input [(ngModel)]="correctionOwner" name="correctionOwner" required minlength="3" maxlength="255">
-              </label>
-              <label>{{ text('Email', 'البريد الإلكتروني') }}
-                <input [(ngModel)]="correctionEmail" name="correctionEmail" type="email">
-              </label>
-              <label>{{ text('SMS code', 'رمز الرسالة النصية') }}
-                <input [(ngModel)]="correctionCode" name="correctionCode" autocomplete="one-time-code" inputmode="numeric" pattern="[0-9]{6}" required>
-              </label>
-              <button type="button" class="button" [disabled]="lookupBusy() || correctionCode.length !== 6" (click)="loadRequestedDocuments()">
-                {{ text('View requested changes and offers', 'عرض التغييرات والعروض المطلوبة') }}
-              </button>
-              @if (correctionMessage(); as message) {
-                <p>{{ message }}</p>
-              }
-              @if (proposedMerchantOffer(); as offer) {
-                <p>{{ offer.name }} · {{ formatMoney(offer.total) }} {{ offer.currency_code }} ·
-                  {{ offer.billing_cycle === 2 ? text('Yearly', 'سنوي') : text('Monthly', 'شهري') }}</p>
-                <label>
-                  <input type="checkbox" name="acceptOffer" [(ngModel)]="acceptProposedMerchantOffer">
-                  {{ text('I accept this offer', 'أوافق على هذا العرض') }}
-                </label>
-              }
-              @for (document of requestedDocuments(); track document.reference) {
-                <label>{{ document.type }}
-                  @if (document.uploaded_at) {
-                    <span>{{ text('Uploaded', 'تم الرفع') }}</span>
-                  } @else {
-                    <input type="file" accept=".pdf,.jpg,.jpeg,.png" [disabled]="lookupBusy()" (change)="uploadRequestedDocument(document.reference, $event)">
-                  }
-                </label>
-              }
-              <button class="button" type="submit" [disabled]="lookupBusy() || correctionForm.invalid">
-                {{ text('Resubmit', 'أعد إرسال الطلب') }}
-              </button>
-            </form>
-          }
-          <button type="button" class="button" [disabled]="lookupBusy()" (click)="requestCorrection()">
-            {{ text('Send a verification code', 'أرسل رمز تحقق') }}
-          </button>
         }
         @if (ownerSetupIdentity(); as identity) {
-          <app-merchant-owner-setup [applicationReference]="identity.reference" [phone]="identity.phone" [language]="language()" />
+          @defer (on immediate) {
+            <app-merchant-owner-setup [applicationReference]="identity.reference" [phone]="identity.phone" [language]="language()" />
+          } @placeholder {
+            <ng-container *ngTemplateOutlet="sectionLoading" />
+          } @error {
+            <ng-container *ngTemplateOutlet="sectionError" />
+          }
         }
         <div class="status-help">
           @if (!submitted()) {
@@ -629,19 +629,43 @@
       </section>
     }
     @if (view() === 'account' && !customer() && !restoringSession()) {
-      <cj-customer-auth [lang]="language()" [capabilities]="customerAuthCapabilities()" (registered)="acceptCustomerRegistration($event)" />
+      @defer (on immediate) {
+        <cj-customer-auth [lang]="language()" [capabilities]="customerAuthCapabilities()" (registered)="acceptCustomerRegistration($event)" />
+      } @placeholder {
+        <ng-container *ngTemplateOutlet="sectionLoading" />
+      } @error {
+        <ng-container *ngTemplateOutlet="sectionError" />
+      }
     }
     @if (view() === 'account' && customerToken()) {
-      <cj-customer-google-link [lang]="language()" [token]="customerToken()" />
-      <div [hidden]="!customer()">
-        <cj-customer-purchases [lang]="language()" [token]="customerToken()" />
-      </div>
+      @defer (on immediate) {
+        <cj-customer-google-link [lang]="language()" [token]="customerToken()" />
+        <div [hidden]="!customer()">
+          <cj-customer-purchases [lang]="language()" [token]="customerToken()" />
+        </div>
+      } @placeholder {
+        <ng-container *ngTemplateOutlet="sectionLoading" />
+      } @error {
+        <ng-container *ngTemplateOutlet="sectionError" />
+      }
     }
     @if (view() === 'features') {
-      <cj-feature-story [lang]="language()" />
+      @defer (on immediate) {
+        <cj-feature-story [lang]="language()" />
+      } @placeholder {
+        <ng-container *ngTemplateOutlet="pagePreview" />
+      } @error {
+        <ng-container *ngTemplateOutlet="pagePreview; context: { failed: true }" />
+      }
     }
     @if (view() === 'discover') {
-      <cj-discovery [lang]="language()" />
+      @defer (on immediate) {
+        <cj-discovery [lang]="language()" />
+      } @placeholder {
+        <ng-container *ngTemplateOutlet="pagePreview" />
+      } @error {
+        <ng-container *ngTemplateOutlet="pagePreview; context: { failed: true }" />
+      }
     }
   </main>
 }

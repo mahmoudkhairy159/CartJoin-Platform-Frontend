@@ -54,6 +54,12 @@ export interface RequestedMerchantDocument {
   uploaded_at: string | null;
   verified_at: string | null;
 }
+export interface MerchantCorrectionProof {
+  reference: string;
+  phone: string;
+  challenge_id: string;
+  code: string;
+}
 export interface ApplicationPayload {
   business_name: string;
   owner_name: string;
@@ -217,21 +223,20 @@ export class PlatformApi {
     );
   }
 
-  requestedDocuments(identity: { reference: string; phone: string; challenge_id: string; code: string }) {
+  requestedDocuments(identity: MerchantCorrectionProof, locale: 'en' | 'ar') {
     return this.http.post<Envelope<{ verified: boolean; message?: string | null; documents?: RequestedMerchantDocument[]; offer?: ProposedMerchantOffer | null }>>(
-      '/api/platform/v1/merchant-applications/documents/requested', identity,
+      '/api/platform/v1/merchant-applications/documents/requested', identity, { headers: { 'Accept-Language': locale } },
     );
   }
 
-  uploadRequestedDocument(document: string, identity: { reference: string; phone: string; challenge_id: string; code: string }, file: File) {
+  uploadRequestedDocument(document: string, identity: MerchantCorrectionProof, file: File) {
     const body = new FormData();
     for (const [key, value] of Object.entries(identity)) body.set(key, value);
     body.set('file', file);
     return this.http.post<Envelope<RequestedMerchantDocument[]>>('/api/platform/v1/merchant-applications/documents/' + encodeURIComponent(document), body);
   }
 
-  resubmitApplication(payload: {
-    reference: string; phone: string; challenge_id: string; code: string;
+  resubmitApplication(payload: MerchantCorrectionProof & {
     business_name: string; owner_name: string; email: string | null; accept_offer_id?: number;
   }) {
     return this.http.post<Envelope<{ status: number }>>('/api/platform/v1/merchant-applications/resubmit', payload);

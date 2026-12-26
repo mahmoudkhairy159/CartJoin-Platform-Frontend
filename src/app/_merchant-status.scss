@@ -22,6 +22,7 @@
 
   form {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--cj-space-5);
     padding-block: var(--cj-space-8);
     border-block: 1px solid var(--cj-hairline);
@@ -38,9 +39,36 @@
       font-weight: var(--cj-weight-medium);
     }
 
-    input {
+    input:not([type='checkbox']) {
       @include site.field-control;
+    }
+
+    input[dir='ltr'] {
       font-family: var(--cj-font-mono);
+    }
+  }
+
+  app-merchant-correction {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--cj-space-4);
+    margin-block-start: var(--cj-space-5);
+    overflow-wrap: anywhere;
+
+    .button {
+      max-inline-size: 100%;
+      white-space: normal;
+    }
+
+    .offer-consent {
+      display: flex;
+      align-items: center;
+      gap: var(--cj-space-2);
+      min-block-size: var(--cj-size-control-lg);
+    }
+
+    input[type='file'] {
+      padding-block: var(--cj-space-2);
     }
   }
 
@@ -86,7 +114,7 @@
     margin-block-start: var(--cj-space-6);
   }
 
-  &:dir(rtl) input {
+  &:dir(rtl) input[dir='ltr'] {
     text-align: end;
   }
 }

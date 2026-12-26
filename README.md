@@ -111,9 +111,19 @@ A successful store response can contain an empty `data.stores` array. A merchant
 
 ## API and application behavior
 
+The home page loads its opening content immediately. The plan picker loads when its section enters the viewport. Direct links to plans, discovery, guides and feature stories load the relevant section on arrival. The page keeps its localized summary and offers a reload action if a section cannot load. [Deferred view tests](src/app/app-deferred.spec.ts) cover the loading, success and recovery states. Publish the browser directory as one release so that every referenced JavaScript chunk is available.
+
 Published package versions come from `GET /api/platform/v1/plans`. A published annual offer takes priority in its currency. When that currency has only monthly billing, the yearly view shows the cost of twelve monthly payments and keeps the application linked to the published monthly plan. `POST /api/platform/v1/merchant-applications` sends business/owner contact details, requested mode, optional package and a stable request key. Unchanged retries reuse the key; corrected data creates a new key. A receipt means received for review, never automatic merchant access or payment acceptance.
 
-Provisioning and owner handover belong to the protected admin/tenant workflows. Credentials and real provider secrets are absent from this app. Captured packages are marked test examples and no real charge occurs.
+On `/en/status` and `/ar/status`, the application reference and phone are sent in the body of `POST /api/platform/v1/merchant-applications/status`. Phones and six-digit codes accept Western, Arabic-Indic and extended Arabic-Indic digits. The client normalizes them before submission, including when comparing application retries.
+
+For **Changes requested** (7), [MerchantCorrection](src/app/merchant-correction.ts) requests a code from `correction-challenge`. The reference, phone, challenge ID and code accompany `documents/requested`, `documents/{reference}` and `resubmit` under the same API prefix. The applicant must review the requests, upload each outstanding document and explicitly accept any proposed plan before resubmitting. The request language determines which plan name appears.
+
+Editing the code or receiving a new challenge clears the review details and acceptance. Changing applications or leaving the tracker discards the correction form and cancels pending requests. [Correction tests](src/app/merchant-correction.spec.ts) exercise these boundaries with Angular's HTTP test backend.
+
+The owner sign-in link carries the workspace code and the selected `lang` value. A shared Tenant dashboard can use both on first visit. A saved dashboard language takes precedence over the link. A dedicated dashboard keeps its configured workspace.
+
+Successful resubmission returns the existing application to **Submitted** (1). Authorized platform staff provision the store. At **Store created** (5), [owner setup](src/app/merchant-owner-setup.ts) uses a separate phone challenge to set a password and obtain the workspace code. Captured packages are marked test examples and no real charge occurs.
 
 ## Boundaries
 

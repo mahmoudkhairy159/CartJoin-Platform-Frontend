@@ -5,7 +5,7 @@ import { Subscription } from "rxjs";
 import type { Pagination } from '@cartjoin/dashboard-core/pagination';
 import { PlatformApi, PurchaseSummary } from "../platform-api";
 import { PlatformPagination } from '../pagination';
-import { discoveryDestination } from "./discovery";
+import { discoveryDestination } from "./discovery-destination";
 import { formatMoney } from '../money-format';
 
 @Component({
