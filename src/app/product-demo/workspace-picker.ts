@@ -8,9 +8,9 @@ import {
   output,
   signal,
 } from '@angular/core';
-import type { LiveRole } from './live-product';
+import type { LiveRole } from './product-demo-client';
 
-const options = [
+export const workspaces = [
   {
     id: 'tenant',
     en: 'Merchant dashboard',
@@ -55,7 +55,7 @@ export class WorkspacePicker {
   readonly role = input<LiveRole>('tenant');
   readonly lang = input<'en' | 'ar'>('en');
   readonly picked = output<LiveRole>();
-  readonly options = options;
+  readonly options = workspaces;
   readonly listId = 'cj-workspaces-' + ++pickerCount;
   readonly selected = computed(() => this.options.find((o) => o.id === this.role()) ?? this.options[0]);
   readonly expanded = signal(false);

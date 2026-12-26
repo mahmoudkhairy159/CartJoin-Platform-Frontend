@@ -14,7 +14,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { WorkspacePicker } from './workspace-picker';
+import { WorkspacePicker, workspaces } from './workspace-picker';
 import { ScreenActions } from './screen-actions';
 import { recordedTour } from './recorded-tour';
 import { screenImageDimensions, screenImageSources } from '../guides/screen-image-dimensions';
@@ -30,13 +30,6 @@ import {
   type ProductView,
   type Viewport,
 } from './product-demo-client';
-export type { LiveRole } from './product-demo-client';
-
-const workspaces = [
-  { id: 'tenant', en: 'Merchant dashboard', ar: 'لوحة التاجر' },
-  { id: 'user', en: 'Customer storefront', ar: 'واجهة المتجر' },
-  { id: 'vendor', en: 'Seller portal', ar: 'بوابة البائع' },
-] as const;
 
 async function decodeFrame(frame: Frame) {
   const decoded = new Image();
@@ -58,7 +51,6 @@ export class LiveProduct implements OnDestroy {
     return view && productViews[view].role === this.role() ? productViews[view] : undefined;
   });
   readonly showSwitcher = input(true);
-  readonly workspaces = workspaces;
   readonly current = computed(() => workspaces.find((item) => item.id === this.role()) ?? workspaces[0]);
   readonly frame = signal<Frame | null>(null);
   readonly busy = signal(true);
@@ -99,7 +91,6 @@ export class LiveProduct implements OnDestroy {
   readonly selectMenu = computed(() => this.frame()?.selectMenu);
   readonly visibleRows = computed(() => Math.min(5, Math.max(2, this.selectMenu()?.items.length ?? 0)));
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
-  private readonly requestedView = signal<{ role: LiveRole; view: ProductView } | null>(null);
   private session: string | null = null;
   private revision = 0;
   private opening?: AbortController;
@@ -111,17 +102,6 @@ export class LiveProduct implements OnDestroy {
   private sendingInput: Promise<void> | null = null;
 
   constructor() {
-    effect(() => {
-      const request = this.requestedView();
-      if (!request) return;
-      if (request.role !== this.role()) {
-        this.requestedView.set(null);
-        return;
-      }
-      if (!this.ready()) return;
-      this.requestedView.set(null);
-      void this.send({ type: 'view', view: request.view });
-    });
     afterRenderEffect(() => {
       if (!this.selectMenu() || !this.ready()) return;
       const container = this.host.nativeElement;
@@ -205,14 +185,6 @@ export class LiveProduct implements OnDestroy {
   }
   retry() {
     this.attempts.update((n) => n + 1);
-  }
-  openView(view: ProductView) {
-    this.host.nativeElement.scrollIntoView({
-      block: 'nearest',
-      behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
-    });
-    this.requestedView.set({ role: this.role(), view });
-    if (this.error()) this.retry();
   }
   private clearWheel() {
     clearTimeout(this.wheelTimer);

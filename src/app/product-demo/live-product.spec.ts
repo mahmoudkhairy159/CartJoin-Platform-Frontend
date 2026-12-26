@@ -30,6 +30,21 @@ describe('Guest tour input', () => {
     vi.unstubAllGlobals();
   });
 
+  it('uses the same localized workspace name in the picker and the fixed feature view', async () => {
+    fixture.componentRef.setInput('lang', 'ar');
+    fixture.componentRef.setInput('role', 'vendor');
+    fixture.componentRef.setInput('startView', 'settlements');
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(viewer.ready()).toBe(true));
+    const root = fixture.nativeElement as HTMLElement;
+    const name = root.querySelector('cj-workspace-picker .name')?.textContent;
+    expect(name).toBe('بوابة البائع');
+    fixture.componentRef.setInput('showSwitcher', false);
+    fixture.detectChanges();
+    expect(root.querySelector('.role-label')?.textContent).toBe(name);
+    expect(root.querySelector('cj-workspace-picker')).toBeNull();
+  });
+
   it('shows the composer only for a remote text field, including an unnamed field', async () => {
     const action = vi.spyOn(guestDemo, 'action');
     const composer = () => fixture.nativeElement.querySelector('.field-composer');
