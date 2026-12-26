@@ -119,6 +119,8 @@ For **Changes requested** (7), [MerchantCorrection](src/app/merchant-correction.
 
 Editing the code or receiving a new challenge clears the review details and acceptance. Changing applications or leaving the tracker discards the correction form and cancels pending requests. [Correction tests](src/app/merchant-correction.spec.ts) exercise these boundaries with Angular's HTTP test backend.
 
+The owner sign-in link carries the workspace code and the selected `lang` value. A shared Tenant dashboard can use both on first visit. A saved dashboard language takes precedence over the link. A dedicated dashboard keeps its configured workspace.
+
 Successful resubmission returns the existing application to **Submitted** (1). Authorized platform staff provision the store. At **Store created** (5), [owner setup](src/app/merchant-owner-setup.ts) uses a separate phone challenge to set a password and obtain the workspace code. Captured packages are marked test examples and no real charge occurs.
 
 ## Boundaries
