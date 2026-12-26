@@ -1,6 +1,36 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { prepareGuest, targets } = require('./guest-fixtures.cjs');
+const { copyFile, mkdir, mkdtemp, rm, writeFile } = require('node:fs/promises');
+const { tmpdir } = require('node:os');
+const path = require('node:path');
+
+test('the demo skips an unbuilt checkout when a sibling storefront build is available', async (t) => {
+  for (const key of ['PRODUCT_DEMO_USER_BUNDLE', 'PRODUCT_DEMO_USER_ORIGIN']) {
+    const previous = process.env[key];
+    delete process.env[key];
+    if (previous !== undefined) t.after(() => { process.env[key] = previous; });
+  }
+  const workspace = await mkdtemp(path.join(tmpdir(), 'cartjoin-demo-'));
+  t.after(() => rm(workspace, { recursive: true, force: true }));
+  const script = path.join(workspace, 'platform/scripts/product-demo/bundles.cjs');
+  await mkdir(path.dirname(script), { recursive: true });
+  await copyFile(require.resolve('./bundles.cjs'), script);
+  for (const name of ['CartJoin-Customer-Frontend', 'CartJoin-Storefront-Frontend']) {
+    const repo = path.join(workspace, name);
+    await mkdir(repo);
+    await writeFile(path.join(repo, 'angular.json'), JSON.stringify({ projects: { shop: {} } }));
+  }
+  const built = path.join(workspace, 'CartJoin-Storefront-Frontend/dist/shop/browser');
+  await mkdir(built, { recursive: true });
+  await writeFile(path.join(built, 'index.html'), 'storefront fixture');
+  const { serveBundle } = require(script);
+  const response = await serveBundle({
+    request: () => ({ method: () => 'GET', resourceType: () => 'document' }),
+    fulfill: result => result,
+  }, 'user', new URL(targets.user));
+  assert.equal(response.body.toString(), 'storefront fixture');
+});
 
 async function fixtureRouter(role) {
   let handler;

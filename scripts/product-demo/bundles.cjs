@@ -60,13 +60,15 @@ async function bundleRoot(role) {
       try {
         const config = JSON.parse(await readFile(path.join(repo, 'angular.json'), 'utf8'));
         const [project] = Object.keys(config.projects);
-        dir = path.join(repo, 'dist', project, 'browser');
+        const build = path.join(repo, 'dist', project, 'browser');
+        if (!(await stat(path.join(build, 'index.html'))).isFile()) continue;
+        dir = build;
         break;
       } catch (error) {
         if (error.code !== 'ENOENT') throw error;
       }
     }
-    if (!dir) throw new Error('Missing Angular workspace for ' + role);
+    if (!dir) throw new Error('Missing Angular build for ' + role);
   }
   const root = await realpath(dir);
   roots.set(role, root);
