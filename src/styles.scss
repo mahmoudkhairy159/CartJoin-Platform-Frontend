@@ -402,9 +402,6 @@ main:focus {
   align-items: center;
   gap: var(--cj-space-1);
   margin-inline-start: auto;
-  > a:not(.button) {
-    display: none;
-  }
 }
 .icon-button {
   display: inline-grid;
@@ -436,6 +433,20 @@ main:focus {
   display: inline-flex;
   gap: var(--cj-space-2);
 }
+@media (width < 380px) {
+  .site-header .wordmark {
+    min-inline-size: var(--cj-size-touch);
+    gap: 0;
+    font-size: 0;
+  }
+}
+@include site.cj-down(lg) {
+  @media (prefers-reduced-motion: no-preference) {
+    .site-nav.open {
+      animation: site-enter var(--cj-duration-base) var(--cj-ease-out) both;
+    }
+  }
+}
 @include site.cj-down(sm) {
   .header-theme { display: none; }
   .site-header { column-gap: var(--cj-space-2); }
@@ -453,18 +464,6 @@ main:focus {
     gap: var(--cj-space-6);
     padding: 0;
     border: 0;
-  }
-  .header-actions > a:not(.button) {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: var(--cj-size-touch);
-    padding-inline: var(--cj-space-2);
-    color: var(--cj-text);
-    font-size: var(--cj-text-md);
-    font-weight: var(--cj-weight-medium);
-    &:hover {
-      color: var(--cj-ink);
-    }
   }
   .menu-toggle {
     display: none;

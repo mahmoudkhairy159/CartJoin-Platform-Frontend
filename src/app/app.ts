@@ -15,7 +15,7 @@ import { MerchantOwnerSetup } from './merchant-owner-setup';
 import { PlanPicker } from './pricing/plan-picker';
 import { Workspace } from './guides/workspace';
 
-import { effect, Component, computed, DestroyRef, signal, inject, HostListener } from '@angular/core';
+import { afterNextRender, effect, Component, computed, DestroyRef, signal, inject, Injector, HostListener } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { FormsModule } from '@angular/forms';
 import { DatePipe, NgTemplateOutlet } from '@angular/common';
@@ -86,6 +86,22 @@ export class App {
     },
   ];
   readonly menuOpen = signal(false);
+  private readonly injector = inject(Injector);
+
+  toggleMenu(nav: HTMLElement): void {
+    this.menuOpen.update((open) => !open);
+    if (this.menuOpen()) {
+      afterNextRender(() => {
+        if (this.menuOpen()) nav.querySelector('a')?.focus({ preventScroll: true });
+      }, { injector: this.injector });
+    }
+  }
+
+  dismissMenu(toggle: HTMLButtonElement): void {
+    if (!this.menuOpen()) return;
+    this.menuOpen.set(false);
+    toggle.focus();
+  }
   private readonly themeKey = 'cartjoin.platform.theme';
   readonly darkTheme = signal(App.initialDarkTheme(document.documentElement.dataset['theme']));
   private static initialDarkTheme(stored: string | undefined): boolean {
@@ -507,6 +523,7 @@ export class App {
     }
   }
   private setView(view: Page): void {
+    this.menuOpen.set(false);
     if (this.view() === 'status' && view !== 'status') {
       this.clearLookup();
       this.reference = '';
@@ -743,13 +760,16 @@ export class App {
     this.loadRouteData(this.planPagination()?.current_page);
   }
   navigate(view: Page): void {
-    this.menuOpen.set(false);
     this.setView(view);
     history.pushState({}, '', this.path(view));
     if (view === 'join') this.updateChoice(this.mode, this.selectedPlan);
     this.updateMetadata();
     this.loadRouteData();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const reduce = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
+    afterNextRender(() => {
+      document.getElementById('main')?.focus({ preventScroll: true });
+    }, { injector: this.injector });
   }
   openMode(mode: 1 | 2): void {
     this.updateChoice(mode, null);

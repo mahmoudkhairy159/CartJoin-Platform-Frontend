@@ -1,9 +1,10 @@
 <a class="skip" href="#main" (click)="$event.preventDefault(); focusMain()">{{ text('Skip to content', 'انتقل إلى المحتوى') }}</a>
-<header class="site-header">
+<header class="site-header" (keydown.escape)="dismissMenu(menuToggle)">
   <a class="wordmark" [href]="path('home')" (click)="$event.preventDefault(); navigate('home')"
     ><img appImage appImagePriority width="32" height="32" src="/cartjoin-mark.svg" alt="" />CartJoin</a
   >
   <nav
+    #primaryNav
     id="primary-nav"
     class="site-nav"
     [class.open]="menuOpen()"
@@ -56,11 +57,12 @@
       text('Open a store', 'افتح متجرك')
     }}</a>
     <button
+      #menuToggle
       class="icon-button menu-toggle"
       type="button"
       aria-controls="primary-nav"
       [attr.aria-expanded]="menuOpen()"
-      (click)="menuOpen.set(!menuOpen())"
+      (click)="toggleMenu(primaryNav)"
     >
       <i [class]="menuOpen() ? 'ri-close-line' : 'ri-menu-line'" aria-hidden="true"></i>{{ text('Menu', 'القائمة') }}
     </button>

@@ -53,6 +53,32 @@ describe('Public page loading', () => {
     return { fixture, app: fixture.componentInstance, root: fixture.nativeElement as HTMLElement };
   }
 
+  it('dismisses an open menu with Escape and returns focus to its toggle', async () => {
+    const { fixture, root } = open('/ar');
+    const toggle = root.querySelector<HTMLButtonElement>('.menu-toggle')!;
+    toggle.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    const first = root.querySelector<HTMLAnchorElement>('#primary-nav a')!;
+    expect(document.activeElement).toBe(first);
+    first.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    fixture.detectChanges();
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(document.activeElement).toBe(toggle);
+  });
+
+  it.each([true, false])('respects reduced motion (%s) on page changes', async (reduce) => {
+    vi.stubGlobal('matchMedia', (query: string) => ({
+      matches: reduce && query === '(prefers-reduced-motion: reduce)',
+    }));
+    const { app, fixture, root } = open('/en');
+    app.navigate('plans');
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(window.scrollTo).toHaveBeenCalledWith({ top: 0, behavior: reduce ? 'instant' : 'smooth' });
+    expect(document.activeElement).toBe(root.querySelector('#main'));
+  });
+
   it('keeps the hero interactive and the inline plans separate from the standalone pricing page', async () => {
     const { fixture, app, root } = open('/en');
     expect(root.querySelector('.cover cj-store-preview')).not.toBeNull();
