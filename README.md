@@ -107,6 +107,8 @@ Use the supplied site block in place of the existing **port 8907 block only**. K
 | Other `/docs/*` paths, including `/docs/_next/*` and legacy media | Next.js docs on 3100 with the full path |
 | Localized pages, tour media and app assets | Caddy serves the generated files and returns 404 for unknown paths |
 
+The [Platform Caddy configuration](scripts/deploy/platform.Caddyfile) compresses static text and marks only existing, fingerprinted Angular scripts, styles and WOFF2 fonts immutable for one year. HTML, guide screenshots and clips keep stable URLs and remain eligible for revalidation. To verify locally after a build, run `node --test scripts/deploy/platform-static.test.cjs` with Caddy on PATH or set `CADDY_BIN` to its executable. The test uses a separate loopback listener and local stand-ins for all three upstreams.
+
 Open `/docs/en`, `/docs/ar/`, a legacy article such as `/docs/en/start` and the shopper demo through the public site. Confirm the basket opens in a fresh browser. A range request for `/tour-media/en/f-user-cart.mp4` should return HTTP 206, and its matching `.vtt` should return `text/vtt`. Roll back a release by restoring the previous site block, static root and matching renderer revision, then reloading Caddy and restarting the renderer.
 
 The public tour library lives at `/docs/en#guides` and `/docs/ar#guides`. Its English and Arabic clip captions are built from the same steps as the interactive guides. After changing source captures or steps, regenerate videos with `python scripts/render-tour-clips.py` (Pillow and FFmpeg required for regeneration).
@@ -148,7 +150,11 @@ The English and Arabic homepages show a sample watch listing, a paid order and t
 
 في [الكتالوج التجريبي](https://platform.cartjoin.com/docs/ar#catalog)، ابحث بالاسم أو رمز المنتج، وبدّل بين الصور والقائمة، وافتح المنتج لمراجعة سعره ومخزونه. اختر **التالي · واجهة المتجر** لتجربة السلة. تتيح [صفحة المزايا](https://platform.cartjoin.com/ar/features) تجربة التسوّق ومراجعة الطلبات ومستحقات البائع. تعرض السلة الأسعار قبل العروض، وتبقى محتوياتها في المعاينة فقط. اختر **افتح العرض المباشر** لبدء جلسة تجريبية منفصلة واستخدام الواجهة الكاملة.
 
-The plan picker loads when its section enters the viewport. Direct links to plans, discovery, guides and feature stories load the relevant section on arrival. The page keeps its localized summary and offers a reload action if a section cannot load. [Deferred view tests](src/app/app-deferred.spec.ts) cover the preview, loading, success and recovery states. Publish the browser directory as one release so that every referenced JavaScript chunk is available.
+The home page loads the shop photo and prices as their sections enter the viewport. A direct application without a selected offer requests plans at step two. Opening a plan link still checks the selection immediately. Customer sign-in works before the registration and recovery forms load. The seller application loads on first expansion and keeps its draft while collapsed.
+
+The guide library loads the full feature index for directory searches and screen details. Starting a tour video requests its clip and captions. The live demo uses the first saved screen for loading and offline fallback. Keep capture paths in [the bilingual image map](src/app/guides/tour-images.json) and sizes in [the dimensions map](src/app/guides/screen-image-dimensions.json) synchronized when replacing images. Run `bun run test:tour` to verify responsive assets and both catalog imports.
+
+[Deferred view tests](src/app/app-deferred.spec.ts) cover page loading and recovery. The initial bundle budget warns at 385 kB and fails at 410 kB. Publish the browser directory as one release so that every referenced JavaScript chunk is available.
 
 Published package versions come from `GET /api/platform/v1/plans`. A published annual offer takes priority in its currency. When that currency has only monthly billing, the yearly view shows the cost of twelve monthly payments and keeps the application linked to the published monthly plan. `POST /api/platform/v1/merchant-applications` sends business/owner contact details, requested mode, optional package and a stable request key. Unchanged retries reuse the key; corrected data creates a new key. A receipt means received for review, never automatic merchant access or payment acceptance.
 
