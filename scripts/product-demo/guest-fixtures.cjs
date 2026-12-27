@@ -1411,6 +1411,12 @@ function apiAnswer(role, lang, request, url, schemas, quantities, m, catalog, sh
     return ok(widget(k, values, period, m));
   }
   if (role === 'user') {
+    const history = /^invoices\/(\d+)\/orders\/(\d+)\/change-requests$/.exec(resource);
+    if (history) {
+      const invoice = m.invoices.find((row) => row.id === Number(history[1]));
+      if (!invoice?.orders.some((order) => order.id === Number(history[2]))) return absent();
+      return ok({ ...pageOf([], query.get('page'), 15), eligible_items: [] });
+    }
     if (method === 'GET' && resource.startsWith('cms/')) {
       const requested = request.headers?.()['accept-language'];
       const locale = requested === 'ar' || requested === 'en' ? requested : lang;

@@ -20,6 +20,8 @@ The service listens on loopback port 4315. Proxy `/product-demo` to it without s
 
 With Chromium and the tenant dashboard build available, run `bun run test:tour` to check the catalog’s shared action styling and import link in English and Arabic.
 
+The sample storefront invoice includes a read-only order change history with no eligible items. Only orders belonging to the requested invoice can open that history. Run `node --test scripts/product-demo/guest-fixtures.test.cjs` to check the sample API responses and rejected writes.
+
 The renderer looks for `CartJoin-Tenant-Dashboard-Frontend`, `CartJoin-Vendor-Dashboard-Frontend` and `CartJoin-Customer-Frontend` first. It also recognizes the GitHub clone name `CartJoin-Storefront-Frontend` and the earlier `Angular-Multitenancy-Ecommerce-*` directories. If you keep multiple copies, choose the intended build using the bundle settings above.
 
 ## Visitor requests

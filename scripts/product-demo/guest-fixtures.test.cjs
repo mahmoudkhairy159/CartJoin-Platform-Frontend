@@ -189,6 +189,21 @@ test('the shopper confirmation reads a paid invoice for the sample order', async
   assert.equal((await route(api + 'invoices/999/payment-action')).status, 422);
 });
 
+test('the invoice tour shows an empty change history for the matching sample order only', async () => {
+  const route = await fixtureRouter('user');
+  const url = (invoice, order) =>
+    targets.user + '/api/user/v1/invoices/' + invoice + '/orders/' + order + '/change-requests?page=1';
+  const response = await route(url(42, 42));
+  assert.equal(response.status, 200);
+  const page = JSON.parse(response.body).data;
+  assert.deepEqual(page.items, []);
+  assert.deepEqual(page.eligible_items, []);
+  assert.equal(page.pagination.total, 0);
+  assert.equal((await route(url(42, 43))).status, 404);
+  assert.equal((await route(url(999, 42))).status, 404);
+  assert.equal((await route(url(42, 42), 'fetch', { method: 'POST' })).status, 422);
+});
+
 test('foreign documents, scripts, media, other guards and unrelated endpoints stay blocked', async () => {
   const route = await fixtureRouter('tenant');
   const host = 'https://outside.example';
