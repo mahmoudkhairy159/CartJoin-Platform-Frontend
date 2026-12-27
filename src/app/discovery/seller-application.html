@@ -1,69 +1,66 @@
-<details class="seller-application" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'">
-  <summary>{{ t('Sell on CartJoin', 'البيع على كارت جوين') }}</summary>
-  @if (step() === 'submitted') {
-    <p role="status">{{ t('Email verified. Your application is awaiting review.', 'تم تأكيد البريد. طلبك بانتظار المراجعة.') }}</p>
-  } @else {
-    <form [formGroup]="step() === 'application' ? application : verification"
-          (ngSubmit)="step() === 'application' ? send() : verify()" [attr.aria-busy]="busy()">
-      <fieldset [disabled]="busy()">
-        @if (step() === 'application') {
-          <legend>{{ t('Seller information', 'بيانات البائع') }}</legend>
-          <label class="field">{{ t('Email', 'البريد الإلكتروني') }}
-            <input name="email" formControlName="email" dir="ltr" autocomplete="email" type="email" maxlength="254" required />
-          </label>
-          <label class="field">{{ t('Phone with country code', 'رقم الهاتف مع رمز الدولة') }}
-            <input name="phone" formControlName="phone" dir="ltr" type="tel" autocomplete="tel" placeholder="+201234567890" maxlength="16" required />
-          </label>
-          <label class="field">{{ t('Owner name', 'اسم المالك') }}
-            <input name="owner_name" formControlName="owner_name" autocomplete="name" required minlength="2" maxlength="120" />
-          </label>
-          <label class="field">{{ t('Seller name in English', 'اسم البائع بالإنجليزية') }}
-            <input name="name_en" formControlName="name_en" dir="ltr" required minlength="2" maxlength="160" />
-          </label>
-          <label class="field">{{ t('Seller name in Arabic', 'اسم البائع بالعربية') }}
-            <input name="name_ar" formControlName="name_ar" dir="rtl" required minlength="2" maxlength="160" />
-          </label>
-        } @else {
-          <legend>{{ t('Verify your email', 'تأكيد البريد الإلكتروني') }}</legend>
-          <p class="field-hint">{{ t('Check your inbox for a code. It expires in 30 minutes.', 'تحقق من بريدك. تنتهي صلاحية الرمز بعد 30 دقيقة.') }}</p>
-          <label class="field">{{ t('Code from your email', 'الرمز المرسل بالبريد') }}
-            <input name="code" formControlName="code" autocomplete="one-time-code" dir="ltr" required minlength="48" maxlength="48" />
-          </label>
-          <label class="field">{{ t('Password', 'كلمة المرور') }}
-            <input name="password" formControlName="password" type="password" autocomplete="new-password" aria-describedby="seller-password-hint" required />
-            <span class="field-hint" id="seller-password-hint">{{ t('Use 12–72 characters with uppercase and lowercase letters, a number and a symbol.', 'استخدم من 12 إلى 72 حرفًا مع أحرف كبيرة وصغيرة ورقم ورمز.') }}</span>
-          </label>
-          <label class="field">{{ t('Confirm password', 'تأكيد كلمة المرور') }}
-            <input name="password_confirmation" formControlName="password_confirmation" type="password" autocomplete="new-password" required />
-          </label>
-        }
-        @if (issue()) {
-          <p role="alert" class="field-error">
-            @switch (issue()) {
-              @case ('email') { {{ t('Enter a valid email address.', 'أدخل بريدًا إلكترونيًا صالحًا.') }} }
-              @case ('phone') { {{ t('Include the country code. Start with + and enter 10 to 15 digits.', 'أدخل رمز الدولة بدءًا بعلامة + ثم من 10 إلى 15 رقمًا.') }} }
-              @case ('name') { {{ t('Use at least two characters for each name.', 'أدخل حرفين على الأقل لكل اسم.') }} }
-              @case ('password') { {{ t('Check the password requirements above.', 'راجع متطلبات كلمة المرور أعلاه.') }} }
-              @case ('confirmation') { {{ t('The passwords must match.', 'يجب أن تتطابق كلمتا المرور.') }} }
-              @case ('code') { {{ t('Enter the latest 48-character code or request a new one.', 'أدخل آخر رمز مكوّن من 48 حرفًا أو اطلب رمزًا جديدًا.') }} }
-              @case ('limit') { {{ t('Too many attempts. Wait a few minutes and try again.', 'محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة.') }} }
-              @default { {{ t('Could not send your request. Try again.', 'تعذر إرسال طلبك. أعد المحاولة.') }} }
-            }
-          </p>
-        }
-        <div class="actions">
-          <button class="button" type="submit" [disabled]="busy() || (step() === 'application' && seconds() > 0)">
-            {{ step() === 'application' ? t('Email verification code', 'إرسال الرمز') : t('Verify and submit', 'تأكيد وإرسال') }}
-          </button>
-          @if (step() === 'verification') {
-            <button type="button" class="line-link" data-resend [disabled]="busy() || seconds() > 0" (click)="send()">{{ t('Request a new code', 'طلب رمز جديد') }}</button>
-            <button type="button" class="line-link" data-edit [disabled]="busy()" (click)="edit()">{{ t('Edit details', 'تعديل البيانات') }}</button>
+@if (step() === 'submitted') {
+  <p role="status">{{ t('Email verified. Your application is awaiting review.', 'تم تأكيد البريد. طلبك بانتظار المراجعة.') }}</p>
+} @else {
+  <form [formGroup]="step() === 'application' ? application : verification"
+        (ngSubmit)="step() === 'application' ? send() : verify()" [attr.aria-busy]="busy()">
+    <fieldset [disabled]="busy()">
+      @if (step() === 'application') {
+        <legend>{{ t('Seller information', 'بيانات البائع') }}</legend>
+        <label class="field">{{ t('Email', 'البريد الإلكتروني') }}
+          <input name="email" formControlName="email" dir="ltr" autocomplete="email" type="email" maxlength="254" required />
+        </label>
+        <label class="field">{{ t('Phone with country code', 'رقم الهاتف مع رمز الدولة') }}
+          <input name="phone" formControlName="phone" dir="ltr" type="tel" autocomplete="tel" placeholder="+201234567890" maxlength="16" required />
+        </label>
+        <label class="field">{{ t('Owner name', 'اسم المالك') }}
+          <input name="owner_name" formControlName="owner_name" autocomplete="name" required minlength="2" maxlength="120" />
+        </label>
+        <label class="field">{{ t('Seller name in English', 'اسم البائع بالإنجليزية') }}
+          <input name="name_en" formControlName="name_en" dir="ltr" required minlength="2" maxlength="160" />
+        </label>
+        <label class="field">{{ t('Seller name in Arabic', 'اسم البائع بالعربية') }}
+          <input name="name_ar" formControlName="name_ar" dir="rtl" required minlength="2" maxlength="160" />
+        </label>
+      } @else {
+        <legend>{{ t('Verify your email', 'تأكيد البريد الإلكتروني') }}</legend>
+        <p class="field-hint">{{ t('Check your inbox for a code. It expires in 30 minutes.', 'تحقق من بريدك. تنتهي صلاحية الرمز بعد 30 دقيقة.') }}</p>
+        <label class="field">{{ t('Code from your email', 'الرمز المرسل بالبريد') }}
+          <input name="code" formControlName="code" autocomplete="one-time-code" dir="ltr" required minlength="48" maxlength="48" />
+        </label>
+        <label class="field">{{ t('Password', 'كلمة المرور') }}
+          <input name="password" formControlName="password" type="password" autocomplete="new-password" aria-describedby="seller-password-hint" required />
+          <span class="field-hint" id="seller-password-hint">{{ t('Use 12–72 characters with uppercase and lowercase letters, a number and a symbol.', 'استخدم من 12 إلى 72 حرفًا مع أحرف كبيرة وصغيرة ورقم ورمز.') }}</span>
+        </label>
+        <label class="field">{{ t('Confirm password', 'تأكيد كلمة المرور') }}
+          <input name="password_confirmation" formControlName="password_confirmation" type="password" autocomplete="new-password" required />
+        </label>
+      }
+      @if (issue()) {
+        <p role="alert" class="field-error">
+          @switch (issue()) {
+            @case ('email') { {{ t('Enter a valid email address.', 'أدخل بريدًا إلكترونيًا صالحًا.') }} }
+            @case ('phone') { {{ t('Include the country code. Start with + and enter 10 to 15 digits.', 'أدخل رمز الدولة بدءًا بعلامة + ثم من 10 إلى 15 رقمًا.') }} }
+            @case ('name') { {{ t('Use at least two characters for each name.', 'أدخل حرفين على الأقل لكل اسم.') }} }
+            @case ('password') { {{ t('Check the password requirements above.', 'راجع متطلبات كلمة المرور أعلاه.') }} }
+            @case ('confirmation') { {{ t('The passwords must match.', 'يجب أن تتطابق كلمتا المرور.') }} }
+            @case ('code') { {{ t('Enter the latest 48-character code or request a new one.', 'أدخل آخر رمز مكوّن من 48 حرفًا أو اطلب رمزًا جديدًا.') }} }
+            @case ('limit') { {{ t('Too many attempts. Wait a few minutes and try again.', 'محاولات كثيرة. انتظر بضع دقائق ثم أعد المحاولة.') }} }
+            @default { {{ t('Could not send your request. Try again.', 'تعذر إرسال طلبك. أعد المحاولة.') }} }
           }
-        </div>
-        @if (seconds() > 0) {
-          <p class="field-hint">{{ t('Request another code in', 'يمكنك طلب رمز جديد بعد') }} {{ seconds() }} {{ t('seconds', 'ثانية') }}</p>
+        </p>
+      }
+      <div class="actions">
+        <button class="button" type="submit" [disabled]="busy() || (step() === 'application' && seconds() > 0)">
+          {{ step() === 'application' ? t('Email verification code', 'إرسال الرمز') : t('Verify and submit', 'تأكيد وإرسال') }}
+        </button>
+        @if (step() === 'verification') {
+          <button type="button" class="line-link" data-resend [disabled]="busy() || seconds() > 0" (click)="send()">{{ t('Request a new code', 'طلب رمز جديد') }}</button>
+          <button type="button" class="line-link" data-edit [disabled]="busy()" (click)="edit()">{{ t('Edit details', 'تعديل البيانات') }}</button>
         }
-      </fieldset>
-    </form>
-  }
-</details>
+      </div>
+      @if (seconds() > 0) {
+        <p class="field-hint">{{ t('Request another code in', 'يمكنك طلب رمز جديد بعد') }} {{ seconds() }} {{ t('seconds', 'ثانية') }}</p>
+      }
+    </fieldset>
+  </form>
+}

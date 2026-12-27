@@ -1,10 +1,10 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockBehavior, DeferBlockState, TestBed } from '@angular/core/testing';
 import { of, Subject, throwError } from 'rxjs';
 import { Discovery } from './discovery';
 import { PlatformApi } from '../platform-api';
 
 describe('Seller application', () => {
-  function start(lang: 'en' | 'ar' = 'en') {
+  async function start(lang: 'en' | 'ar' = 'en') {
     const api = {
       discoverStores: vi.fn(() => of({ items: [], pagination: { next_cursor: null } })),
       applyAsSeller: vi.fn(() => of<void>(undefined)),
@@ -13,10 +13,16 @@ describe('Seller application', () => {
     TestBed.configureTestingModule({ providers: [{ provide: PlatformApi, useValue: api }] });
     const fixture = TestBed.createComponent(Discovery);
     fixture.componentRef.setInput('lang', lang);
-    fixture.detectChanges();
+    await fixture.whenStable();
     const root = fixture.nativeElement as HTMLElement;
     const container = root.querySelector<HTMLDetailsElement>('.seller-application')!;
-    container.open = true;
+    expect(container.querySelector('cj-seller-application, form')).toBeNull();
+    const toggle = async (open: boolean) => {
+      container.open = open;
+      container.dispatchEvent(new Event('toggle'));
+      await fixture.whenStable();
+    };
+    await toggle(true);
     const field = (name: string) => container.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
     const fill = (name: string, value: string) => {
       const input = field(name);
@@ -37,13 +43,42 @@ describe('Seller application', () => {
     fill('name_en', 'Notebooks');
     fill('name_ar', 'دفاتر');
     fill('owner_name', 'Shop Owner');
-    return { fixture, api, container, field, fill, submit, credentials };
+    return { fixture, api, container, field, fill, submit, credentials, toggle };
   }
 
   afterEach(() => vi.useRealTimers());
 
-  it('validates phone and names and sends a single request while pending', () => {
-    const { api, fill, submit, container } = start();
+  it('loads only when opened, then preserves the draft and the first directory request', async () => {
+    const { api, field, toggle } = await start();
+    const email = field('email');
+    await toggle(false);
+    await toggle(true);
+    expect(field('email')).toBe(email);
+    expect(email.value).toBe('seller@example.test');
+    expect(api.discoverStores).toHaveBeenCalledTimes(1);
+    expect(api.applyAsSeller).not.toHaveBeenCalled();
+  });
+
+  it('keeps the directory available if the Arabic seller form fails to load', async () => {
+    TestBed.configureTestingModule({
+      deferBlockBehavior: DeferBlockBehavior.Manual,
+      providers: [{ provide: PlatformApi, useValue: {
+        discoverStores: () => of({ items: [], pagination: { next_cursor: null } }),
+      } }],
+    });
+    const fixture = TestBed.createComponent(Discovery);
+    fixture.componentRef.setInput('lang', 'ar');
+    await fixture.whenStable();
+    const [form] = await fixture.getDeferBlocks();
+    await form.render(DeferBlockState.Error);
+    const root: HTMLElement = fixture.nativeElement;
+    expect(root.querySelector('.seller-application [role=alert]')?.textContent).toContain('تعذّر تحميل طلب البيع');
+    expect(root.querySelector('.seller-application button')?.textContent).toContain('إعادة تحميل الصفحة');
+    expect(root.querySelector('.directory-search input')).not.toBeNull();
+  });
+
+  it('validates phone and names and sends a single request while pending', async () => {
+    const { api, fill, submit, container } = await start();
     fill('phone', '123');
     submit();
     expect(api.applyAsSeller).not.toHaveBeenCalled();
@@ -61,8 +96,8 @@ describe('Seller application', () => {
     pending.complete();
   });
 
-  it('explains password requirements and confirmation before verifying and handles a rejected code', () => {
-    const { api, fill, submit, container, credentials } = start();
+  it('explains password requirements and confirmation before verifying and handles a rejected code', async () => {
+    const { api, fill, submit, container, credentials } = await start();
     submit();
     credentials();
     fill('password', 'alllowercase123');
@@ -86,9 +121,9 @@ describe('Seller application', () => {
     expect(container.querySelector('[name=password]')).toBeNull();
   });
 
-  it('keeps only the application details across retries and enforces the resend interval in Arabic', () => {
+  it('keeps only the application details across retries and enforces the resend interval in Arabic', async () => {
+    const { fixture, api, field, container, submit, credentials } = await start('ar');
     vi.useFakeTimers();
-    const { fixture, api, field, container, submit, credentials } = start('ar');
     submit();
     credentials();
     const resend = container.querySelector<HTMLButtonElement>('[data-resend]')!;

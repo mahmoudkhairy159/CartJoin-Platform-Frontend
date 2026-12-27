@@ -183,7 +183,7 @@
           <img appImage appImagePlaceholder appImageFallback="/cartjoin-mark.svg"
             [src]="sampleImage()"
             [appImageSources]="sampleSources()"
-            appImageSizes="(min-width: 900px) 360px, 100vw"
+            appImageSizes="(min-width: 768px) clamp(250px, 35vw - 39px, 432px), calc(100vw - 32px)"
             width="1440"
             height="900"
             alt=""
@@ -214,4 +214,17 @@
   </div>
 </section>
 
-<cj-seller-application [lang]="lang()" />
+<details #sellerPanel class="seller-application" [attr.dir]="lang() === 'ar' ? 'rtl' : 'ltr'"
+  (toggle)="sellerOpen.set(sellerPanel.open)">
+  <summary>{{ t('Sell on CartJoin', 'البيع على كارت جوين') }}</summary>
+  @defer (when sellerOpen()) {
+    <cj-seller-application [lang]="lang()" />
+  } @loading (after 100ms) {
+    <cj-skeleton kind="form" [label]="t('Loading seller application…', 'جارٍ تحميل طلب البيع…')" />
+  } @error {
+    <p role="alert">{{ t('The seller application couldn’t load.', 'تعذّر تحميل طلب البيع.') }}</p>
+    <button class="button secondary" type="button" (click)="reloadPage()">
+      {{ t('Reload page', 'إعادة تحميل الصفحة') }}
+    </button>
+  }
+</details>

@@ -54,6 +54,7 @@ function emptyFeed<T>(): Feed<T> {
 })
 export class Discovery implements OnInit {
   readonly lang = input<"en" | "ar">("en");
+  readonly sellerOpen = signal(false);
   readonly sampleImage = computed(() => '/tour-screens/user-shop-native-' + this.lang() + '.webp');
   readonly sampleSources = computed(() => screenImageSources(this.sampleImage(), 1440));
   private readonly api = inject(PlatformApi);
@@ -142,6 +143,9 @@ export class Discovery implements OnInit {
 
   search(value: string): void {
     this.queryInput.next(value);
+  }
+  reloadPage(): void {
+    this.document.defaultView?.location.reload();
   }
   t(en: string, ar: string) {
     return this.lang() === "ar" ? ar : en;

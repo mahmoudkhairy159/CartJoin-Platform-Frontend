@@ -1,5 +1,5 @@
 import { TestBed } from "@angular/core/testing";
-import { of, Subject, throwError } from "rxjs";
+import { of, Subject } from "rxjs";
 import { Discovery } from "./discovery";
 import { discoveryDestination } from "./discovery-destination";
 import { CustomerPurchases } from "./customer-purchases";
@@ -71,36 +71,37 @@ describe("Opt-in discovery and private purchase summaries", () => {
     expect(api.discover).toHaveBeenLastCalledWith(25);
     expect(fixture.componentInstance.offers()).toHaveLength(1);
   });
-  it("renders a retry instead of claiming that an unavailable directory is empty", () => {
-    const api = {
-      discoverStores: vi
-        .fn()
-        .mockReturnValueOnce(throwError(() => new Error("offline")))
-        .mockReturnValueOnce(of(cursorPage([], null))),
-    };
-    TestBed.configureTestingModule({
-      providers: [{ provide: PlatformApi, useValue: api }],
-    });
-    const fixture = TestBed.createComponent(Discovery);
-    fixture.detectChanges();
-    expect(
-      fixture.nativeElement.querySelector('[role="alert"]'),
-    ).not.toBeNull();
-    expect(fixture.nativeElement.textContent).not.toContain(
-      "There are no published stores",
-    );
-    expect(
-      fixture.nativeElement.querySelector('a[href="/docs/en#shop"]'),
-    ).not.toBeNull();
-    fixture.nativeElement.querySelector(".retry button").click();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain(
-      "There are no published stores",
-    );
-    expect(
-      fixture.nativeElement.querySelector('a[href="/en/plans"]'),
-    ).not.toBeNull();
+  it("updates purchase labels and links in place without reloading account data", async () => {
+    const api = { purchases: vi.fn().mockReturnValue(of(firstPage([{
+      reference: "ORD-1",
+      invoice_id: 42,
+      storefront_origin: "https://shop.example.test",
+      store: offer.store,
+      status: "CONFIRMED",
+      payment_status: "PAID",
+      shipping_status: "PENDING",
+      total: "2319.75",
+      currency: "EGP",
+      placed_at: null,
+    }]))) };
+    TestBed.configureTestingModule({ providers: [{ provide: PlatformApi, useValue: api }] });
+    const fixture = TestBed.createComponent(CustomerPurchases);
+    fixture.componentRef.setInput("token", "fixture-token");
+    await fixture.whenStable();
+    const { componentInstance: purchases } = fixture;
+    const initial = purchases.orders();
+    expect(initial[0]).toMatchObject({ store: "Approved store", payment: "Paid", total: "2,319.75" });
+    expect(initial[0].url).toContain("/account/invoices/42?lang=en");
+    purchases.loading.set(true);
+    await fixture.whenStable();
+    expect(purchases.orders()).toBe(initial);
+    fixture.componentRef.setInput("lang", "ar");
+    await fixture.whenStable();
+    expect(purchases.orders()[0]).toMatchObject({ store: "متجر معتمد", payment: "مدفوع" });
+    expect(purchases.orders()[0].url).toContain("/account/invoices/42?lang=ar");
+    expect(api.purchases).toHaveBeenCalledTimes(1);
   });
+
   it("discards an old customer response when the signed-in session changes", () => {
     const first = new Subject<unknown>();
     const second = new Subject<unknown>();

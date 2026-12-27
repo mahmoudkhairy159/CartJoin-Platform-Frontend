@@ -29,10 +29,10 @@
   } @for (order of orders(); track order.reference + ':' + $index) {
   <article class="purchase card">
     <div class="purchase-heading">
-      <p class="store">{{ name(order.store) }}</p>
+      <p class="store">{{ order.store }}</p>
       <h3><bdi>{{ order.reference }}</bdi></h3>
-      <time dir="ltr">{{ order.placed_at }}</time>
-      @if (orderUrl(order); as orderUrl) {
+      <time dir="ltr">{{ order.placedAt }}</time>
+      @if (order.url; as orderUrl) {
         <p class="store-order">
           <a class="line-link" [href]="orderUrl" referrerpolicy="no-referrer"
             >{{ t('View at store', 'عرض في المتجر') }} <i class="ri-arrow-right-up-line" aria-hidden="true"></i
@@ -45,19 +45,19 @@
     <dl>
       <div>
         <dt>{{ t('Order', 'الطلب') }}</dt>
-        <dd>{{ status(order.status) }}</dd>
+        <dd>{{ order.status }}</dd>
       </div>
       <div>
         <dt>{{ t('Payment', 'الدفع') }}</dt>
-        <dd>{{ status(order.payment_status) }}</dd>
+        <dd>{{ order.payment }}</dd>
       </div>
       <div>
         <dt>{{ t('Delivery', 'التوصيل') }}</dt>
-        <dd>{{ status(order.shipping_status) }}</dd>
+        <dd>{{ order.delivery }}</dd>
       </div>
       <div>
         <dt>{{ t('Purchase total', 'إجمالي الشراء') }}</dt>
-        <dd class="total"><bdi>{{ formatMoney(order.total) }} {{ order.currency }}</bdi></dd>
+        <dd class="total"><bdi>{{ order.total }} {{ order.currency }}</bdi></dd>
       </div>
     </dl>
   </article>

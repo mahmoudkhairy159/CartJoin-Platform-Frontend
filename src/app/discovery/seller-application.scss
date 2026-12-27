@@ -1,22 +1,5 @@
-@use 'site';
-
 :host {
-  @include site.wrap;
   display: block;
-  margin-block-end: var(--site-section);
-}
-
-details {
-  border-block-start: 1px solid var(--cj-border);
-  padding-block-start: var(--cj-space-5);
-  color: var(--cj-text);
-}
-
-summary {
-  cursor: pointer;
-  font-size: var(--cj-text-lg);
-  font-weight: var(--cj-weight-medium);
-  padding-block: var(--cj-space-3);
 }
 
 fieldset {

@@ -412,6 +412,21 @@ h1 {
   }
 }
 
+.seller-application {
+  margin-inline: var(--site-inline);
+  margin-block-end: var(--site-section);
+  border-block-start: 1px solid var(--cj-border);
+  padding-block-start: var(--cj-space-5);
+  color: var(--cj-text);
+
+  summary {
+    cursor: pointer;
+    font-size: var(--cj-text-lg);
+    font-weight: var(--cj-weight-medium);
+    padding-block: var(--cj-space-3);
+  }
+}
+
 @include site.cj-down(sm) {
   .directory-views {
     justify-content: space-between;
