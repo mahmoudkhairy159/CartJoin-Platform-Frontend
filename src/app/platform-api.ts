@@ -3,7 +3,7 @@ import { HttpClient } from "@angular/common/http";
 import { ReferenceCache } from "@cartjoin/dashboard-core/reference-cache";
 import type { ImageSource } from '@cartjoin/dashboard-core/image';
 import { CursorPaginated, Paginated, normalizePaginationEnvelope, offsetPageParams } from '@cartjoin/dashboard-core/pagination';
-import { map } from 'rxjs';
+import { map, timeout } from 'rxjs';
 
 export interface PlanFeature {
   key: string;
@@ -159,6 +159,15 @@ export interface PlanPageQuery {
   id?: number;
   marketplace?: boolean;
 }
+
+function checkedApplication<T extends { status: number }>(response: Envelope<T>): Envelope<T> {
+  const status = response?.data?.status;
+  if (response?.success === false || !Number.isSafeInteger(status) || status < 1) {
+    throw new Error('Missing application status');
+  }
+  return response;
+}
+
 @Injectable({ providedIn: "root" })
 export class PlatformApi {
   private readonly http = inject(HttpClient);
@@ -230,13 +239,23 @@ export class PlatformApi {
     return this.http.post<Envelope<{ reference: string; status: number }>>(
       "/api/platform/v1/merchant-applications",
       payload,
+    ).pipe(
+      timeout({ first: 10_000 }),
+      map((response) => {
+        // Only a reference accepted by the status form can complete a pending attempt.
+        const { reference } = checkedApplication(response).data;
+        if (typeof reference !== 'string' || !/^[\da-f]{8}-(?:[\da-f]{4}-){3}[\da-f]{12}$/i.test(reference)) {
+          throw new Error('Missing application reference');
+        }
+        return response;
+      }),
     );
   }
   applicationStatus(reference: string, phone: string) {
     return this.http.post<Envelope<{ status: number }>>(
       "/api/platform/v1/merchant-applications/status",
       { reference, phone },
-    );
+    ).pipe(timeout({ first: 10_000 }), map(checkedApplication));
   }
   requestCorrectionCode(reference: string, phone: string) {
     return this.http.post<Envelope<{ challenge_id: string }>>(

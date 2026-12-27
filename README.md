@@ -150,6 +150,8 @@ Published package versions come from `GET /api/platform/v1/plans`. A published a
 
 On `/en/status` and `/ar/status`, the application reference and phone are sent in the body of `POST /api/platform/v1/merchant-applications/status`. Phones and six-digit codes accept Western, Arabic-Indic and extended Arabic-Indic digits. The client normalizes them before submission, including when comparing application retries.
 
+Submission and status lookup stop waiting after ten seconds. The form shows a receipt only when the response includes a usable reference and status. If a response is incomplete or delayed, retry with the same details to recover the original reference. The client retains the pending key in this tab and never submits automatically. [Recovery tests](src/app/application-retry.spec.ts) cover interrupted requests, incomplete replies and switching languages after a failure.
+
 For **Changes requested** (7), [MerchantCorrection](src/app/merchant-correction.ts) requests a code from `correction-challenge`. The reference, phone, challenge ID and code accompany `documents/requested`, `documents/{reference}` and `resubmit` under the same API prefix. The applicant must review the requests, upload each outstanding document and explicitly accept any proposed plan before resubmitting. The request language determines which plan name appears.
 
 Editing the code or receiving a new challenge clears the review details and acceptance. Changing applications or leaving the tracker discards the correction form and cancels pending requests. [Correction tests](src/app/merchant-correction.spec.ts) exercise these boundaries with Angular's HTTP test backend.

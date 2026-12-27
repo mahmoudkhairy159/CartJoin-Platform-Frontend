@@ -160,7 +160,23 @@ export class App {
   readonly restoredApplicationAttempt = signal(this.pendingKeyOnLoad !== null);
   private lastApplicationPayload = '';
   private uncertainApplication = '';
-  readonly error = signal('');
+  private readonly submissionError = signal<'conflict' | 'unconfirmed' | null>(null);
+  readonly error = computed(() => {
+    switch (this.submissionError()) {
+      case 'conflict':
+        return this.text(
+          'This attempt already used different details. Re-enter the original details to recover the reference.',
+          'استُخدمت بيانات مختلفة في هذه المحاولة. أعد إدخال البيانات الأصلية لاستعادة الرقم المرجعي.',
+        );
+      case 'unconfirmed':
+        return this.text(
+          'We couldn’t confirm your application. Your details are still here. Try submitting again.',
+          'تعذّر تأكيد استلام طلبك. ما زالت بياناتك موجودة هنا، ويمكنك إعادة الإرسال.',
+        );
+      default:
+        return '';
+    }
+  });
   readonly busy = signal(false);
   businessName = '';
   ownerName = '';
@@ -261,7 +277,7 @@ export class App {
     this.mode = mode;
     this.selectedPlan = plan;
     this.offerUnavailable.set(plan !== null && !this.selectedOffer() && !this.plansLoading() && !this.planError());
-    this.error.set('');
+    this.submissionError.set(null);
     const url = new URL(location.href);
     url.searchParams.set('mode', String(mode));
     if (plan === null) url.searchParams.delete('plan');
@@ -552,7 +568,7 @@ export class App {
     if (this.busy() || this.submitted()) return;
     if (this.applicationOfferBlocked()) return;
     this.busy.set(true);
-    this.error.set('');
+    this.submissionError.set(null);
     const payload = this.applicationPayload();
     const serialized = JSON.stringify(payload);
     if (this.lastApplicationPayload && this.lastApplicationPayload !== serialized)
@@ -573,10 +589,7 @@ export class App {
         if (response.status === 422 && response.error?.errors?.idempotency_key) {
           this.restoredApplicationAttempt.set(true);
           this.lastApplicationPayload = '';
-          this.error.set(this.text(
-            'This attempt already used different details. Re-enter the original details to recover the reference.',
-            'استُخدمت بيانات مختلفة في هذه المحاولة. أعد إدخال البيانات الأصلية لاستعادة الرقم المرجعي.',
-          ));
+          this.submissionError.set('conflict');
           return;
         }
         if (response.status === 422 && response.error?.errors?.code === 'offer_unavailable') {
@@ -594,12 +607,7 @@ export class App {
         } else if (response.status !== 429 || this.uncertainApplication !== serialized) {
           this.uncertainApplication = '';
         }
-        this.error.set(
-          this.text(
-            'Your application couldn’t be sent. Your details are still here. Try submitting again.',
-            'تعذّر إرسال طلبك. ما زالت بياناتك موجودة هنا، ويمكنك إعادة الإرسال.',
-          ),
-        );
+        this.submissionError.set('unconfirmed');
       },
     });
   }
@@ -609,7 +617,7 @@ export class App {
     this.applicationKey = crypto.randomUUID();
     this.lastApplicationPayload = '';
     this.uncertainApplication = '';
-    this.error.set('');
+    this.submissionError.set(null);
     this.restoredApplicationAttempt.set(false);
     rememberPendingApplicationKey(null);
   }
