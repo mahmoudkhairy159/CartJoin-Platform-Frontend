@@ -30,6 +30,58 @@ describe('Guest tour input', () => {
     vi.unstubAllGlobals();
   });
 
+  it('waits for the routed chapter and measures the new workspace before opening one session', async () => {
+    fixture.componentRef.setInput('startView', 'catalog');
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(viewer.ready()).toBe(true));
+    const opens = vi.mocked(guestDemo.open).mockClear();
+    const picked = vi.fn();
+    viewer.roleChange.subscribe(picked);
+    viewer.switchRole('user');
+    fixture.detectChanges();
+    expect(picked).toHaveBeenCalledWith('user');
+    expect(opens).not.toHaveBeenCalled();
+    expect(viewer.role()).toBe('tenant');
+
+    const viewport = { width: 1080, height: 690 };
+    fixture.nativeElement.querySelector('.inline-screen').style.setProperty('--demo-storefront-overview-width', '1080');
+    opens.mockResolvedValueOnce({ ...frame, ...viewport });
+    fixture.componentRef.setInput('role', 'user');
+    fixture.componentRef.setInput('startView', 'shop');
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(opens).toHaveBeenCalledTimes(1));
+    expect(opens).toHaveBeenCalledWith('user', 'en', viewport, 'shop', expect.any(AbortSignal));
+    await vi.waitFor(() => expect(viewer.ready()).toBe(true));
+  });
+
+  it.each(['en', 'ar'] as const)('reuses the responsive %s preview on failure and can switch workspaces offline', async (lang) => {
+    let fail!: (error: Error) => void;
+    const opens = vi.mocked(guestDemo.open).mockClear();
+    opens.mockImplementationOnce(() => new Promise<Frame>((_, reject) => { fail = reject; }));
+    fixture.componentRef.setInput('lang', lang);
+    fixture.componentRef.setInput('role', 'user');
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(opens).toHaveBeenCalledTimes(1));
+    fixture.detectChanges();
+    const root: HTMLElement = fixture.nativeElement;
+    const poster = root.querySelector('img.poster');
+    expect(poster?.getAttribute('src')).toBe(`/tour-screens/user-home-native-${lang}.webp`);
+    expect(poster?.getAttribute('srcset')).toContain(`/tour-screens/user-home-native-${lang}-480w.webp`);
+    fail(new Error('Renderer unavailable'));
+    await vi.waitFor(() => expect(viewer.error()).toBe(true));
+    fixture.detectChanges();
+    expect(root.querySelector('img.saved-image')).toBe(poster);
+
+    opens.mockRejectedValueOnce(new Error('Renderer unavailable'));
+    fixture.componentRef.setInput('role', 'vendor');
+    fixture.componentRef.setInput('startView', 'settlements');
+    fixture.detectChanges();
+    await vi.waitFor(() => expect(opens).toHaveBeenCalledTimes(2));
+    await vi.waitFor(() => expect(viewer.error()).toBe(true));
+    fixture.detectChanges();
+    expect(root.querySelector('img.saved-image')?.getAttribute('src')).toBe(`/tour-screens/vendor-settlements-${lang}.webp`);
+  });
+
   it('uses the same localized workspace name in the picker and the fixed feature view', async () => {
     fixture.componentRef.setInput('lang', 'ar');
     fixture.componentRef.setInput('role', 'vendor');

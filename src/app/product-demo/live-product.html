@@ -42,16 +42,13 @@
             [width]="f.width"
             [height]="f.height"
           />
-        } @else if (error()) {
-          <img appImage appImagePriority appImagePlaceholder appImageFallback="/cartjoin-mark.svg"
-            class="saved-image" [src]="recording().image" [alt]="recording().title" draggable="false"
-            [appImageSources]="recordingSources()" appImageSizes="(min-width: 1440px) 1440px, 100vw"
-            [width]="recordingDimensions().width" [height]="recordingDimensions().height" />
         } @else {
-          <img appImage appImagePriority class="poster" [src]="poster()" [appImageFallback]="recording().image" draggable="false"
-            [appImageSources]="posterSources()" appImageSizes="(min-width: 1440px) 1440px, 100vw"
-            [width]="posterDimensions().width" [height]="posterDimensions().height"
-            [alt]="entry() ? t('Screenshot of ', 'لقطة شاشة من ') + entry()![lang()] : ''" />
+          <img appImage appImagePriority appImagePlaceholder appImageFallback="/cartjoin-mark.svg"
+            [class.saved-image]="error()" [class.poster]="!error()"
+            [src]="recording().image" [alt]="recording().title" draggable="false"
+            [appImageSources]="recordingSources()"
+            [appImageSizes]="expanded() ? '(min-width: 1440px) 1440px, 100vw' : '(min-width: 1024px) 850px, 100vw'"
+            [width]="recordingDimensions().width" [height]="recordingDimensions().height" />
         }
         @if (busy() && frame()) {
           <div class="updating" role="status">

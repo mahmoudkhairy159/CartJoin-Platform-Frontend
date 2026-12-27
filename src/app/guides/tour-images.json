@@ -140,8 +140,8 @@
     "ar": "/tour-screens/tenant-products-ar.webp"
   },
   "tenant:/products/:id": {
-    "ar": "/tour-screens/tenant-products-id-guide-ar.webp",
-    "en": "/tour-screens/tenant-products-id-guide-en.webp"
+    "ar": "/guided-screens/tenant-product-publish-ar.webp",
+    "en": "/guided-screens/tenant-product-publish-en.webp"
   },
   "tenant:/products/import": {
     "ar": "/tour-screens/tenant-products-import-guide-ar.webp",

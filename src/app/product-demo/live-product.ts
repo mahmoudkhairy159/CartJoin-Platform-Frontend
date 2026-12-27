@@ -9,8 +9,9 @@ import {
   HostListener,
   inject,
   input,
-  model,
+  linkedSignal,
   OnDestroy,
+  output,
   signal,
   untracked,
 } from '@angular/core';
@@ -44,7 +45,8 @@ async function decodeFrame(frame: Frame) {
 })
 export class LiveProduct implements OnDestroy {
   readonly lang = input<Locale>('en');
-  readonly role = model<LiveRole>('tenant');
+  readonly role = input<LiveRole>('tenant');
+  readonly roleChange = output<LiveRole>();
   readonly startView = input<ProductView>();
   readonly entry = computed(() => {
     const view = this.startView();
@@ -54,10 +56,10 @@ export class LiveProduct implements OnDestroy {
   readonly current = computed(() => workspaces.find((item) => item.id === this.role()) ?? workspaces[0]);
   readonly frame = signal<Frame | null>(null);
   readonly busy = signal(true);
-  readonly error = signal(false);
+  readonly error = linkedSignal({ source: this.role, computation: () => false });
   readonly attempts = signal(0);
-  readonly recordedIndex = signal(0);
   readonly recordings = computed(() => recordedTour(this.entry() ? this.startView()! : this.role(), this.lang()));
+  readonly recordedIndex = linkedSignal({ source: this.recordings, computation: () => 0 });
   readonly recording = computed(() => this.recordings()[this.recordedIndex()] ?? this.recordings()[0]);
   readonly recordingDimensions = computed(() => screenImageDimensions(this.recording().image));
   readonly recordingSources = computed(() => screenImageSources(this.recording().image, this.recordingDimensions().width));
@@ -67,24 +69,11 @@ export class LiveProduct implements OnDestroy {
   });
   readonly inputText = signal('');
   readonly expanded = signal(false);
-  private readonly viewport = signal<Viewport | null>(null);
+  // Dashboards and storefronts have different overview widths. Wait for a fresh measurement on switches.
+  private readonly viewport = linkedSignal({ source: this.role, computation: (): Viewport | null => null });
   readonly ready = computed(() => !!this.frame() && !this.busy() && !this.error());
   readonly canType = computed(() => typeof this.frame()?.textField === 'string');
   readonly activeField = computed(() => this.frame()?.textField ?? '');
-  readonly poster = computed(
-    () => {
-      const entry = this.entry();
-      if (entry) return '/tour-screens/' + entry.poster.replace('{lang}', this.lang());
-      return '/' +
-      ((this.viewport()?.width ?? window.innerWidth) < 640 ? 'compact-' : 'role-') +
-      this.current().id +
-      '-' +
-      this.lang() +
-      '.webp';
-    },
-  );
-  readonly posterDimensions = computed(() => screenImageDimensions(this.poster()));
-  readonly posterSources = computed(() => screenImageSources(this.poster(), this.posterDimensions().width));
   readonly options = computed(
     () => this.frame()?.actions.filter((action) => action.label?.trim()) ?? [],
   );
@@ -178,10 +167,8 @@ export class LiveProduct implements OnDestroy {
     return this.lang() === 'ar' ? ar : en;
   }
   switchRole(role: LiveRole) {
-    if (role !== this.role()) {
-      this.busy.set(true);
-      this.role.set(role);
-    }
+    // The route supplies the role and chapter together after navigation.
+    if (role !== this.role()) this.roleChange.emit(role);
   }
   retry() {
     this.attempts.update((n) => n + 1);
