@@ -1,9 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, TemplateRef, computed, contentChild, input, signal } from '@angular/core';
+import { afterNextRender, Component, computed, contentChild, ElementRef, inject, Injector, input, linkedSignal, signal, TemplateRef, viewChild } from '@angular/core';
+import { AppImageComponent } from '@cartjoin/dashboard-core/image';
+import { screenImageSources } from './screen-image-dimensions';
 
 @Component({
   selector: 'cj-tour-media',
-  imports: [NgTemplateOutlet],
+  imports: [AppImageComponent, NgTemplateOutlet],
   templateUrl: './tour-media.html',
   styleUrl: './tour-media.scss',
 })
@@ -12,15 +14,18 @@ export class TourMedia {
   readonly clip = input.required<string>();
   readonly title = input.required<string>();
   readonly poster = input('');
+  readonly posterSize = input({ width: 1440, height: 900 });
+  readonly posterSources = computed(() => screenImageSources(this.poster(), this.posterSize().width));
   readonly cover = input(false);
   readonly alternate = input<'screen' | 'steps'>('steps');
   readonly example = input('');
   readonly fallbackLanguage = input(false);
   readonly alternative = contentChild<TemplateRef<unknown>>('alternative');
-  readonly videoSelection = signal('');
   readonly failed = signal('');
   readonly base = computed(() => '/tour-media/' + this.lang() + '/' + encodeURIComponent(this.clip()));
-  readonly viewing = computed(() => this.cover() || this.videoSelection() === this.base());
+  readonly viewing = linkedSignal({ source: this.base, computation: () => false });
+  private readonly player = viewChild<ElementRef<HTMLVideoElement>>('player');
+  private readonly injector = inject(Injector);
   readonly text = computed(() => {
     const ar = this.lang() === 'ar';
     return {
@@ -36,6 +41,9 @@ export class TourMedia {
     };
   });
   showVideo(show: boolean) {
-    this.videoSelection.set(show ? this.base() : '');
+    this.viewing.set(show);
+    if (show && this.cover()) {
+      afterNextRender(() => this.player()?.nativeElement.focus({ preventScroll: true }), { injector: this.injector });
+    }
   }
 }

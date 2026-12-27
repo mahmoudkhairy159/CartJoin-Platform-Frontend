@@ -104,7 +104,7 @@
                 ? t('Demo screen', 'شاشة تجريبية')
                 : t('Screen shown in Arabic', 'الشاشة معروضة بالإنجليزية')
             }}</span
-            ><button type="button" class="text-button" (click)="magnifier.showModal()">
+            ><button type="button" class="text-button" (click)="enlarged.set(true); magnifier.showModal()">
               <i class="ri-fullscreen-line" aria-hidden="true"></i>{{ t('Enlarge screen', 'تكبير الشاشة') }}
             </button>
           </div>
@@ -138,7 +138,7 @@
           {{ atEnd() ? t('Finish tour', 'إنهاء الجولة') : t('Next step', 'الخطوة التالية') }}
         </button>
       </div>
-      <dialog #magnifier [attr.aria-label]="t('Enlarged product screen', 'شاشة النظام مكبّرة')">
+      <dialog #magnifier (close)="enlarged.set(false)" [attr.aria-label]="t('Enlarged product screen', 'شاشة النظام مكبّرة')">
         <div class="dialog-head">
           <div>
             @if (surface()) {
@@ -150,7 +150,9 @@
             {{ t('Close', 'إغلاق') }} <i class="ri-close-line" aria-hidden="true"></i>
           </button>
         </div>
-        <div class="pan"><ng-container *ngTemplateOutlet="stage; context: { $implicit: true }"></ng-container></div>
+        @if (enlarged()) {
+          <div class="pan"><ng-container *ngTemplateOutlet="stage; context: { $implicit: true }"></ng-container></div>
+        }
         <p class="dialog-copy" aria-live="polite">{{ current.body[lang()] }}</p>
         <div class="commands">
           <button type="button" class="button secondary" (click)="select(index() - 1)" [disabled]="index() === 0">

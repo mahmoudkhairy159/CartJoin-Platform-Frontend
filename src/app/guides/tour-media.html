@@ -10,27 +10,42 @@
     </button>
   </div>
 }
-@if (viewing()) {
+@if (cover() || viewing()) {
   @for (url of [base()]; track url) {
     <figure class="clip" [class.lead-clip]="cover()">
-      <video
-        controls
-        playsinline
-        preload="none"
-        [src]="url + '.mp4'"
-        [attr.poster]="poster() || null"
-        [attr.aria-label]="text().watch + ' · ' + title()"
-        (error)="failed.set(url)"
-        (loadeddata)="failed.set('')"
-      >
-        <track
-          kind="captions"
-          [src]="url + '.vtt'"
-          [srclang]="lang()"
-          [label]="lang() === 'ar' ? 'العربية' : 'English'"
-          default
-        />
-      </video>
+      @if (viewing()) {
+        <video
+          #player
+          controls
+          playsinline
+          preload="none"
+          [autoplay]="cover()"
+          [src]="url + '.mp4'"
+          [attr.poster]="cover() ? null : poster() || null"
+          [attr.aria-label]="text().watch + ' · ' + title()"
+          (error)="failed.set(url)"
+          (loadeddata)="failed.set('')"
+        >
+          <track
+            kind="captions"
+            [src]="url + '.vtt'"
+            [srclang]="lang()"
+            [label]="lang() === 'ar' ? 'العربية' : 'English'"
+            default
+          />
+        </video>
+      } @else {
+        <button type="button" class="play-cover" (click)="showVideo(true)"
+          [attr.aria-label]="text().watch + ' · ' + title()">
+          @if (poster()) {
+            <img appImage appImagePriority appImageFallback="/cartjoin-mark.svg" alt=""
+              [src]="poster()" [appImageSources]="posterSources()"
+              appImageSizes="(min-width: 1440px) 712px, (min-width: 768px) 56vw, 100vw"
+              [width]="posterSize().width" [height]="posterSize().height" />
+          }
+          <i class="ri-play-line" aria-hidden="true"></i>
+        </button>
+      }
       @if (failed() === url) {
         <figcaption role="status">
           {{ text().failed }} <a [href]="url + '.mp4'">{{ text().download }}</a>

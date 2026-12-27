@@ -1,6 +1,6 @@
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
-import inventory from './tour-inventory.json';
+import { NgTemplateOutlet } from '@angular/common';
+import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
 import imageMap from './tour-images.json';
 import { screenImageDimensions, screenImageSources } from './screen-image-dimensions';
 import {
@@ -27,11 +27,13 @@ type Feature = {
   area?: string;
 };
 type Capture = { en?: string; ar?: string };
-const features = inventory as Feature[];
 const captures = imageMap as Record<string, Capture>;
+// Landing pages show a count without fetching every description. Tests compare
+// these badges with the canonical inventory for all four roles.
 const roles = [
   {
     id: 'tenant',
+    featureCount: 96,
     en: 'Merchant dashboard',
     ar: 'لوحة التاجر',
     lead: 'What needs your attention today?',
@@ -44,6 +46,7 @@ const roles = [
   },
   {
     id: 'user',
+    featureCount: 30,
     en: 'Customer storefront',
     ar: 'واجهة المتجر',
     lead: 'See your store the way shoppers do.',
@@ -56,6 +59,7 @@ const roles = [
   },
   {
     id: 'vendor',
+    featureCount: 47,
     en: 'Seller portal',
     ar: 'بوابة البائع',
     lead: 'What did you sell, and how much did you earn?',
@@ -68,6 +72,7 @@ const roles = [
   },
   {
     id: 'admin',
+    featureCount: 81,
     en: 'Platform operations',
     ar: 'إدارة المنصة',
     lead: 'How does CartJoin look after your store?',
@@ -89,7 +94,7 @@ function normalize(value: string) {
 }
 @Component({
   selector: 'cj-tour-library',
-  imports: [AppImageComponent, ScreenWalkthrough, TourMedia],
+  imports: [AppImageComponent, NgTemplateOutlet, ScreenWalkthrough, TourMedia],
   templateUrl: './tour-library.html',
   styleUrl: './tour-library.scss',
 })
@@ -102,12 +107,18 @@ export class TourLibrary {
   readonly group = signal('');
   readonly parts = computed(() => this.hash().split('/'));
   readonly role = computed(() => roles.find((r) => r.id === this.parts()[1]) ?? roles[0]);
-  readonly allFeatures = computed(() => features.filter((f) => f.role === this.role().id));
+  readonly isDirectory = computed(() => ['features', 'screen'].includes(this.parts()[2]));
+  readonly inventory = resource({
+    params: () => this.isDirectory() ? true : undefined,
+    loader: async () => (await import('./tour-inventory.json')).default as Feature[],
+  });
+  readonly allFeatures = computed(() =>
+    this.inventory.hasValue() ? this.inventory.value().filter((f) => f.role === this.role().id) : [],
+  );
   readonly allGuides = computed(() => walkthroughs.filter((w) => w.roles.includes(this.role().doc)));
   readonly firstGuide = computed(
     () => this.allGuides().find((g) => g.id === this.role().start)?.id ?? this.allGuides()[0]?.id ?? '',
   );
-  readonly isDirectory = computed(() => ['features', 'screen'].includes(this.parts()[2]));
   readonly currentFeature = computed(() =>
     this.parts()[2] === 'screen' ? this.allFeatures().find((f) => f.id === this.parts()[3]) : undefined,
   );
@@ -137,8 +148,9 @@ export class TourLibrary {
     );
   });
   readonly posterGuide = computed(() => {
-    if (this.currentGuide()) return '';
+    if (this.currentGuide() || (this.parts()[2] === 'screen' && !this.inventory.hasValue())) return '';
     if (this.currentFeature()) return this.featureImage() ? '' : (this.relevantGuide()?.id ?? '');
+    if (this.role().id === 'user' && captures['user:/shop']?.[this.lang()]) return '';
     return this.firstGuide();
   });
   private readonly posterData = signal<{ id: string; data: TourData } | null>(null);
@@ -155,6 +167,12 @@ export class TourLibrary {
   readonly leadPoster = computed(() =>
     this.role().id === 'user' ? captures['user:/shop']?.[this.lang()] || this.poster() : this.poster(),
   );
+  readonly leadPosterSize = computed(() => {
+    const poster = this.leadPoster();
+    return poster.startsWith('/guided-screens/')
+      ? this.posterData()?.data.sizes[poster.slice('/guided-screens/'.length)] ?? screenImageDimensions(poster)
+      : screenImageDimensions(poster);
+  });
   readonly englishPoster = computed(
     () => !this.featureImage() && posterInEnglish(this.posterStep(), this.lang()),
   );
@@ -164,17 +182,35 @@ export class TourLibrary {
   readonly groups = computed(() => [
     ...new Map(this.allFeatures().map((f) => [f.group, { en: f.group, ar: f.groupAr }])).values(),
   ]);
-  readonly featureResults = computed(() =>
-    this.allFeatures().filter(
-      (f) =>
-        (!this.group() || this.group() === f.group) &&
-        this.matches(f.en, f.ar, f.group, f.groupAr, f.description, f.descriptionAr),
-    ),
+  private readonly terms = computed(() => normalize(this.search()).trim().split(/\s+/).filter(Boolean));
+  private readonly featureIndex = computed(() =>
+    this.allFeatures().map((feature) => ({
+      feature,
+      text: normalize([feature.en, feature.ar, feature.group, feature.groupAr, feature.description, feature.descriptionAr].join(' ')),
+    })),
   );
-  readonly guideResults = computed(() => this.allGuides().filter((g) => this.matches(g.en, g.ar)));
-  readonly resultsCount = computed(() =>
-    this.isDirectory() ? this.featureResults().length : this.guideResults().length,
+  readonly featureGroups = computed(() => {
+    const result = new Map<string, Feature[]>();
+    const selected = this.group();
+    const terms = this.terms();
+    for (const { feature, text } of this.featureIndex()) {
+      if (selected && feature.group !== selected) continue;
+      if (!terms.every((word) => text.includes(word))) continue;
+      const group = result.get(feature.group);
+      if (group) group.push(feature);
+      else result.set(feature.group, [feature]);
+    }
+    return result;
+  });
+  private readonly guideIndex = computed(() =>
+    this.allGuides().map((guide) => ({ guide, text: normalize(guide.en + ' ' + guide.ar) })),
   );
+  readonly guideResults = computed(() => {
+    const terms = this.terms();
+    if (!terms.length) return this.allGuides();
+    return this.guideIndex().filter(({ text }) => terms.every((word) => text.includes(word))).map(({ guide }) => guide);
+  });
+  private readonly number = computed(() => new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB'));
   constructor() {
     effect(() => {
       this.role();
@@ -198,7 +234,7 @@ export class TourLibrary {
     return this.lang() === 'ar' ? ar : en;
   }
   count(n: number) {
-    return Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB').format(n);
+    return this.number().format(n);
   }
   link(mode = '', id = '', role: string = this.role().id) {
     return '/docs/' + this.lang() + '#guides/' + [role, mode, id].filter(Boolean).join('/');
@@ -206,16 +242,11 @@ export class TourLibrary {
   quick() {
     return '/docs/' + this.lang() + '#catalog';
   }
-  featuresIn(group: string) {
-    return this.featureResults().filter((f) => f.group === group);
+  reload() {
+    location.reload();
   }
   clear() {
     this.group.set('');
     this.search.set('');
-  }
-  private matches(...fields: string[]) {
-    const words = normalize(this.search()).trim().split(/\s+/);
-    const haystack = normalize(fields.join(' '));
-    return words.every((w) => haystack.includes(w));
   }
 }

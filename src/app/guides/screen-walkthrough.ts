@@ -47,6 +47,7 @@ export class ScreenWalkthrough {
   readonly choice = computed(() => walkthroughs.find((tour) => tour.id === this.tourId()));
   readonly data = signal<TourData | null>(null);
   readonly failed = signal(false);
+  readonly enlarged = signal(false);
   readonly index = signal(0);
   readonly finished = signal(false);
   readonly attempts = signal(0);
@@ -54,10 +55,13 @@ export class ScreenWalkthrough {
   readonly step = computed(() => this.data()?.steps[this.index()]);
   readonly poster = computed(() => guidePoster(this.data()?.steps[0], this.lang()));
   readonly posterInEnglish = computed(() => posterInEnglish(this.data()?.steps[0], this.lang()));
+  private readonly multipleRoles = computed(() =>
+    new Set(this.data()?.steps.map(screenRole).filter(Boolean)).size > 1,
+  );
+  private readonly formatter = computed(() => new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en'));
   readonly surface = computed(() => {
-    const steps = this.data()?.steps,
-      current = this.step();
-    if (!steps || !current || new Set(steps.map(screenRole).filter(Boolean)).size < 2) return '';
+    const current = this.step();
+    if (!current || !this.multipleRoles()) return '';
     const role = screenRole(current);
     return role ? surfaceLabels[role][this.lang()] : '';
   });
@@ -93,6 +97,7 @@ export class ScreenWalkthrough {
       this.failed.set(!choice);
       this.index.set(0);
       this.finished.set(false);
+      this.enlarged.set(false);
       if (!choice) return;
       const accept = (data: TourData) => {
         const first = data.steps.findIndex((step) => screenRole(step) === requestedRole);
@@ -117,7 +122,7 @@ export class ScreenWalkthrough {
     return this.number(n) + (few ? ' خطوات' : ' خطوة');
   }
   number(n: number) {
-    return new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en').format(n);
+    return this.formatter().format(n);
   }
   imageFor(step: Step) {
     return this.lang() === 'ar' && step.imageAr ? step.imageAr : step.image;

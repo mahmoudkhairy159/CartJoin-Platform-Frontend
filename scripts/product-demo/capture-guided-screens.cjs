@@ -20,7 +20,6 @@ if (args.some((arg, i) => (arg === '--only' || arg === '--out') && !args[i + 1])
 // Interaction-dependent frames remain in the manifest as skips.
 const routes = {
   'tenant-dashboard.webp': '/dashboard',
-  'tenant-screen-products.webp': '/products',
   'tenant-screen-categories.webp': '/categories',
   'tenant-screen-brands.webp': '/brands',
   'tenant-screen-inventory.webp': '/inventory/balances',
@@ -28,11 +27,11 @@ const routes = {
 };
 const tenantScreens = {
   access: 'tenant-roles', attributes: 'attributes', audit: 'audit-logs', banners: 'banners',
-  cms: 'cms/pages', commission: 'commissions', customers: 'users', dashboards: 'dashboard',
+  cms: 'cms/pages', commission: 'commissions', customers: 'users',
   'flash-sales': 'flash-sales', 'gift-cards': 'gift-cards', invoices: 'invoices',
   loyalty: 'loyalty/program', notifications: 'notifications/inbox', payments: 'payments',
-  pricing: 'product-prices', products: 'products', promotions: 'promotions',
-  refunds: 'refunds', reports: 'reports/revenue', returns: 'returns', reviews: 'reviews',
+  pricing: 'product-prices', promotions: 'promotions',
+  refunds: 'refunds', reports: 'reports/revenue', reviews: 'reviews',
   search: 'search-query-log', seo: 'seo/redirects', settings: 'settings', settlements: 'settlements',
   'shipping-providers': 'shipping-providers', shipping: 'shipments', storefront: 'storefront/settings',
   support: 'support-tickets', 'tax-currency': 'taxes', team: 'tenant-admins',
@@ -41,7 +40,7 @@ const tenantScreens = {
 };
 const vendorScreens = {
   access: 'vendor-roles', brands: 'brands', categories: 'categories', commission: 'commissions',
-  dashboards: 'dashboard', 'flash-sales': 'flash-sales', inventory: 'inventory',
+  'flash-sales': 'flash-sales', inventory: 'inventory',
   invoices: 'invoices', notifications: 'notifications/inbox', orders: 'orders',
   products: 'products', refunds: 'refunds', reports: 'reports/revenue', returns: 'returns',
   reviews: 'reviews', settings: 'store-configuration', settlements: 'settlements',
@@ -50,8 +49,8 @@ const vendorScreens = {
 };
 const customerScreens = {
   access: 'account/profile', 'brand-filter': 'brands', cart: 'cart', checkout: 'checkout',
-  cms: 'journal', dashboards: 'account', 'gift-cards': 'account/gift-cards',
-  'help-centre': 'faqs', invoices: 'account/invoices/42', loyalty: 'account/loyalty',
+  cms: 'journal', 'gift-cards': 'account/gift-cards',
+  'help-centre': 'faqs', loyalty: 'account/loyalty',
   notifications: 'account/notifications', orders: 'account/orders', payments: 'account/payments',
   returns: 'account/returns', reviews: 'account/reviews', search: 'shop',
   shipping: 'track/CJ-DEMO-0041', storefront: '', support: 'account/support',
@@ -65,10 +64,9 @@ for (const [name, route] of Object.entries(customerScreens)) {
 }
 Object.assign(routes, {
   'vendor-dashboard.webp': '/dashboard', 'tenant-products.webp': '/products',
-  'tenant-returns.webp': '/returns', 'tenant-stock-levels.webp': '/inventory/balances',
+  'tenant-returns.webp': '/returns',
   'tenant-stock-locations.webp': '/inventory/locations',
   'tenant-stock-movements.webp': '/inventory/movements',
-  'tenant-stock-filters.webp': '/inventory/balances',
   'tenant-product-detail.webp': '/products/18', 'tenant-return-detail.webp': '/returns/12',
   'tenant-subscription-en.webp': '/subscription',
   'tenant-subscription-ar.webp': '/subscription',

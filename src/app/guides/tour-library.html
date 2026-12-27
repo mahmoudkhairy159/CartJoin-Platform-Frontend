@@ -6,7 +6,20 @@
       }}</a>
     }
   </nav>
-  @if (currentGuide(); as guide) {
+  <ng-template #inventoryStatus>
+    @if (inventory.error()) {
+      <div class="no-match" role="alert">
+        {{ t('The feature directory couldn’t load.', 'تعذّر تحميل دليل المزايا.') }}
+        <button type="button" class="text-button" (click)="reload()">{{ t('Reload page', 'أعد تحميل الصفحة') }}</button>
+        <a class="line-link" [href]="link('tours')">{{ t('All tours', 'كل الجولات') }}</a>
+      </div>
+    } @else {
+      <p role="status">{{ t('Opening features…', 'جارٍ فتح المزايا…') }}</p>
+    }
+  </ng-template>
+  @if (parts()[2] === 'screen' && !inventory.hasValue()) {
+    <ng-container *ngTemplateOutlet="inventoryStatus"></ng-container>
+  } @else if (currentGuide(); as guide) {
     <div class="reading">
       <a class="line-link back-link" [href]="link('tours')"
         ><i class="ri-arrow-left-line" aria-hidden="true"></i>{{ t('All tours', 'كل الجولات') }}</a
@@ -98,6 +111,7 @@
         [clip]="'g-' + firstGuide()"
         [title]="leadTitle()"
         [poster]="leadPoster()"
+        [posterSize]="leadPosterSize()"
         [cover]="true"
         [example]="leadTitle()"
         [fallbackLanguage]="role().id !== 'user' && englishPoster()"
@@ -109,7 +123,7 @@
           <a [attr.aria-current]="!isDirectory() ? 'page' : null" [href]="link('tours')"
             >{{ t('Tours', 'الجولات') }} <span class="badge">{{ count(allGuides().length) }}</span></a
           ><a [attr.aria-current]="isDirectory() ? 'page' : null" [href]="link('features')"
-            >{{ t('All features', 'كل المزايا') }} <span class="badge">{{ count(allFeatures().length) }}</span></a
+            >{{ t('All features', 'كل المزايا') }} <span class="badge">{{ count(role().featureCount) }}</span></a
           >
         </nav>
         <div class="library-filters">
@@ -138,7 +152,9 @@
           }
         </div>
       </div>
-      @if (!resultsCount()) {
+      @if (isDirectory() && !inventory.hasValue()) {
+        <ng-container *ngTemplateOutlet="inventoryStatus"></ng-container>
+      } @else if (isDirectory() ? !featureGroups().size : !guideResults().length) {
         <div class="no-match" role="status">
           {{ t('No results. Try a different word.', 'لا توجد نتائج. جرّب كلمة أخرى.') }}
           <button type="button" class="text-button" (click)="clear()">
@@ -147,11 +163,11 @@
         </div>
       } @else if (isDirectory()) {
         @for (g of groups(); track g.en) {
-          @if (featuresIn(g.en).length) {
+          @if (featureGroups().get(g.en); as matches) {
             <div class="feature-group">
               <h2>{{ t(g.en, g.ar) }}</h2>
               <div class="group-links">
-                @for (f of featuresIn(g.en); track f.id) {
+                @for (f of matches; track f.id) {
                   <a [href]="link('screen', f.id)"
                     >{{ t(f.en, f.ar) }} <i class="ri-arrow-right-line arrow" aria-hidden="true"></i></a
                   >
