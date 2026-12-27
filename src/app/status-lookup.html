@@ -1,0 +1,28 @@
+<form (ngSubmit)="lookupForm.valid ? requested.emit() : (refField.invalid ? refInput : phoneInput).focus()" #lookupForm="ngForm">
+  <div class="status-field">
+    <label for="status-reference">{{ text('Application reference', 'الرقم المرجعي لطلب فتح المتجر') }}</label>
+    <p id="status-reference-hint">{{ text('Copy the reference from the confirmation you saw after applying.', 'انسخ الرقم من شاشة التأكيد التي ظهرت بعد تقديم الطلب.') }}</p>
+    <input id="status-reference" #refInput #refField="ngModel" name="reference" type="text"
+      [(ngModel)]="reference" (ngModelChange)="edited.emit()" required
+      pattern="\s*[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}\s*" autocomplete="off" autocapitalize="none" spellcheck="false"
+      dir="ltr" [readOnly]="busy()"
+      [attr.aria-invalid]="refField.invalid && (refField.touched || lookupForm.submitted) ? 'true' : null"
+      [attr.aria-describedby]="refField.invalid && (refField.touched || lookupForm.submitted) ? 'status-reference-hint status-reference-error' : 'status-reference-hint'">
+    @if (refField.invalid && (refField.touched || lookupForm.submitted)) {
+      <p id="status-reference-error" class="field-error">{{ text('Enter the full 36-character reference, including its hyphens.', 'أدخل الرقم المرجعي كاملًا بأحرفه وأرقامه وشرطاته (٣٦ خانة).') }}</p>
+    }
+  </div>
+  <div class="status-field">
+    <label for="status-phone">{{ text('Phone number on your application', 'رقم الهاتف في طلب فتح المتجر') }}</label>
+    <input id="status-phone" #phoneInput #phoneField="ngModel" name="phone" type="tel"
+      [(ngModel)]="verificationPhone" (ngModelChange)="edited.emit()" required
+      pattern="[+]?[0-9٠-٩۰-۹]{10,15}" autocomplete="tel" dir="ltr" [readOnly]="busy()"
+      [attr.aria-invalid]="phoneField.invalid && (phoneField.touched || lookupForm.submitted) ? 'true' : null"
+      [attr.aria-describedby]="phoneField.invalid && (phoneField.touched || lookupForm.submitted) ? 'status-phone-error' : null">
+    @if (phoneField.invalid && (phoneField.touched || lookupForm.submitted)) {
+      <p id="status-phone-error" class="field-error">{{ text('Enter 10 to 15 digits. You can include a leading + for the country code.', 'أدخل من ١٠ إلى ١٥ رقمًا. يمكنك وضع علامة + قبل رمز الدولة.') }}</p>
+    }
+  </div>
+  <button class="button" type="submit" [disabled]="busy()">{{ busy() ? text('Checking…', 'جارٍ الاستعلام…') : text('Check application status', 'اعرض حالة طلب فتح المتجر') }}</button>
+  <ng-content />
+</form>

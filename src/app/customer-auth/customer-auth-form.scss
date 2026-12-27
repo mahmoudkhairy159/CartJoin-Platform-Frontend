@@ -1,0 +1,49 @@
+@use 'site';
+
+:host {
+  display: block;
+}
+
+h3 {
+  margin: var(--cj-space-6) 0 var(--cj-space-5);
+}
+
+.field input:disabled {
+  border-style: dashed;
+  background: var(--cj-sunken);
+  color: var(--cj-muted);
+}
+
+.field .code {
+  font-family: var(--cj-font-mono);
+  letter-spacing: 0.2em;
+}
+
+:host-context([dir='rtl']) .field input[dir='ltr'] {
+  text-align: end;
+}
+
+.button {
+  inline-size: 100%;
+  margin-block-start: var(--cj-space-1);
+
+  @include site.cj-up(sm) {
+    inline-size: auto;
+  }
+}
+
+.secondary-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--cj-space-1) var(--cj-space-2);
+  margin-block-start: var(--cj-space-3);
+  margin-inline-start: calc(-1 * var(--cj-space-3));
+}
+
+.countdown {
+  margin-block-start: var(--cj-space-2);
+}
+
+.form-note {
+  margin-block: 0 var(--cj-space-5);
+}

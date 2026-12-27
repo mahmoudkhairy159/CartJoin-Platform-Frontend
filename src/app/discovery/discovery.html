@@ -7,7 +7,7 @@
     </p>
   </div>
 
-  <div class="directory-layout" [class.directory-empty]="view() === 'stores' && current().phase === 'ready' && !query() && !stores().length">
+  <div class="directory-layout">
     <div class="directory-browser">
       <div class="directory-views" role="group" [attr.aria-label]="t('Browse the directory', 'تصفّح الدليل')">
         <button type="button" [attr.aria-pressed]="view() === 'stores'" (click)="select('stores')">
@@ -29,7 +29,7 @@
       <div class="directory-results" [attr.aria-busy]="current().phase === 'loading'">
         @if (current().phase === 'loading' && !current().rows.length) {
           <div class="store-list directory-skeleton">
-            @for (slot of [0, 1, 2, 3]; track slot) {
+            @for (slot of [0, 1]; track slot) {
               <div class="store-link">
                 <cj-skeleton kind="avatar" />
                 <cj-skeleton kind="text" [repeat]="2"

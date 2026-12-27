@@ -90,8 +90,15 @@ describe('Public page loading', () => {
     expect(root.querySelector('.cover cj-store-preview')).not.toBeNull();
     expect(root.querySelector('cj-live-product')).toBeNull();
     expect(root.querySelector('cj-plan-picker')).toBeNull();
-    const [inline] = await fixture.getDeferBlocks();
+    expect(plans).not.toHaveBeenCalled();
+    expect(root.querySelector('.store-photo img')).toBeNull();
+    const [photo, inline] = await fixture.getDeferBlocks();
+    await photo.render(DeferBlockState.Complete);
+    expect(root.querySelector('.store-photo img')?.getAttribute('src')).toContain('user-shop-native-en');
+    expect(plans).not.toHaveBeenCalled();
     await inline.render(DeferBlockState.Complete);
+    await fixture.whenStable();
+    expect(plans).toHaveBeenCalledOnce();
     expect(root.querySelector('.request-pricing h3')).not.toBeNull();
     app.navigate('plans');
     fixture.detectChanges();
@@ -99,6 +106,19 @@ describe('Public page loading', () => {
     await standalone.render(DeferBlockState.Complete);
     expect(root.querySelector('.request-pricing h2')).not.toBeNull();
     expect(stores).not.toHaveBeenCalled();
+  });
+
+  it('waits for store details before fetching offers for an unselected application', async () => {
+    const { fixture, app, root } = open('/en/join');
+    const [application] = await fixture.getDeferBlocks();
+    await application.render(DeferBlockState.Complete);
+    expect(root.querySelector('#join-business')).not.toBeNull();
+    app.switchLanguage();
+    expect(plans).not.toHaveBeenCalled();
+    app.advance();
+    fixture.detectChanges();
+    expect(root.querySelector('#join-plan')).not.toBeNull();
+    expect(plans).toHaveBeenCalledExactlyOnceWith('ar', false, { page: 1, search: '', marketplace: false });
   });
 
   it('shows the same sample sale across languages without starting a renderer', () => {
@@ -226,6 +246,17 @@ describe('Public page loading', () => {
     expect(root.querySelector('cj-customer-purchases, cj-customer-google-link')).toBeNull();
   });
 
+  it('formats a session timestamp in the current locale without reloading the session', () => {
+    const { app } = open('/en/account');
+    const timestamp = '2026-01-12T10:30:00Z';
+    expect(app.sessionDate(timestamp)).toContain('2026');
+    app.switchLanguage();
+    expect(app.sessionDate(timestamp)).toBe(new Intl.DateTimeFormat('ar-EG', {
+      dateStyle: 'medium', timeStyle: 'medium',
+    }).format(Date.parse(timestamp)));
+    expect(app.sessionDate('unknown')).toBe('');
+  });
+
   it('drops unsubmitted customer credentials when leaving the account page', () => {
     const { app } = open('/en/account');
     app.account.identity = 'example';
@@ -286,15 +317,17 @@ describe('Public page loading', () => {
     async (status, selector) => {
       applicationStatus.mockReturnValueOnce(of({ data: { status } }));
       const { fixture, app, root } = open('/en/status');
-      expect(await fixture.getDeferBlocks()).toHaveLength(0);
+      const [lookup] = await fixture.getDeferBlocks();
+      await lookup.render(DeferBlockState.Complete);
+      expect(root.querySelector('#status-reference')).not.toBeNull();
       app.reference = 'reference';
       app.verificationPhone = '+201012345678';
       app.lookup();
       fixture.detectChanges();
       expect(root.querySelector(selector)).toBeNull();
       const blocks = await fixture.getDeferBlocks();
-      expect(blocks).toHaveLength(1);
-      await blocks[0].render(DeferBlockState.Complete);
+      expect(blocks).toHaveLength(2);
+      await blocks[1].render(DeferBlockState.Complete);
       expect(root.querySelector(selector)).not.toBeNull();
       app.clearLookup();
       fixture.detectChanges();

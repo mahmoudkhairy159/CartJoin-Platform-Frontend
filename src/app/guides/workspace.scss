@@ -70,6 +70,19 @@
   }
 }
 
+.preview-loading {
+  display: block;
+  min-block-size: var(--demo-inline-height);
+
+  &[data-view='settlements'],
+  &[data-view='gift-cards'] {
+    min-block-size: 9.75rem;
+  }
+  &[data-view='orders'] {
+    min-block-size: 21rem;
+  }
+}
+
 .tour-pagination {
   display: flex;
   justify-content: space-between;

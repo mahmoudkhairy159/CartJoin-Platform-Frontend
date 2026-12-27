@@ -11,6 +11,21 @@ const monthly: Plan = {
 
 beforeEach(() => history.replaceState({}, '', '/en/plans'));
 
+it('keeps prices, limits and trial periods localized after switching the same picker', () => {
+  const fixture = TestBed.createComponent(PlanPicker);
+  const picker = fixture.componentInstance;
+  expect(picker.price(monthly)).toBe('12.34');
+  expect(picker.trialDuration(14)).toBe('14 days');
+  expect(picker.limit(5000)).toBe('5,000');
+  fixture.componentRef.setInput('lang', 'ar');
+  const number = new Intl.NumberFormat('ar-EG');
+  expect(picker.price(monthly)).toBe(number.format(12.34));
+  expect(picker.limit(5000)).toBe(number.format(5000));
+  expect(picker.trialDuration(14)).toContain('يوم');
+  fixture.componentRef.setInput('lang', 'en');
+  expect(picker.price(monthly)).toBe('12.34');
+});
+
 describe('empty package catalog', () => {
   it.each(['en', 'ar'] as const)('offers the %s application without a billing switch', (lang) => {
     const fixture = TestBed.createComponent(PlanPicker);

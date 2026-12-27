@@ -6,64 +6,18 @@
   <div class="account-panel card">
     <div class="choices" role="group" [attr.aria-label]="t('Account help', 'مساعدة الحساب')">
       @if (registrationAvailable() || mode() === 'signup') {
-        <button type="button" [disabled]="busy() || !registrationAvailable()" [attr.aria-pressed]="mode() === 'signup'" (click)="choose('signup')">{{ t('Create an account', 'إنشاء حساب') }}</button>
+        <button type="button" [disabled]="busy() || !registrationAvailable()" [attr.aria-pressed]="mode() === 'signup'" (click)="mode() !== 'signup' && choose('signup')">{{ t('Create an account', 'إنشاء حساب') }}</button>
       }
-      <button type="button" [disabled]="busy()" [attr.aria-pressed]="mode() === 'recovery'" (click)="choose('recovery')">{{ t('Set or reset password', 'تعيين أو إعادة تعيين كلمة المرور') }}</button>
+      <button type="button" [disabled]="busy()" [attr.aria-pressed]="mode() === 'recovery'" (click)="mode() !== 'recovery' && choose('recovery')">{{ t('Set or reset password', 'تعيين أو إعادة تعيين كلمة المرور') }}</button>
     </div>
     @if (mode()) {
-      <form (ngSubmit)="verifying() ? complete() : sendCode()" #helpForm="ngForm">
-        <h3>{{ mode() === 'signup' ? t('Verify your phone', 'تحقق من هاتفك') : t('Set or reset your password', 'عيّن كلمة المرور أو أعد تعيينها') }}</h3>
-        <div class="field">
-          <label for="customer-help-identity">{{ mode() === 'signup' ? t('Mobile phone with country code', 'رقم الهاتف مع رمز الدولة') : t('Phone or email', 'الهاتف أو البريد الإلكتروني') }}</label>
-          <input id="customer-help-identity" name="helpIdentity" [(ngModel)]="identity" [type]="mode() === 'signup' ? 'tel' : 'text'" [autocomplete]="mode() === 'signup' ? 'tel' : 'username'" [disabled]="busy() || verifying()" required [maxlength]="mode() === 'signup' ? 32 : 254" dir="ltr" />
-          @if (verifying()) {
-            <p class="field-hint">{{ t('If you receive a code, enter it below. Never share it with anyone.', 'إذا وصلك رمز، فأدخله أدناه ولا تشاركه مع أي شخص.') }}</p>
-          } @else if (mode() === 'recovery' && recoveryChannelHint()) {
-            <p class="field-hint">{{ recoveryChannelHint() }}</p>
-          }
-        </div>
-        @if (verifying()) {
-          <div class="field">
-            <label for="customer-help-code">{{ t('Verification code', 'رمز التحقق') }}</label>
-            <input id="customer-help-code" class="code" name="helpCode" [(ngModel)]="code" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}" maxlength="6" [disabled]="busy()" dir="ltr" />
-          </div>
-          @if (mode() === 'signup') {
-            <div class="field">
-              <label for="customer-help-name">{{ t('Your name', 'اسمك') }}</label>
-              <input id="customer-help-name" name="helpName" [(ngModel)]="name" autocomplete="name" required minlength="2" maxlength="120" [disabled]="busy()" />
-            </div>
-          }
-          <div class="field">
-            <label for="customer-help-password">{{ t('New password', 'كلمة المرور الجديدة') }}</label>
-            <input id="customer-help-password" name="helpPassword" [(ngModel)]="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" [disabled]="busy()" aria-describedby="customer-password-hint" />
-            <p class="field-hint" id="customer-password-hint">{{ t('Use 8–128 characters with uppercase and lowercase Latin letters, a number and a symbol. Your password manager can help.', 'استخدم 8–128 حرفًا تتضمن أحرفًا لاتينية كبيرة وصغيرة ورقمًا ورمزًا. يمكنك الاستعانة بمدير كلمات المرور.') }}</p>
-          </div>
-          <div class="field">
-            <label for="customer-help-confirmation">{{ t('Confirm new password', 'تأكيد كلمة المرور الجديدة') }}</label>
-            <input id="customer-help-confirmation" name="helpConfirmation" [(ngModel)]="confirmation" type="password" autocomplete="new-password" required minlength="8" maxlength="128" [disabled]="busy()" />
-          </div>
-          @if (expired()) { <p class="form-note" role="status">{{ t('This code has expired. Request a new code below.', 'انتهت صلاحية الرمز. اطلب رمزًا جديدًا أدناه.') }}</p> }
-        }
-        <button class="button" type="submit" [disabled]="busy() || rateLimited() || helpForm.invalid || (verifying() ? expired() : !canRequestCode() || seconds() > 0)">
-          {{ busy()
-            ? (verifying()
-              ? (mode() === 'signup' ? t('Creating your account…', 'جارٍ إنشاء حسابك…') : t('Saving your password…', 'جارٍ حفظ كلمة المرور…'))
-              : t('Requesting a code…', 'جارٍ طلب الرمز…'))
-            : verifying() ? (mode() === 'signup' ? t('Create customer account', 'إنشاء حساب العميل') : t('Save password', 'حفظ كلمة المرور')) : t('Request code', 'طلب رمز') }}
-        </button>
-        @if (mode() === 'recovery' && !verifying()) {
-          <button class="text-button" type="button" (click)="useExistingCode()" [disabled]="busy() || helpForm.invalid">
-            {{ t('I already have a code', 'لديّ رمز بالفعل') }}
-          </button>
-        }
-        @if (verifying()) {
-          <div class="secondary-actions">
-            <button class="text-button" type="button" (click)="sendCode()" [disabled]="busy() || !canRequestCode() || seconds() > 0"><i class="ri-refresh-line" aria-hidden="true"></i>{{ t('Request a new code', 'طلب رمز جديد') }}</button>
-            <button class="text-button" type="button" (click)="choose(mode()!)" [disabled]="busy()">{{ t('Change contact', 'تغيير وسيلة التواصل') }}</button>
-          </div>
-        }
-        @if (seconds()) { <p class="field-hint countdown">{{ t('You can request another code in', 'يمكنك طلب رمز آخر بعد') }} <bdi>{{ seconds() }}</bdi> {{ t('seconds.', 'ثانية.') }}</p> }
-      </form>
+      @defer (on immediate) {
+        <cj-customer-auth-form [controller]="this" />
+      } @loading {
+        <p role="status">{{ t('Loading…', 'جارٍ التحميل…') }}</p>
+      } @error {
+        <p role="alert">{{ t('Reload the page to open the form.', 'أعد تحميل الصفحة لفتح النموذج.') }}</p>
+      }
     }
     @if (notice()) { <p class="notice" role="status">{{ notice() }}</p> }
     @if (error()) { <p class="form-error" role="alert">{{ error() }}</p> }

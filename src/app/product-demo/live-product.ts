@@ -18,7 +18,8 @@ import {
 import { WorkspacePicker, workspaces } from './workspace-picker';
 import { ScreenActions } from './screen-actions';
 import { recordedTour } from './recorded-tour';
-import { screenImageDimensions, screenImageSources } from '../guides/screen-image-dimensions';
+import { screenImageDimensions } from '../guides/screen-image-dimensions';
+import { screenImageSources } from '../guides/screen-image-sources';
 
 import {
   guestDemo,

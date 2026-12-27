@@ -79,15 +79,14 @@
 
 <section class="selling-section" aria-labelledby="selling-heading">
   <div class="selling-spread">
-    <div class="catalog-plate">
-      <img appImage appImagePlaceholder appImageFallback="/cartjoin-mark.svg"
-        [src]="catalogImage()"
-        [appImageSources]="catalogImageSources()"
-        appImageSizes="(min-width: 850px) 55vw, 100vw"
-        width="1440"
-        height="900"
-        [alt]="t(['A seller’s page in the sample store', 'صفحة بائع في المتجر التجريبي'])"
-      />
+    <div #sellerPhoto class="catalog-plate">
+      @defer (on viewport(sellerPhoto)) {
+        <img appImage appImagePlaceholder appImageFallback="/cartjoin-mark.svg"
+          [src]="catalogImage()" [appImageSources]="catalogImageSources()"
+          appImageSizes="(min-width: 1376px) 667px, (min-width: 1024px) 53vw, 100vw"
+          width="1440" height="900"
+          [alt]="t(['A seller’s page in the sample store', 'صفحة بائع في المتجر التجريبي'])" />
+      }
     </div>
     <div class="selling-copy">
       <h2 id="selling-heading">{{ t(['Who sells in your store?', 'من سيبيع في متجرك؟']) }}</h2>

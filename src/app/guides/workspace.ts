@@ -33,6 +33,9 @@ export class Workspace {
   route(id: string, lang = this.lang()) {
     return '/docs/' + lang + '#' + id;
   }
+  reloadPage(): void {
+    location.reload();
+  }
   private listingPosition = 0;
   @HostListener('window:hashchange') sync() {
     const old = this.hash().split('/');

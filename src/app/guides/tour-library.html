@@ -188,24 +188,26 @@
         </div>
       }
     </section>
-    <aside class="sample-link">
-      <div>
-        <strong>{{
-          t('Explore the store and its dashboards', 'استكشف المتجر ولوحات إدارته')
-        }}</strong>
-        <p>
-          {{
-            t(
-              'Look up a product, browse the storefront, review an order and open a seller’s settlement.',
-              'ابحث عن منتج، وتصفّح المتجر، وراجع تفاصيل طلب وتسوية بائع.'
-            )
-          }}
-        </p>
-      </div>
-      <a class="line-link" [href]="quick()"
-        >{{ t('Try the live catalog', 'جرّب الكتالوج التفاعلي') }}
-        <i class="ri-arrow-right-line" aria-hidden="true"></i></a
-      >
-    </aside>
+    @if (!isDirectory() || inventory.hasValue()) {
+      <aside class="sample-link">
+        <div>
+          <strong>{{
+            t('Explore the store and its dashboards', 'استكشف المتجر ولوحات إدارته')
+          }}</strong>
+          <p>
+            {{
+              t(
+                'Look up a product, browse the storefront, review an order and open a seller’s settlement.',
+                'ابحث عن منتج، وتصفّح المتجر، وراجع تفاصيل طلب وتسوية بائع.'
+              )
+            }}
+          </p>
+        </div>
+        <a class="line-link" [href]="quick()"
+          >{{ t('Try the live catalog', 'جرّب الكتالوج التفاعلي') }}
+          <i class="ri-arrow-right-line" aria-hidden="true"></i></a
+        >
+      </aside>
+    }
   }
 </main>

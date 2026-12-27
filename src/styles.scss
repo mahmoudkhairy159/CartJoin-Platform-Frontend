@@ -140,8 +140,7 @@ samp,
     .ri-arrow-left-line,
     .ri-arrow-right-up-line,
     .ri-arrow-right-s-line,
-    .ri-arrow-left-s-line,
-    .ri-arrow-go-back-line
+    .ri-arrow-left-s-line
   ) {
   transform: scaleX(-1);
 }
@@ -173,6 +172,18 @@ app-root {
 }
 app-root > :is(main, cj-workspace) {
   flex: 1;
+}
+// Reserve the first screen while route chunks and asynchronous results load.
+app-root > cj-workspace,
+app-root > main:has(> .section, > .pricing-page, > cj-feature-story, > cj-discovery, #account-password) {
+  min-block-size: calc(100svh - 4rem);
+}
+.merchant-status > cj-skeleton {
+  display: block;
+  min-block-size: 21.5rem;
+}
+.application-layout > cj-skeleton {
+  min-block-size: 34rem;
 }
 main[data-static-summary] {
   display: none;
@@ -424,7 +435,8 @@ main:focus {
   }
 }
 .language {
-  font-family: var(--cj-font-arabic);
+  // One switch label should not fetch the entire Arabic face on English pages.
+  font-family: system-ui, sans-serif;
 }
 :root[lang='ar'] .language {
   font-family: var(--cj-font-sans);
@@ -476,7 +488,6 @@ main:focus {
   @include site.wrap;
   padding-block: var(--site-section);
 }
-.section-lede,
 .lede {
   max-inline-size: 60ch;
   margin: var(--cj-space-4) 0 0;
@@ -626,6 +637,8 @@ main:focus {
 }
 .store-photo {
   display: block;
+  inline-size: 100%;
+  aspect-ratio: 1440 / 900;
   overflow: hidden;
   border: 1px solid var(--cj-border);
   border-radius: var(--cj-radius-lg);
@@ -671,13 +684,6 @@ main:focus {
 }
 
 /* ---------- Page heading, join and account ---------- */
-.page-heading {
-  @include site.wrap;
-  padding-block: var(--site-section) 0;
-  h1 {
-    @include site.display(lg);
-  }
-}
 .application-layout {
   @include site.wrap;
   display: grid;
@@ -798,24 +804,6 @@ main:focus {
     overflow-wrap: anywhere;
   }
 }
-.directory-state {
-  padding: var(--cj-space-8);
-  border: 1px solid var(--cj-hairline);
-  border-radius: var(--cj-radius-md);
-  background: var(--cj-surface);
-  h2 {
-    margin: 0 0 var(--cj-space-2);
-    font-size: var(--cj-text-2xl);
-    font-weight: var(--cj-weight-semibold);
-  }
-}
-.empty-state {
-  margin: var(--cj-space-8) 0;
-  padding-block: var(--cj-space-10);
-  border-block: 1px solid var(--cj-hairline);
-  color: var(--cj-muted);
-}
-
 /* ---------- Footer ---------- */
 .site-footer {
   @include site.wrap;

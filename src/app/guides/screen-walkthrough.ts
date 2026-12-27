@@ -5,7 +5,7 @@ import { Component, computed, effect, inject, input, signal } from '@angular/cor
 import manifest from './screen-walkthroughs.json';
 import { Step, TourData, TourDocuments } from './tour-documents';
 import { TourMedia } from './tour-media';
-import { screenImageSources } from './screen-image-dimensions';
+import { screenImageSources } from './screen-image-sources';
 
 type Locale = 'en' | 'ar';
 export const walkthroughs: { id: string; en: string; ar: string; roles: string[] }[] = manifest;

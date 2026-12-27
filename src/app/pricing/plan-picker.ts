@@ -82,13 +82,18 @@ export class PlanPicker {
   t(en: string, ar: string) {
     return this.lang() === 'ar' ? ar : en;
   }
+  private readonly locale = computed(() => this.lang() === 'ar' ? 'ar-EG' : 'en-GB');
+  private readonly numberFormatter = computed(() => new Intl.NumberFormat(this.locale()));
+  private readonly durationFormatter = computed(() => new Intl.NumberFormat(this.locale(), {
+    style: 'unit', unit: 'day', unitDisplay: 'long',
+  }));
+  private readonly decimalFormats = new Map<string, Intl.NumberFormat>();
+
   localNumber(n: number) {
-    return new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB').format(n);
+    return this.numberFormatter().format(n);
   }
   trialDuration(days: number): string {
-    return new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en', {
-      style: 'unit', unit: 'day', unitDisplay: 'long'
-    }).format(days);
+    return this.durationFormatter().format(days);
   }
   applicationLabel(plan: Plan): string {
     const name = plan.translations[this.lang()]?.name || plan.name;
@@ -138,10 +143,17 @@ export class PlanPicker {
 
   private amount(minor: number, digits: number): string {
     const scale = 10 ** digits;
-    return new Intl.NumberFormat(this.lang() === 'ar' ? 'ar-EG' : 'en-GB', {
-      minimumFractionDigits: minor % scale === 0 ? 0 : digits,
-      maximumFractionDigits: digits,
-    }).format(minor / scale);
+    if (minor % scale === 0) return this.localNumber(minor / scale);
+    const key = this.locale() + digits;
+    let format = this.decimalFormats.get(key);
+    if (!format) {
+      format = new Intl.NumberFormat(this.locale(), {
+        minimumFractionDigits: digits,
+        maximumFractionDigits: digits,
+      });
+      this.decimalFormats.set(key, format);
+    }
+    return format.format(minor / scale);
   }
 
   price(plan: Plan): string {
@@ -167,14 +179,21 @@ export class PlanPicker {
         monthly.max_vendors !== annual.max_vendors || (monthly.max_branches ?? null) !== (annual.max_branches ?? null) ||
         (monthly.max_orders ?? null) !== (annual.max_orders ?? null) ||
         monthly.feature_keys.length !== annual.feature_keys.length ||
-        !monthly.feature_keys.every((key) => annual.feature_keys?.includes(key))) return null;
+        !monthly.feature_keys.every((key) => this.includesFeature(annual, key))) return null;
 
     const savings = this.minorUnits(monthly) * 12 - this.minorUnits(annual);
     return savings > 0 ? this.amount(savings, this.minorDigits(monthly.currency_code)) : null;
   }
 
+  private readonly featureKeys = new WeakMap<Plan, Set<string>>();
+
   includesFeature(plan: Plan, key: string): boolean {
-    return plan.feature_keys?.includes(key) ?? plan.feature_details?.some((feature) => feature.key === key) ?? false;
+    let keys = this.featureKeys.get(plan);
+    if (!keys) {
+      keys = new Set(plan.feature_keys ?? plan.feature_details?.map((feature) => feature.key));
+      this.featureKeys.set(plan, keys);
+    }
+    return keys.has(key);
   }
   limit(n: number | null) {
     return n === null ? this.t('Unlimited', 'بلا حد') : this.localNumber(n);

@@ -1,5 +1,5 @@
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
-import { screenImageSources } from '../guides/screen-image-dimensions';
+import { screenImageSources } from '../guides/screen-image-sources';
 import { Component, computed, input, signal } from '@angular/core';
 import { ProductPreview } from '../product-demo/product-preview';
 import type { LiveRole, ProductView } from '../product-demo/product-demo-client';

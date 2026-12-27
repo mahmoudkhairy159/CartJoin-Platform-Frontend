@@ -1,5 +1,5 @@
 import { Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { CustomerAuthForm } from './customer-auth-form';
 import { HttpErrorResponse } from '@angular/common/http';
 import { type CustomerAuthCapabilities, CustomerSession, LEGACY_CUSTOMER_AUTH_CAPABILITIES, PlatformApi } from '../platform-api';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -18,7 +18,7 @@ type MessageKey = keyof typeof messages | '';
 
 @Component({
   selector: 'cj-customer-auth',
-  imports: [FormsModule],
+  imports: [CustomerAuthForm],
   templateUrl: './customer-auth.html',
   styleUrl: './customer-auth.scss',
 })
@@ -63,9 +63,9 @@ export class CustomerAuth {
   private resendAt = 0;
   private expiresAt = 0;
   private registrationResendAfter = LEGACY_CUSTOMER_AUTH_CAPABILITIES.recovery_resend_after_seconds;
+  private timer?: ReturnType<typeof setTimeout>;
   constructor() {
-    const timer = setInterval(() => this.tick(), 1000);
-    this.destroyRef.onDestroy(() => clearInterval(timer));
+    this.destroyRef.onDestroy(() => clearTimeout(this.timer));
   }
   t(en: string, ar: string) { return this.lang() === 'ar' ? ar : en; }
   private message(key: MessageKey) { return key ? messages[key][this.lang() === 'ar' ? 1 : 0] : ''; }
@@ -76,12 +76,18 @@ export class CustomerAuth {
     this.identity = this.code = this.name = this.password = this.confirmation = this.challenge = '';
     this.errorKey.set(''); this.noticeKey.set('');
     // Keep an existing cooldown when switching forms; the server enforces the limit too.
-    this.expiresAt = 0; this.expired.set(false);
+    this.expiresAt = 0;
+    this.tick();
   }
   private tick() {
-    this.seconds.set(Math.max(0, Math.ceil((this.resendAt - Date.now()) / 1000)));
+    clearTimeout(this.timer);
+    const now = Date.now();
+    this.seconds.set(Math.max(0, Math.ceil((this.resendAt - now) / 1000)));
     if (this.seconds() === 0) this.rateLimited.set(false);
-    this.expired.set(this.expiresAt > 0 && Date.now() >= this.expiresAt);
+    this.expired.set(this.expiresAt > 0 && now >= this.expiresAt);
+    // Once the countdown ends, only the expiry time needs a wake-up.
+    const delay = this.seconds() ? 1000 : this.expiresAt - now;
+    if (delay > 0) this.timer = setTimeout(() => this.tick(), delay);
   }
   private cooldown(seconds: number) {
     this.resendAt = Date.now() + Math.max(1, seconds) * 1000;

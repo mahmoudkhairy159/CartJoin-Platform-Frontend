@@ -1,4 +1,4 @@
-import { TestBed } from '@angular/core/testing';
+import { DeferBlockState, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse, HttpHeaders } from '@angular/common/http';
 import { of, Subject, throwError } from 'rxjs';
 import { CustomerAuth } from './customer-auth';
@@ -53,8 +53,10 @@ describe('Central customer signup and recovery', () => {
     component.choose('signup');component.identity='+201000000001';component.sendCode();
     expect(component.seconds()).toBe(120);expect(component.error()).not.toContain('private backend detail');fixture.destroy();
   });
-  it('retains password-manager fields, Arabic labels and verification-code autocomplete', () => {
+  it('retains password-manager fields, Arabic labels and verification-code autocomplete', async () => {
     const {component,fixture}=setup();fixture.componentRef.setInput('lang','ar');component.choose('signup');component.identity='+201000000001';component.sendCode();fixture.detectChanges();
+    const [form] = await fixture.getDeferBlocks();
+    await form.render(DeferBlockState.Complete);
     expect(fixture.nativeElement.querySelector('[autocomplete="one-time-code"]')).not.toBeNull();
     expect(fixture.nativeElement.querySelectorAll('[autocomplete="new-password"]').length).toBe(2);
     expect(fixture.nativeElement.querySelector('label[for="customer-help-code"]').textContent).toContain('رمز');fixture.destroy();

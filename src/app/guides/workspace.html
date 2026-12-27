@@ -17,6 +17,11 @@
       </div>
     }
   </main>
+  } @error {
+  <main id="main" tabindex="-1" class="library-loading">
+    <p role="alert">{{ t('The tours couldn’t load.', 'تعذّر تحميل الجولات.') }}</p>
+    <button class="button secondary" type="button" (click)="reloadPage()">{{ t('Reload page', 'إعادة تحميل الصفحة') }}</button>
+  </main>
   } } @else {
   <main id="main" tabindex="-1" class="tour-layout">
     <div class="tour-guide">
@@ -28,12 +33,20 @@
       >
     </div>
     <div class="workspace-screen">
-      <cj-product-preview
-        [lang]="lang()"
-        [role]="current().role"
-        [view]="chapter()"
-        (roleChange)="switchWorkspace($event)"
-      />
+      @defer (on immediate) {
+        <cj-product-preview
+          [lang]="lang()"
+          [role]="current().role"
+          [view]="chapter()"
+          (roleChange)="switchWorkspace($event)"
+        />
+      } @placeholder {
+        <cj-skeleton class="preview-loading" [attr.data-view]="chapter()"
+          [kind]="chapter() === 'catalog' || chapter() === 'shop' ? 'card' : 'text'" [label]="t('Loading preview…', 'جارٍ تحميل المعاينة…')" />
+      } @error {
+        <p role="alert">{{ t('The preview couldn’t load.', 'تعذّر تحميل المعاينة.') }}</p>
+        <button class="button secondary" type="button" (click)="reloadPage()">{{ t('Reload page', 'إعادة تحميل الصفحة') }}</button>
+      }
       <div class="tour-pagination">
         <span
           >{{ t('Step', 'الخطوة') }} {{ stepNumber().format(position() + 1) }} {{ t('of', 'من') }} {{

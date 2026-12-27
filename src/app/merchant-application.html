@@ -1,0 +1,200 @@
+@let app = application();
+<form class="application-card" novalidate (ngSubmit)="applicationForm.invalid ? app.showFieldErrors() : app.advance()" #applicationForm="ngForm">
+  @if (app.restoredApplicationAttempt() && !app.submitted()) {
+    <p role="status">{{ app.text('An application may already have been received. Enter the same details to recover its reference.', 'قد يكون طلبك قد وصل بالفعل. أدخل البيانات نفسها لاستعادة رقمه المرجعي.') }}</p>
+    <button class="button secondary" type="button" [disabled]="app.busy()" (click)="app.startAnotherApplication()">
+      {{ app.text('Use a new application reference', 'ابدأ طلبًا جديدًا') }}
+    </button>
+  }
+  @if (app.submitted()) {
+    <div class="receipt" role="status">
+      <h2>{{ app.text('Application received', 'تم استلام الطلب') }}</h2>
+      <p>
+        {{
+          app.text(
+            'Save your application number. Use it with the phone number you entered to check our decision.',
+            'احتفظ برقم الطلب. استخدمه مع رقم الهاتف الذي سجّلته لمعرفة نتيجة المراجعة.'
+          )
+        }}
+      </p>
+      <bdi>{{ app.receipt() }}</bdi>
+      <p>
+        <a
+          class="line-link"
+          [href]="app.path('status')"
+          (click)="
+            $event.preventDefault();
+            app.reference = app.receipt();
+            app.verificationPhone = app.phone;
+            app.clearLookup();
+            app.navigate('status')
+          "
+          >{{ app.text('Check application status', 'تحقق من حالة الطلب') }}
+          <i class="ri-arrow-right-line" aria-hidden="true"></i></a
+        >
+      </p>
+    </div>
+  } @else {
+    @if (app.offerUnavailable() && !app.canRetryApplication()) {
+      <p class="form-note" role="status">{{ app.text('This plan is no longer available for your store type. Choose another plan in step two, or ask us to help.', 'لم تعد هذه الباقة متاحة لنوع متجرك. اختر باقة أخرى في الخطوة الثانية أو اطلب المساعدة في الاختيار.') }}</p>
+    }
+    @if (app.step() === 1) {
+      <h2>{{ app.text('Business and contact', 'النشاط وبيانات التواصل') }}</h2>
+      @if (app.selectedOffer(); as offer) {
+        <p class="plan-selection">{{ app.text('Your chosen plan', 'الباقة التي اخترتها') }}<br><strong>{{ app.planTerms(offer) }}</strong></p>
+      }
+      <div class="field">
+        <label for="join-business">{{ app.text('Business name', 'اسم النشاط') }}</label>
+        <input id="join-business" #businessField="ngModel" [(ngModel)]="app.businessName" name="business_name"
+          required minlength="3" maxlength="255" autocomplete="organization"
+          [attr.aria-invalid]="businessField.invalid && (businessField.touched || applicationForm.submitted) ? 'true' : null"
+          [attr.aria-describedby]="businessField.invalid && (businessField.touched || applicationForm.submitted) ? 'join-business-error' : null" />
+        @if (businessField.invalid && (businessField.touched || applicationForm.submitted)) {
+          <p id="join-business-error" class="field-error">{{ app.text('Enter your business name, at least 3 characters.', 'أدخل اسم نشاطك، ٣ أحرف على الأقل.') }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="join-owner">{{ app.text('Owner name', 'اسم المالك') }}</label>
+        <input id="join-owner" #ownerField="ngModel" [(ngModel)]="app.ownerName" name="owner_name"
+          required minlength="3" maxlength="255" autocomplete="name"
+          [attr.aria-invalid]="ownerField.invalid && (ownerField.touched || applicationForm.submitted) ? 'true' : null"
+          [attr.aria-describedby]="ownerField.invalid && (ownerField.touched || applicationForm.submitted) ? 'join-owner-error' : null" />
+        @if (ownerField.invalid && (ownerField.touched || applicationForm.submitted)) {
+          <p id="join-owner-error" class="field-error">{{ app.text('Enter the owner’s full name, at least 3 characters.', 'أدخل اسم المالك كاملًا، ٣ أحرف على الأقل.') }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="join-phone">{{ app.text('Phone', 'الهاتف') }}</label>
+        <input id="join-phone" #phoneJoinField="ngModel" [(ngModel)]="app.phone" name="phone"
+          required pattern="[+]?[0-9٠-٩۰-۹]{10,15}" type="tel" dir="ltr" autocomplete="tel"
+          [attr.aria-invalid]="phoneJoinField.invalid && (phoneJoinField.touched || applicationForm.submitted) ? 'true' : null"
+          [attr.aria-describedby]="phoneJoinField.invalid && (phoneJoinField.touched || applicationForm.submitted) ? 'join-phone-error' : null" />
+        @if (phoneJoinField.invalid && (phoneJoinField.touched || applicationForm.submitted)) {
+          <p id="join-phone-error" class="field-error">{{ app.text('Enter 10 to 15 digits. You can start with + for the country code.', 'أدخل من ١٠ إلى ١٥ رقمًا. يمكنك البدء بعلامة + لرمز الدولة.') }}</p>
+        }
+      </div>
+      <div class="field">
+        <label for="join-email">{{ app.text('Email (optional)', 'البريد الإلكتروني (اختياري)') }}</label>
+        <input id="join-email" #emailField="ngModel" [(ngModel)]="app.email" name="email"
+          email type="email" maxlength="255" dir="ltr" autocomplete="email"
+          [attr.aria-invalid]="emailField.invalid && (emailField.touched || applicationForm.submitted) ? 'true' : null"
+          [attr.aria-describedby]="emailField.invalid && (emailField.touched || applicationForm.submitted) ? 'join-email-error' : null" />
+        @if (emailField.invalid && (emailField.touched || applicationForm.submitted)) {
+          <p id="join-email-error" class="field-error">{{ app.text('Enter an email like name@example.com, or leave it empty.', 'أدخل بريدًا مثل name@example.com أو اترك الحقل فارغًا.') }}</p>
+        }
+      </div>
+    } @else if (app.step() === 2) {
+      <h2>{{ app.text('Store type and plan', 'نوع المتجر والباقة') }}</h2>
+      <div class="field">
+        <label for="join-mode">{{ app.text('Who will sell here?', 'من سيبيع في متجرك؟') }}</label>
+        <select id="join-mode" [ngModel]="app.mode" name="requested_mode" (ngModelChange)="app.updateChoice($event, app.selectedPlan)">
+          <option [ngValue]="1">{{ app.text('Independent store', 'متجر مستقل') }}</option>
+          <option [ngValue]="2">{{ app.text('Marketplace', 'سوق إلكتروني متعدد البائعين') }}</option>
+        </select>
+      </div>
+      <div class="field" [attr.aria-busy]="app.plansLoading()" [class.plan-field-loading]="app.plansLoading() && !app.planPagination()">
+        <label for="join-plan-search">{{ app.text('Search plans', 'ابحث في الباقات') }}</label>
+        <input id="join-plan-search" type="search" [value]="app.planSearch()" (input)="app.searchPlans($any($event.target).value)" />
+        <label for="join-plan">{{ app.text('Plan (optional)', 'الباقة (اختياري)') }}</label>
+        <select id="join-plan" [ngModel]="app.selectedPlan" name="plan_id" (ngModelChange)="app.updateChoice(app.mode, $event)">
+          @if (app.selectedPlan && !app.selectedOffer()) {
+            <option [ngValue]="app.selectedPlan" disabled>{{ app.text('Your selected plan', 'الباقة التي اخترتها') }}</option>
+          } @else if (app.selectedOffer(); as selected) {
+            @if (!app.plans().includes(selected)) {
+              <option [ngValue]="selected.id">{{ app.planTerms(selected) }}</option>
+            }
+          }
+          <option [ngValue]="null">{{ app.text('Help me choose', 'ساعدني على الاختيار') }}</option>
+          @for (plan of app.plans(); track plan.id) {
+            @if (app.eligibleApplicationOffer(plan)) {
+              <option [ngValue]="plan.id">
+                {{ app.planTerms(plan) }}
+              </option>
+            }
+          }
+        </select>
+        @if (app.plansLoading() && !app.planPagination()) {
+          <cj-skeleton class="plan-select-skeleton" kind="form" [columns]="1"
+            [label]="app.text('Loading plans…', 'جارٍ تحميل الباقات…')" />
+        }
+        <cj-pagination [pagination]="app.planPagination()" [loading]="app.plansLoading()" [lang]="app.language()"
+          [label]="app.text('Plan options pages', 'صفحات خيارات الباقات')" (pageChange)="app.loadPlans(false, $event)" />
+      </div>
+      @if (app.planError()) {
+        <p class="form-note" role="alert">
+          {{
+            app.text(
+              'Plans couldn’t be loaded. You can apply without one.',
+              'تعذّر تحميل الباقات. يمكنك التقديم دون اختيار باقة.'
+            )
+          }}
+        </p>
+      }
+    } @else {
+      <h2>{{ app.text('Review your application', 'مراجعة طلبك') }}</h2>
+      <dl class="review">
+        <dt>{{ app.text('Business', 'النشاط') }}</dt>
+        <dd>{{ app.businessName }}</dd>
+        <dt>{{ app.text('Owner', 'المالك') }}</dt>
+        <dd>{{ app.ownerName }}</dd>
+        <dt>{{ app.text('Phone', 'الهاتف') }}</dt>
+        <dd>
+          <bdi>{{ app.phone }}</bdi>
+        </dd>
+        @if (app.email) {
+          <dt>{{ app.text('Email', 'البريد الإلكتروني') }}</dt>
+          <dd>
+            <bdi>{{ app.email }}</bdi>
+          </dd>
+        }
+        <dt>{{ app.text('Store type', 'نوع المتجر') }}</dt>
+        <dd>
+          {{ app.mode === 1 ? app.text('Independent store', 'متجر مستقل') : app.text('Marketplace', 'سوق إلكتروني متعدد البائعين') }}
+        </dd>
+        <dt>{{ app.text('Plan', 'الباقة') }}</dt>
+        <dd>
+          @if (app.offerUnavailable() && !app.canRetryApplication()) {
+            {{ app.text('Selected plan unavailable', 'الباقة المختارة غير متاحة') }}
+          } @else if (app.selectedOffer(); as offer) {
+            {{ app.planTerms(offer) }}
+          } @else if (app.selectedPlan) {
+            {{ app.canRetryApplication() ? app.text('Originally selected plan', 'الباقة المختارة في الطلب الأصلي') : app.text('Confirming your selected plan…', 'جارٍ التحقق من الباقة التي اخترتها…') }}
+          } @else {
+            {{ app.text('Not chosen yet. We’ll help you pick one', 'لم تُحدَّد بعد. سنساعدك على الاختيار') }}
+          }
+        </dd>
+      </dl>
+      <p class="quiet-note review-note">{{ app.text('You’ll get a reference number to track your application on the status page. There is no charge when you apply.', 'ستحصل على رقم مرجعي لمتابعة طلبك في صفحة الحالة. لا تُفرض أي رسوم عند تقديم الطلب.') }}</p>
+    }
+    @if (app.planError() && app.selectedPlan && !app.canRetryApplication()) {
+      <p class="form-note" role="alert">{{ app.text('We couldn’t confirm the current terms for this plan.', 'تعذّر التحقق من السعر الحالي لهذه الباقة.') }}
+        <button type="button" class="text-button" (click)="app.loadPlans()">{{ app.text('Reload plans', 'أعد تحميل الباقات') }}</button>
+        <button type="button" class="text-button" (click)="app.updateChoice(app.mode, null)">{{ app.text('Apply without a plan', 'تابع دون اختيار باقة') }}</button>
+      </p>
+    }
+    @if (app.error()) {
+      <p class="form-error" role="alert">{{ app.error() }}</p>
+    }
+    <div class="form-actions">
+      @if (app.step() > 1) {
+        <button
+          type="button"
+          class="text-button"
+          [disabled]="app.busy()"
+          (click)="app.step.update(app.previousStep)"
+        >
+          <i class="ri-arrow-left-line" aria-hidden="true"></i>{{ app.text('Back', 'رجوع') }}
+        </button>
+      }
+      <button class="button" type="submit" [disabled]="app.busy() || (app.step() === 3 && app.applicationOfferBlocked())">
+        {{
+          app.step() < 3
+            ? app.text('Continue', 'متابعة')
+            : app.busy()
+              ? app.text('Submitting…', 'جارٍ الإرسال…')
+              : app.text('Submit for review', 'إرسال للمراجعة')
+        }}
+      </button>
+    </div>
+  }
+</form>

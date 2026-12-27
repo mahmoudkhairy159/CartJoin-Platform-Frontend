@@ -17,7 +17,7 @@
         font-style: normal;
         font-display: optional;
         font-weight: $weight;
-        src: url('#{$file}.woff2') format('woff2'), url('#{$file}.woff') format('woff');
+        src: url('#{$file}.woff2') format('woff2');
         unicode-range: map.get($font, unicode, $subset);
       }
     }

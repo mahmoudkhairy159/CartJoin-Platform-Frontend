@@ -325,6 +325,8 @@ h2 {
 
 .catalog-plate {
   min-inline-size: 0;
+  inline-size: 100%;
+  aspect-ratio: 1440 / 900;
   overflow: hidden;
   border: 1px solid var(--cj-border);
   border-radius: var(--cj-radius-lg);

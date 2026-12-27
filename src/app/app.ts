@@ -4,7 +4,7 @@ import { readPendingApplicationKey, rememberPendingApplicationKey } from './appl
 import { formatMoney } from './money-format';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
-import { screenImageSources } from './guides/screen-image-dimensions';
+import { screenImageSources } from './guides/screen-image-sources';
 import { CustomerPurchases } from './discovery/customer-purchases';
 import { CustomerSessionStore } from './customer-auth/customer-session.store';
 import { CustomerAuth } from './customer-auth/customer-auth';
@@ -16,10 +16,11 @@ import { MerchantOwnerSetup } from './merchant-owner-setup';
 import { PlanPicker } from './pricing/plan-picker';
 import { Workspace } from './guides/workspace';
 
-import { afterNextRender, effect, Component, computed, DestroyRef, signal, inject, Injector, HostListener } from '@angular/core';
+import { afterNextRender, effect, Component, computed, DestroyRef, signal, inject, Injector, HostListener, untracked, viewChild } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
-import { FormsModule } from '@angular/forms';
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import { MerchantApplication } from './merchant-application';
+import { StatusLookup } from './status-lookup';
+import { NgTemplateOutlet } from '@angular/common';
 import type { Subscription } from 'rxjs';
 import type { Pagination } from '@cartjoin/dashboard-core/pagination';
 import pageMeta from './page-meta.json';
@@ -42,7 +43,7 @@ const pages: Page[] = [
 @Component({
   selector: 'app-root',
   providers: [CustomerSessionStore],
-  imports: [AppImageComponent, SkeletonComponent, DatePipe, FormsModule, NgTemplateOutlet, Workspace, StorePreview, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, CustomerGoogleLink, PlatformPagination, MerchantOwnerSetup, MerchantCorrection],
+  imports: [AppImageComponent, SkeletonComponent, MerchantApplication, StatusLookup, NgTemplateOutlet, Workspace, StorePreview, PlanPicker, FeatureStory, Discovery, CustomerPurchases, CustomerAuth, CustomerGoogleLink, PlatformPagination, MerchantOwnerSetup, MerchantCorrection],
   templateUrl: './app.html',
 })
 export class App {
@@ -129,6 +130,15 @@ export class App {
   }
   readonly language = signal<'en' | 'ar'>('en');
   readonly arabic = computed(() => this.language() === 'ar');
+  private readonly sessionDates = computed(() => new Intl.DateTimeFormat(this.arabic() ? 'ar-EG' : 'en-US', {
+    dateStyle: 'medium', timeStyle: 'medium',
+  }));
+
+  sessionDate(timestamp: string): string {
+    const instant = Date.parse(timestamp);
+    return Number.isFinite(instant) ? this.sessionDates().format(instant) : '';
+  }
+
   readonly view = signal<Page>('home');
   readonly pageSummary = computed(() => pageMeta[this.view()][this.language()]);
 
@@ -138,6 +148,7 @@ export class App {
   }
 
   private readonly api = inject(PlatformApi);
+  private readonly homePricing = viewChild('inlinePlans');
   readonly plans = signal<Plan[]>([]);
   readonly plansLoading = signal(false);
   private planRequest?: Subscription;
@@ -234,6 +245,10 @@ export class App {
   });
   private customerAuthRequest?: Subscription;
   constructor() {
+    // The viewport-deferred picker is the first consumer of home pricing.
+    effect(() => {
+      if (this.homePricing()) untracked(() => this.loadPlans(false, 1));
+    });
     effect((onCleanup) => {
       if (this.view() !== 'plans') return;
       const request = this.api.capacityPacks().subscribe({
@@ -242,9 +257,15 @@ export class App {
       });
       onCleanup(() => request.unsubscribe());
     });
-    const authRefreshTimer = window.setInterval(() => this.refreshVisibleCustomerPolicy(), 60_000);
+    effect((onCleanup) => {
+      if (this.view() !== 'account') return;
+      const timer = window.setInterval(() => this.refreshVisibleCustomerPolicy(), 60_000);
+      onCleanup(() => window.clearInterval(timer));
+    });
     inject(DestroyRef).onDestroy(() => {
-      window.clearInterval(authRefreshTimer);
+      clearTimeout(this.searchTimer);
+      this.planRequest?.unsubscribe();
+      this.selectedOfferRequest?.unsubscribe();
       this.lookupRequest?.unsubscribe();
       this.customerAuthRequest?.unsubscribe();
     });
@@ -259,15 +280,24 @@ export class App {
   eligibleApplicationOffer(plan: Plan): boolean {
     return plan.id !== this.rejectedOfferId && (this.mode === 1 || plan.marketplace_enabled);
   }
+  private readonly planFormats = new Map<string, Intl.NumberFormat>();
+  private readonly versionFormat = computed(() => new Intl.NumberFormat(this.arabic() ? 'ar-EG' : 'en'));
+
   planTerms(plan: Plan): string {
-    const price = new Intl.NumberFormat(this.arabic() ? 'ar-EG' : 'en-GB', {
-      style: 'currency',
-      currency: plan.currency_code,
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2,
-    }).format(Number(plan.price));
+    const key = this.language() + plan.currency_code;
+    let formatter = this.planFormats.get(key);
+    if (!formatter) {
+      formatter = new Intl.NumberFormat(this.arabic() ? 'ar-EG' : 'en-GB', {
+        style: 'currency',
+        currency: plan.currency_code,
+        minimumFractionDigits: 0,
+        maximumFractionDigits: 2,
+      });
+      this.planFormats.set(key, formatter);
+    }
+    const price = formatter.format(Number(plan.price));
     const period = plan.billing_cycle === 1 ? this.text('monthly', 'شهريًا') : this.text('yearly', 'سنويًا');
-    const version = new Intl.NumberFormat(this.arabic() ? 'ar-EG' : 'en').format(plan.version);
+    const version = this.versionFormat().format(plan.version);
     const testLabel = plan.is_test ? ' · ' + this.text('Test', 'اختبار') : '';
     return `${this.planName(plan)} · ${price} ${period} · ${this.text('Version', 'النسخة')} ${version}${testLabel}`;
   }
@@ -286,6 +316,7 @@ export class App {
     if (modeChanged && this.view() === 'join') this.loadPlans(false, 1);
   }
   advance(): void {
+    if (this.step() === 1 && !this.planLocale) this.loadPlans(false, 1);
     if (this.step() < 3) this.step.update((step) => step + 1);
     else this.submit();
   }
@@ -516,13 +547,17 @@ export class App {
   }
   private loadRouteData(planPage = 1): void {
     const view = this.view();
-    if (view === 'home' || view === 'plans' || view === 'join') {
-      this.loadPlans(false, planPage);
-    } else {
-      clearTimeout(this.searchTimer);
-      this.planRequest?.unsubscribe();
+    clearTimeout(this.searchTimer);
+    if (view !== 'join') {
       this.selectedOfferRequest?.unsubscribe();
       this.selectedOfferLoadingFor = null;
+    }
+    // A direct application with no chosen offer needs prices only on step two.
+    const needsOffers = view === 'join' && (this.selectedPlan !== null || this.step() > 1 || !!this.planLocale);
+    if (view === 'plans' || needsOffers || (view === 'home' && this.homePricing())) {
+      this.loadPlans(false, planPage);
+    } else {
+      this.planRequest?.unsubscribe();
       this.planRequestKey = undefined;
       this.plansLoading.set(false);
     }

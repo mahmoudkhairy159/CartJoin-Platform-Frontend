@@ -21,7 +21,7 @@ import {
   merge, reduce, takeUntil, timer,
 } from "rxjs";
 import { PlatformApi, PublicOffer, PublicStore } from "../platform-api";
-import { screenImageSources } from '../guides/screen-image-dimensions';
+import { screenImageSources } from '../guides/screen-image-sources';
 import { discoveryDestination } from './discovery-destination';
 
 type View = "stores" | "offers" | "sellers";

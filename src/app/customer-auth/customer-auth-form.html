@@ -1,0 +1,54 @@
+@let auth = controller();
+<form (ngSubmit)="auth.verifying() ? auth.complete() : auth.sendCode()" #helpForm="ngForm">
+  <h3>{{ auth.mode() === 'signup' ? auth.t('Verify your phone', 'تحقق من هاتفك') : auth.t('Set or reset your password', 'عيّن كلمة المرور أو أعد تعيينها') }}</h3>
+  <div class="field">
+    <label for="customer-help-identity">{{ auth.mode() === 'signup' ? auth.t('Mobile phone with country code', 'رقم الهاتف مع رمز الدولة') : auth.t('Phone or email', 'الهاتف أو البريد الإلكتروني') }}</label>
+    <input id="customer-help-identity" name="helpIdentity" [(ngModel)]="auth.identity" [type]="auth.mode() === 'signup' ? 'tel' : 'text'" [autocomplete]="auth.mode() === 'signup' ? 'tel' : 'username'" [disabled]="auth.busy() || auth.verifying()" required [maxlength]="auth.mode() === 'signup' ? 32 : 254" dir="ltr" />
+    @if (auth.verifying()) {
+      <p class="field-hint">{{ auth.t('If you receive a code, enter it below. Never share it with anyone.', 'إذا وصلك رمز، فأدخله أدناه ولا تشاركه مع أي شخص.') }}</p>
+    } @else if (auth.mode() === 'recovery' && auth.recoveryChannelHint()) {
+      <p class="field-hint">{{ auth.recoveryChannelHint() }}</p>
+    }
+  </div>
+  @if (auth.verifying()) {
+    <div class="field">
+      <label for="customer-help-code">{{ auth.t('Verification code', 'رمز التحقق') }}</label>
+      <input id="customer-help-code" class="code" name="helpCode" [(ngModel)]="auth.code" inputmode="numeric" autocomplete="one-time-code" required pattern="[0-9]{6}" maxlength="6" [disabled]="auth.busy()" dir="ltr" />
+    </div>
+    @if (auth.mode() === 'signup') {
+      <div class="field">
+        <label for="customer-help-name">{{ auth.t('Your name', 'اسمك') }}</label>
+        <input id="customer-help-name" name="helpName" [(ngModel)]="auth.name" autocomplete="name" required minlength="2" maxlength="120" [disabled]="auth.busy()" />
+      </div>
+    }
+    <div class="field">
+      <label for="customer-help-password">{{ auth.t('New password', 'كلمة المرور الجديدة') }}</label>
+      <input id="customer-help-password" name="helpPassword" [(ngModel)]="auth.password" type="password" autocomplete="new-password" required minlength="8" maxlength="128" [disabled]="auth.busy()" aria-describedby="customer-password-hint" />
+      <p class="field-hint" id="customer-password-hint">{{ auth.t('Use 8–128 characters with uppercase and lowercase Latin letters, a number and a symbol. Your password manager can help.', 'استخدم 8–128 حرفًا تتضمن أحرفًا لاتينية كبيرة وصغيرة ورقمًا ورمزًا. يمكنك الاستعانة بمدير كلمات المرور.') }}</p>
+    </div>
+    <div class="field">
+      <label for="customer-help-confirmation">{{ auth.t('Confirm new password', 'تأكيد كلمة المرور الجديدة') }}</label>
+      <input id="customer-help-confirmation" name="helpConfirmation" [(ngModel)]="auth.confirmation" type="password" autocomplete="new-password" required minlength="8" maxlength="128" [disabled]="auth.busy()" />
+    </div>
+    @if (auth.expired()) { <p class="form-note" role="status">{{ auth.t('This code has expired. Request a new code below.', 'انتهت صلاحية الرمز. اطلب رمزًا جديدًا أدناه.') }}</p> }
+  }
+  <button class="button" type="submit" [disabled]="auth.busy() || auth.rateLimited() || helpForm.invalid || (auth.verifying() ? auth.expired() : !auth.canRequestCode() || auth.seconds() > 0)">
+    {{ auth.busy()
+      ? (auth.verifying()
+        ? (auth.mode() === 'signup' ? auth.t('Creating your account…', 'جارٍ إنشاء حسابك…') : auth.t('Saving your password…', 'جارٍ حفظ كلمة المرور…'))
+        : auth.t('Requesting a code…', 'جارٍ طلب الرمز…'))
+      : auth.verifying() ? (auth.mode() === 'signup' ? auth.t('Create customer account', 'إنشاء حساب العميل') : auth.t('Save password', 'حفظ كلمة المرور')) : auth.t('Request code', 'طلب رمز') }}
+  </button>
+  @if (auth.mode() === 'recovery' && !auth.verifying()) {
+    <button class="text-button" type="button" (click)="auth.useExistingCode()" [disabled]="auth.busy() || helpForm.invalid">
+      {{ auth.t('I already have a code', 'لديّ رمز بالفعل') }}
+    </button>
+  }
+  @if (auth.verifying()) {
+    <div class="secondary-actions">
+      <button class="text-button" type="button" (click)="auth.sendCode()" [disabled]="auth.busy() || !auth.canRequestCode() || auth.seconds() > 0"><i class="ri-refresh-line" aria-hidden="true"></i>{{ auth.t('Request a new code', 'طلب رمز جديد') }}</button>
+      <button class="text-button" type="button" (click)="auth.choose(auth.mode()!)" [disabled]="auth.busy()">{{ auth.t('Change contact', 'تغيير وسيلة التواصل') }}</button>
+    </div>
+  }
+  @if (auth.seconds()) { <p class="field-hint countdown">{{ auth.t('You can request another code in', 'يمكنك طلب رمز آخر بعد') }} <bdi>{{ auth.seconds() }}</bdi> {{ auth.t('seconds.', 'ثانية.') }}</p> }
+</form>

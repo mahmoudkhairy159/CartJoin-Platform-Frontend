@@ -1,7 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { afterNextRender, Component, computed, contentChild, ElementRef, inject, Injector, input, linkedSignal, signal, TemplateRef, viewChild } from '@angular/core';
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
-import { screenImageSources } from './screen-image-dimensions';
+import { screenImageSources } from './screen-image-sources';
 
 @Component({
   selector: 'cj-tour-media',

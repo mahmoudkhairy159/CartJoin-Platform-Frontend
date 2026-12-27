@@ -145,15 +145,13 @@
         </div>
       </section>
       <section class="store-spread">
-        <a class="store-photo" [href]="demo('shop')" [attr.aria-label]="text('Open the sample store', 'افتح المتجر التجريبي')"
-          ><img appImage appImagePlaceholder appImageFallback="/cartjoin-mark.svg"
-            width="1440"
-            height="900"
-            [src]="shopSample()"
-            [appImageSources]="shopSampleSources()"
-            appImageSizes="(min-width: 850px) 48vw, 100vw"
-            alt=""
-        /></a>
+        <a #storePhoto class="store-photo" [href]="demo('shop')" [attr.aria-label]="text('Open the sample store', 'افتح المتجر التجريبي')">
+          @defer (on viewport(storePhoto)) {
+            <img appImage appImagePlaceholder appImageFallback="/cartjoin-mark.svg"
+              width="1440" height="900" [src]="shopSample()" [appImageSources]="shopSampleSources()"
+              appImageSizes="(min-width: 1376px) 606px, (min-width: 1024px) 48vw, 100vw" alt="" />
+          }
+        </a>
         <div>
           <h2>{{ text('Let customers shop in their language', 'دع عملاءك يتسوّقون بلغتهم') }}</h2>
           <p>
@@ -186,7 +184,7 @@
           >
         </div>
         @defer (on viewport(pricing)) {
-          <cj-plan-picker
+          <cj-plan-picker #inlinePlans
             [lang]="language()"
             [plans]="plans()"
             [loading]="plansLoading()"
@@ -236,21 +234,21 @@
           />
           <cj-pagination [pagination]="planPagination()" [loading]="plansLoading()" [lang]="language()"
             [label]="text('Plan pages', 'صفحات الباقات')" (pageChange)="loadPlans(false, $event)" />
+          @if (capacityPacks().length && !plansLoading()) {
+            <section aria-labelledby="pack-title">
+              <h2 id="pack-title">{{ text('Capacity packs', 'إضافات السعة') }}</h2>
+              <ul>
+                @for (pack of capacityPacks(); track pack.id) {
+                  <li>+{{ pack.units }} {{ pack.resource === 'staff' ? text('staff', 'موظف') : text('branches', 'فرع') }} ·
+                    {{ formatMoney(pack.price) }} {{ pack.currency_code }} · {{ pack.billing_cycle === 2 ? text('yearly', 'سنويًا') : text('monthly', 'شهريًا') }}</li>
+                }
+              </ul>
+            </section>
+          }
         } @placeholder {
           <ng-container *ngTemplateOutlet="sectionLoading" />
         } @error {
           <ng-container *ngTemplateOutlet="sectionError" />
-        }
-        @if (capacityPacks().length) {
-          <section aria-labelledby="pack-title">
-            <h2 id="pack-title">{{ text('Capacity packs', 'إضافات السعة') }}</h2>
-            <ul>
-              @for (pack of capacityPacks(); track pack.id) {
-                <li>+{{ pack.units }} {{ pack.resource === 'staff' ? text('staff', 'موظف') : text('branches', 'فرع') }} ·
-                  {{ formatMoney(pack.price) }} {{ pack.currency_code }} · {{ pack.billing_cycle === 2 ? text('yearly', 'سنويًا') : text('monthly', 'شهريًا') }}</li>
-              }
-            </ul>
-          </section>
         }
       </section>
     }
@@ -282,205 +280,13 @@
             <p class="quiet-note">{{ text('Four fields to start. No payment details.', 'أربعة حقول للبدء. لا حاجة إلى بيانات الدفع.') }}</p>
           }
         </div>
-        <form class="application-card" novalidate (ngSubmit)="applicationForm.invalid ? showFieldErrors() : advance()" #applicationForm="ngForm">
-          @if (restoredApplicationAttempt() && !submitted()) {
-            <p role="status">{{ text('An application may already have been received. Enter the same details to recover its reference.', 'قد يكون طلبك قد وصل بالفعل. أدخل البيانات نفسها لاستعادة رقمه المرجعي.') }}</p>
-            <button class="button secondary" type="button" [disabled]="busy()" (click)="startAnotherApplication()">
-              {{ text('Use a new application reference', 'ابدأ طلبًا جديدًا') }}
-            </button>
-          }
-          @if (submitted()) {
-            <div class="receipt" role="status">
-              <h2>{{ text('Application received', 'تم استلام الطلب') }}</h2>
-              <p>
-                {{
-                  text(
-                    'Save your application number. Use it with the phone number you entered to check our decision.',
-                    'احتفظ برقم الطلب. استخدمه مع رقم الهاتف الذي سجّلته لمعرفة نتيجة المراجعة.'
-                  )
-                }}
-              </p>
-              <bdi>{{ receipt() }}</bdi>
-              <p>
-                <a
-                  class="line-link"
-                  [href]="path('status')"
-                  (click)="
-                    $event.preventDefault();
-                    reference = receipt();
-                    verificationPhone = phone;
-                    clearLookup();
-                    navigate('status')
-                  "
-                  >{{ text('Check application status', 'تحقق من حالة الطلب') }}
-                  <i class="ri-arrow-right-line" aria-hidden="true"></i></a
-                >
-              </p>
-            </div>
-          } @else {
-            @if (offerUnavailable() && !canRetryApplication()) {
-              <p class="form-note" role="status">{{ text('This plan is no longer available for your store type. Choose another plan in step two, or ask us to help.', 'لم تعد هذه الباقة متاحة لنوع متجرك. اختر باقة أخرى في الخطوة الثانية أو اطلب المساعدة في الاختيار.') }}</p>
-            }
-            @if (step() === 1) {
-              <h2>{{ text('Business and contact', 'النشاط وبيانات التواصل') }}</h2>
-              @if (selectedOffer(); as offer) {
-                <p class="plan-selection">{{ text('Your chosen plan', 'الباقة التي اخترتها') }}<br><strong>{{ planTerms(offer) }}</strong></p>
-              }
-              <div class="field">
-                <label for="join-business">{{ text('Business name', 'اسم النشاط') }}</label>
-                <input id="join-business" #businessField="ngModel" [(ngModel)]="businessName" name="business_name"
-                  required minlength="3" maxlength="255" autocomplete="organization"
-                  [attr.aria-invalid]="businessField.invalid && (businessField.touched || applicationForm.submitted) ? 'true' : null"
-                  [attr.aria-describedby]="businessField.invalid && (businessField.touched || applicationForm.submitted) ? 'join-business-error' : null" />
-                @if (businessField.invalid && (businessField.touched || applicationForm.submitted)) {
-                  <p id="join-business-error" class="field-error">{{ text('Enter your business name, at least 3 characters.', 'أدخل اسم نشاطك، ٣ أحرف على الأقل.') }}</p>
-                }
-              </div>
-              <div class="field">
-                <label for="join-owner">{{ text('Owner name', 'اسم المالك') }}</label>
-                <input id="join-owner" #ownerField="ngModel" [(ngModel)]="ownerName" name="owner_name"
-                  required minlength="3" maxlength="255" autocomplete="name"
-                  [attr.aria-invalid]="ownerField.invalid && (ownerField.touched || applicationForm.submitted) ? 'true' : null"
-                  [attr.aria-describedby]="ownerField.invalid && (ownerField.touched || applicationForm.submitted) ? 'join-owner-error' : null" />
-                @if (ownerField.invalid && (ownerField.touched || applicationForm.submitted)) {
-                  <p id="join-owner-error" class="field-error">{{ text('Enter the owner’s full name, at least 3 characters.', 'أدخل اسم المالك كاملًا، ٣ أحرف على الأقل.') }}</p>
-                }
-              </div>
-              <div class="field">
-                <label for="join-phone">{{ text('Phone', 'الهاتف') }}</label>
-                <input id="join-phone" #phoneJoinField="ngModel" [(ngModel)]="phone" name="phone"
-                  required pattern="[+]?[0-9٠-٩۰-۹]{10,15}" type="tel" dir="ltr" autocomplete="tel"
-                  [attr.aria-invalid]="phoneJoinField.invalid && (phoneJoinField.touched || applicationForm.submitted) ? 'true' : null"
-                  [attr.aria-describedby]="phoneJoinField.invalid && (phoneJoinField.touched || applicationForm.submitted) ? 'join-phone-error' : null" />
-                @if (phoneJoinField.invalid && (phoneJoinField.touched || applicationForm.submitted)) {
-                  <p id="join-phone-error" class="field-error">{{ text('Enter 10 to 15 digits. You can start with + for the country code.', 'أدخل من ١٠ إلى ١٥ رقمًا. يمكنك البدء بعلامة + لرمز الدولة.') }}</p>
-                }
-              </div>
-              <div class="field">
-                <label for="join-email">{{ text('Email (optional)', 'البريد الإلكتروني (اختياري)') }}</label>
-                <input id="join-email" #emailField="ngModel" [(ngModel)]="email" name="email"
-                  email type="email" maxlength="255" dir="ltr" autocomplete="email"
-                  [attr.aria-invalid]="emailField.invalid && (emailField.touched || applicationForm.submitted) ? 'true' : null"
-                  [attr.aria-describedby]="emailField.invalid && (emailField.touched || applicationForm.submitted) ? 'join-email-error' : null" />
-                @if (emailField.invalid && (emailField.touched || applicationForm.submitted)) {
-                  <p id="join-email-error" class="field-error">{{ text('Enter an email like name@example.com, or leave it empty.', 'أدخل بريدًا مثل name@example.com أو اترك الحقل فارغًا.') }}</p>
-                }
-              </div>
-            } @else if (step() === 2) {
-              <h2>{{ text('Store type and plan', 'نوع المتجر والباقة') }}</h2>
-              <div class="field">
-                <label for="join-mode">{{ text('Who will sell here?', 'من سيبيع في متجرك؟') }}</label>
-                <select id="join-mode" [ngModel]="mode" name="requested_mode" (ngModelChange)="updateChoice($event, selectedPlan)">
-                  <option [ngValue]="1">{{ text('Independent store', 'متجر مستقل') }}</option>
-                  <option [ngValue]="2">{{ text('Marketplace', 'سوق إلكتروني متعدد البائعين') }}</option>
-                </select>
-              </div>
-              <div class="field" [attr.aria-busy]="plansLoading()" [class.plan-field-loading]="plansLoading() && !planPagination()">
-                <label for="join-plan-search">{{ text('Search plans', 'ابحث في الباقات') }}</label>
-                <input id="join-plan-search" type="search" [value]="planSearch()" (input)="searchPlans($any($event.target).value)" />
-                <label for="join-plan">{{ text('Plan (optional)', 'الباقة (اختياري)') }}</label>
-                <select id="join-plan" [ngModel]="selectedPlan" name="plan_id" (ngModelChange)="updateChoice(mode, $event)">
-                  @if (selectedPlan && !selectedOffer()) {
-                    <option [ngValue]="selectedPlan" disabled>{{ text('Your selected plan', 'الباقة التي اخترتها') }}</option>
-                  } @else if (selectedOffer(); as selected) {
-                    @if (!plans().includes(selected)) {
-                      <option [ngValue]="selected.id">{{ planTerms(selected) }}</option>
-                    }
-                  }
-                  <option [ngValue]="null">{{ text('Help me choose', 'ساعدني على الاختيار') }}</option>
-                  @for (plan of plans(); track plan.id) {
-                    @if (eligibleApplicationOffer(plan)) {
-                      <option [ngValue]="plan.id">
-                        {{ planTerms(plan) }}
-                      </option>
-                    }
-                  }
-                </select>
-                @if (plansLoading() && !planPagination()) {
-                  <cj-skeleton class="plan-select-skeleton" kind="form" [columns]="1"
-                    [label]="text('Loading plans…', 'جارٍ تحميل الباقات…')" />
-                }
-                <cj-pagination [pagination]="planPagination()" [loading]="plansLoading()" [lang]="language()"
-                  [label]="text('Plan options pages', 'صفحات خيارات الباقات')" (pageChange)="loadPlans(false, $event)" />
-              </div>
-              @if (planError()) {
-                <p class="form-note" role="alert">
-                  {{
-                    text(
-                      'Plans couldn’t be loaded. You can apply without one.',
-                      'تعذّر تحميل الباقات. يمكنك التقديم دون اختيار باقة.'
-                    )
-                  }}
-                </p>
-              }
-            } @else {
-              <h2>{{ text('Review your application', 'مراجعة طلبك') }}</h2>
-              <dl class="review">
-                <dt>{{ text('Business', 'النشاط') }}</dt>
-                <dd>{{ businessName }}</dd>
-                <dt>{{ text('Owner', 'المالك') }}</dt>
-                <dd>{{ ownerName }}</dd>
-                <dt>{{ text('Phone', 'الهاتف') }}</dt>
-                <dd>
-                  <bdi>{{ phone }}</bdi>
-                </dd>
-                @if (email) {
-                  <dt>{{ text('Email', 'البريد الإلكتروني') }}</dt>
-                  <dd>
-                    <bdi>{{ email }}</bdi>
-                  </dd>
-                }
-                <dt>{{ text('Store type', 'نوع المتجر') }}</dt>
-                <dd>
-                  {{ mode === 1 ? text('Independent store', 'متجر مستقل') : text('Marketplace', 'سوق إلكتروني متعدد البائعين') }}
-                </dd>
-                <dt>{{ text('Plan', 'الباقة') }}</dt>
-                <dd>
-                  @if (offerUnavailable() && !canRetryApplication()) {
-                    {{ text('Selected plan unavailable', 'الباقة المختارة غير متاحة') }}
-                  } @else if (selectedOffer(); as offer) {
-                    {{ planTerms(offer) }}
-                  } @else if (selectedPlan) {
-                    {{ canRetryApplication() ? text('Originally selected plan', 'الباقة المختارة في الطلب الأصلي') : text('Confirming your selected plan…', 'جارٍ التحقق من الباقة التي اخترتها…') }}
-                  } @else {
-                    {{ text('Not chosen yet. We’ll help you pick one', 'لم تُحدَّد بعد. سنساعدك على الاختيار') }}
-                  }
-                </dd>
-              </dl>
-              <p class="quiet-note review-note">{{ text('You’ll get a reference number to track your application on the status page. There is no charge when you apply.', 'ستحصل على رقم مرجعي لمتابعة طلبك في صفحة الحالة. لا تُفرض أي رسوم عند تقديم الطلب.') }}</p>
-            }
-            @if (planError() && selectedPlan && !canRetryApplication()) {
-              <p class="form-note" role="alert">{{ text('We couldn’t confirm the current terms for this plan.', 'تعذّر التحقق من السعر الحالي لهذه الباقة.') }}
-                <button type="button" class="text-button" (click)="loadPlans()">{{ text('Reload plans', 'أعد تحميل الباقات') }}</button>
-                <button type="button" class="text-button" (click)="updateChoice(mode, null)">{{ text('Apply without a plan', 'تابع دون اختيار باقة') }}</button>
-              </p>
-            }
-            @if (error()) {
-              <p class="form-error" role="alert">{{ error() }}</p>
-            }
-            <div class="form-actions">
-              @if (step() > 1) {
-                <button
-                  type="button"
-                  class="text-button"
-                  [disabled]="busy()"
-                  (click)="step.update(previousStep)"
-                >
-                  <i class="ri-arrow-left-line" aria-hidden="true"></i>{{ text('Back', 'رجوع') }}
-                </button>
-              }
-              <button class="button" type="submit" [disabled]="busy() || (step() === 3 && applicationOfferBlocked())">
-                {{
-                  step() < 3
-                    ? text('Continue', 'متابعة')
-                    : busy()
-                      ? text('Submitting…', 'جارٍ الإرسال…')
-                      : text('Submit for review', 'إرسال للمراجعة')
-                }}
-              </button>
-            </div>
-          }
-        </form>
+        @defer (on immediate) {
+          <cj-merchant-application [application]="this" />
+        } @placeholder {
+          <cj-skeleton kind="form" [repeat]="4" [columns]="1" [label]="text('Loading…', 'جارٍ التحميل…')" />
+        } @error {
+          <ng-container *ngTemplateOutlet="sectionError" />
+        }
       </section>
     }
     @if (view() === 'status') {
@@ -488,42 +294,24 @@
         <h1 id="status-title">{{ text('Track your store application', 'تابع طلب فتح متجرك') }}</h1>
         <p class="status-intro">{{ text('Already applied to open a store? See where your application stands with the CartJoin team.', 'سبق أن تقدّمت لفتح متجر؟ يمكنك هنا معرفة ما وصل إليه طلبك لدى فريق كارت جوين.') }}</p>
 
-        <form (ngSubmit)="lookupForm.valid ? lookup() : (refField.invalid ? refInput : phoneInput).focus()" #lookupForm="ngForm">
-          <div class="status-field">
-            <label for="status-reference">{{ text('Application reference', 'الرقم المرجعي لطلب فتح المتجر') }}</label>
-            <p id="status-reference-hint">{{ text('Copy the reference from the confirmation you saw after applying.', 'انسخ الرقم من شاشة التأكيد التي ظهرت بعد تقديم الطلب.') }}</p>
-            <input id="status-reference" #refInput #refField="ngModel" name="reference" type="text"
-              [(ngModel)]="reference" (ngModelChange)="clearLookup()" required
-              pattern="\s*[0-9A-Fa-f]{8}-(?:[0-9A-Fa-f]{4}-){3}[0-9A-Fa-f]{12}\s*" autocomplete="off" autocapitalize="none" spellcheck="false"
-              dir="ltr" [readOnly]="lookupBusy()"
-              [attr.aria-invalid]="refField.invalid && (refField.touched || lookupForm.submitted) ? 'true' : null"
-              [attr.aria-describedby]="refField.invalid && (refField.touched || lookupForm.submitted) ? 'status-reference-hint status-reference-error' : 'status-reference-hint'">
-            @if (refField.invalid && (refField.touched || lookupForm.submitted)) {
-              <p id="status-reference-error" class="field-error">{{ text('Enter the full 36-character reference, including its hyphens.', 'أدخل الرقم المرجعي كاملًا بأحرفه وأرقامه وشرطاته (٣٦ خانة).') }}</p>
+        @defer (on immediate) {
+          <cj-status-lookup [lang]="language()" [(reference)]="reference" [(verificationPhone)]="verificationPhone"
+            [busy]="lookupBusy()" (requested)="lookup()" (edited)="clearLookup()">
+            @if (statusResult(); as state) {
+              <div class="status-response" role="status">
+                <strong>{{ statusLabel(state) }}</strong>
+                <p>{{ statusExplanation(state) }}</p>
+              </div>
             }
-          </div>
-          <div class="status-field">
-            <label for="status-phone">{{ text('Phone number on your application', 'رقم الهاتف في طلب فتح المتجر') }}</label>
-            <input id="status-phone" #phoneInput #phoneField="ngModel" name="phone" type="tel"
-              [(ngModel)]="verificationPhone" (ngModelChange)="clearLookup()" required
-              pattern="[+]?[0-9٠-٩۰-۹]{10,15}" autocomplete="tel" dir="ltr" [readOnly]="lookupBusy()"
-              [attr.aria-invalid]="phoneField.invalid && (phoneField.touched || lookupForm.submitted) ? 'true' : null"
-              [attr.aria-describedby]="phoneField.invalid && (phoneField.touched || lookupForm.submitted) ? 'status-phone-error' : null">
-            @if (phoneField.invalid && (phoneField.touched || lookupForm.submitted)) {
-              <p id="status-phone-error" class="field-error">{{ text('Enter 10 to 15 digits. You can include a leading + for the country code.', 'أدخل من ١٠ إلى ١٥ رقمًا. يمكنك وضع علامة + قبل رمز الدولة.') }}</p>
+            @if (lookupError()) {
+              <p class="status-issue" role="alert">{{ lookupError() }}</p>
             }
-          </div>
-          <button class="button" type="submit" [disabled]="lookupBusy()">{{ lookupBusy() ? text('Checking…', 'جارٍ الاستعلام…') : text('Check application status', 'اعرض حالة طلب فتح المتجر') }}</button>
-          @if (statusResult(); as state) {
-            <div class="status-response" role="status">
-              <strong>{{ statusLabel(state) }}</strong>
-              <p>{{ statusExplanation(state) }}</p>
-            </div>
-          }
-          @if (lookupError()) {
-            <p class="status-issue" role="alert">{{ lookupError() }}</p>
-          }
-        </form>
+          </cj-status-lookup>
+        } @placeholder {
+          <cj-skeleton kind="form" [repeat]="2" [columns]="1" [label]="text('Loading…', 'جارٍ التحميل…')" />
+        } @error {
+          <ng-container *ngTemplateOutlet="sectionError" />
+        }
 
         @if (correctionIdentity(); as identity) {
           @defer (on immediate) {
@@ -570,8 +358,7 @@
         } @else if (!account.restoring()) {
           <form
             class="application-card"
-            (ngSubmit)="account.name() ? account.signOut() : account.signIn()"
-            #accountForm="ngForm"
+            (submit)="$event.preventDefault(); account.name() ? account.signOut() : account.signIn()"
           >
             @if (account.name()) {
               <h2>{{ account.name() }}</h2>
@@ -587,16 +374,16 @@
               <h2>{{ text('Sign in to your shopping account', 'ادخل إلى حساب التسوّق') }}</h2>
               <div class="field">
                 <label for="account-identity">{{ customerLoginLabel() }}</label>
-                <input id="account-identity" name="identity" [(ngModel)]="account.identity" required maxlength="255" autocomplete="username"
+                <input id="account-identity" name="identity" #identity [value]="account.identity" (input)="account.identity = identity.value" required maxlength="255" autocomplete="username"
                   [attr.inputmode]="customerAuthCapabilities()?.login_mode === 'phone' ? 'tel' : null" />
               </div>
               <div class="field">
                 <label for="account-password">{{ text('Password', 'كلمة المرور') }}</label>
-                <input id="account-password" name="password" type="password" [(ngModel)]="account.password" required autocomplete="current-password" />
+                <input id="account-password" name="password" type="password" #password [value]="account.password" (input)="account.password = password.value" required autocomplete="current-password" />
               </div>
             }
             <div class="cover-actions">
-              <button class="button" type="submit" [disabled]="account.busy() || accountForm.invalid">
+              <button class="button" type="submit" [disabled]="account.busy() || (!account.name() && (!account.identity || !account.password))">
                 {{ account.name() ? text('Sign out', 'تسجيل الخروج') : text('Sign in', 'تسجيل الدخول') }}
               </button>
               @if (account.name()) {
@@ -613,7 +400,7 @@
                 @for (session of sessions.items; track session.id) {
                   <li>
                     {{ session.surface === 'platform' ? text('CartJoin platform', 'منصة CartJoin') : text('Storefront', 'واجهة المتجر') }}
-                    @if (session.created_at) { · {{ session.created_at | date: 'medium' }} }
+                    @if (session.created_at) { · {{ sessionDate(session.created_at) }} }
                     @if (session.current) { <span>{{ text('This session', 'هذه الجلسة') }}</span> }
                     <button class="button secondary" type="button" [disabled]="account.busy()" (click)="account.revoke(session.id)">
                       {{ text('Sign out', 'تسجيل الخروج') }}

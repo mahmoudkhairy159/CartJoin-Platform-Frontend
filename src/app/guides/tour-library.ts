@@ -2,7 +2,8 @@ import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, input, resource, signal } from '@angular/core';
 import imageMap from './tour-images.json';
-import { screenImageDimensions, screenImageSources } from './screen-image-dimensions';
+import { screenImageDimensions } from './screen-image-dimensions';
+import { screenImageSources } from './screen-image-sources';
 import {
   ScreenWalkthrough,
   guidePoster,
