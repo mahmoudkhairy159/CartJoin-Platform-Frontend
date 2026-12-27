@@ -8,8 +8,8 @@ const origin = platformOrigin(process.argv[2]);
 const buildDirectory = process.argv[3];
 const sessions = origin + '/product-demo/sessions';
 const languages = {
-  en: { dir: 'ltr', guide: 'Choose a product tour', finder: 'Find an action', importLabel: 'Import products' },
-  ar: { dir: 'rtl', guide: 'اختر جولة', finder: 'ابحث عن إجراء', importLabel: 'استيراد المنتجات' },
+  en: { dir: 'ltr', guide: 'Choose a product tour', live: 'Open live demo', finder: 'Find an action', importLabel: 'Import products' },
+  ar: { dir: 'rtl', guide: 'اختر جولة', live: 'افتح العرض المباشر', finder: 'ابحث عن إجراء', importLabel: 'استيراد المنتجات' },
 };
 
 function mainBundle(html, source) {
@@ -43,18 +43,36 @@ async function checkLocale(browser, lang) {
     await page.locator(`html[lang="${lang}"][dir="${labels.dir}"] cj-tour-library h1`).waitFor();
     console.log('Verified /docs/' + lang);
 
-    await page.goto('about:blank');
-    const [opened, workspace] = await Promise.all([
+    let starts = 0;
+    page.on('request', request => {
+      if (request.url() === sessions && request.method() === 'POST') starts++;
+    });
+    for (const route of ['/' + lang + '/features', '/docs/' + lang + '#catalog']) {
+      const response = await page.goto(origin + route, { waitUntil: 'domcontentloaded' });
+      assert.ok(response?.ok(), route + ' returned HTTP ' + response?.status());
+      await checkRelease(response, route.split('#')[0]);
+      const photos = page.locator('cj-catalog-preview .product img');
+      await photos.first().waitFor();
+      await photos.evaluateAll(images => Promise.all(images.map(image => image.decode())));
+      assert.ok(await photos.evaluateAll(images => images.every(image => image.currentSrc.includes('/guest-media/'))),
+        'Expected the sample product photos on ' + route);
+      await page.getByRole('searchbox').fill('SHOWCASE-HEAT-MVR1800');
+      await page.locator('cj-catalog-preview .product').click();
+      await page.getByRole('dialog').getByText('SHOWCASE-HEAT-MVR1800', { exact: true }).waitFor();
+      await page.keyboard.press('Escape');
+      assert.equal(starts, 0, 'Preview opened a live session on ' + route);
+      console.log('Verified local product search on ' + route);
+    }
+    const [opened] = await Promise.all([
       page.waitForResponse(r => r.url() === sessions && r.request().method() === 'POST',
         { timeout: 80000 }),
-      page.goto(origin + '/docs/' + lang + '#catalog', { waitUntil: 'domcontentloaded' }),
+      page.getByRole('button', { name: labels.live, exact: true }).click(),
     ]);
     assert.equal(opened.status(), 201, 'Expected the guest tour service to create a session for ' + lang);
     const catalog = await opened.json();
     assert.match(catalog.id, /^[a-f0-9-]{36}$/i, 'Expected a guest renderer session');
     sessionUrl = sessions + '/' + catalog.id;
-    assert.ok(workspace?.ok(), 'Catalog page returned HTTP ' + workspace?.status());
-    await checkRelease(workspace, '/docs/' + lang);
+    assert.equal(starts, 1, 'Expected one live session after opt-in');
     assert.equal(catalog.path, '/products', 'Expected the live catalog');
     await page.getByRole('button', { name: labels.finder, exact: true }).click();
     const [activated] = await Promise.all([

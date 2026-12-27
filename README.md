@@ -56,7 +56,7 @@ On the configured Dell, run this command as `administrator` in WSL:
 cd ~/my-projects/CartJoin-Platform-Frontend && git pull --ff-only origin master && ./scripts/deploy/deploy-platform.sh
 ```
 
-The script installs locked dependencies and builds beside Caddy's existing `dist/cartjoin-platform/browser` root on port 8907. It uses `rsync` to publish assets before updating the HTML, so visitors can keep using open tabs. It restarts `cartjoin-product-demo`, opens the public English and Arabic guides in Chromium, and checks that a guest can open **Import products** in each catalog tour. A failed check exits with an error. If a release fails during or after publishing, the script prints the location of the previous static build when one exists.
+The script installs locked dependencies and builds beside Caddy's existing `dist/cartjoin-platform/browser` root on port 8907. It uses `rsync` to publish assets before updating the HTML, so visitors can keep using open tabs. It restarts `cartjoin-product-demo` and checks the English and Arabic pages in Chromium. The checks verify that the Features and catalog previews load photos and support SKU search without a guest session. They then open the live demo and verify **Import products**. A failed check exits with an error. If a release fails during or after publishing, the script prints the location of the previous static build when one exists.
 
 The release script, verification command and supplied demo service default to
 `https://platform.cartjoin.com`. To use a different public host, export
@@ -142,7 +142,9 @@ A successful store response can contain an empty `data.stores` array. A merchant
 
 The English and Arabic homepages show a sample watch listing, a paid order and the seller’s share after commission. The three buttons work without a demo session. Changing language keeps the selected stage. The example uses illustrative prices and stock, and changes no records.
 
-**Try the demo first** opens the interactive catalog at `/docs/en#catalog` or `/docs/ar#catalog`. The workspace picker, enlarged view, action search and saved screens remain available there. **Open a store** opens the localized application.
+**Try the demo first** opens the sample catalog at `/docs/en#catalog` or `/docs/ar#catalog`. Search by name or SKU, switch between photos and a list, and open a product to see its price and stock. Choose **Next · Storefront** to try the sample cart. On `/en/features` and `/ar/features`, switch between shopping, order tracking and seller earnings. The previews work without the renderer. **Open live demo** starts a separate guest session with the full controls and saved-screen fallback. The preview cart uses base prices and stays in the current preview.
+
+في [الكتالوج التجريبي](https://platform.cartjoin.com/docs/ar#catalog)، ابحث بالاسم أو رمز المنتج، وبدّل بين الصور والقائمة، وافتح المنتج لمراجعة سعره ومخزونه. اختر **التالي · واجهة المتجر** لتجربة السلة. تتيح [صفحة المزايا](https://platform.cartjoin.com/ar/features) تجربة التسوّق ومراجعة الطلبات ومستحقات البائع. تعرض السلة الأسعار قبل العروض، وتبقى محتوياتها في المعاينة فقط. اختر **افتح العرض المباشر** لبدء جلسة تجريبية منفصلة واستخدام الواجهة الكاملة.
 
 The plan picker loads when its section enters the viewport. Direct links to plans, discovery, guides and feature stories load the relevant section on arrival. The page keeps its localized summary and offers a reload action if a section cannot load. [Deferred view tests](src/app/app-deferred.spec.ts) cover the preview, loading, success and recovery states. Publish the browser directory as one release so that every referenced JavaScript chunk is available.
 

@@ -472,12 +472,13 @@ function sampleWallet(m) {
 }
 
 function sampleGiftCard(m) {
+  const { giftCard } = require('./fixtures/activity.json');
   return {
-    public_id: sampleCardId, masked_code: '•••• 2640', initial_balance: '100.00',
-    current_balance: '75.00', currency_id: 1, currency: 'EGP', status: 'active',
+    public_id: sampleCardId, masked_code: giftCard.masked_code, initial_balance: giftCard.initial_balance,
+    current_balance: giftCard.current_balance, currency_id: 1, currency: 'EGP', status: 'active',
     transactions: [
-      { type: 'redemption_debit', type_id: 3, amount: '-25.00', balance_after: '75.00', effective_at: m.stamp },
-      { type: 'activation_credit', type_id: 1, amount: '100.00', balance_after: '100.00', effective_at: m.stamp }
+      { type: 'redemption_debit', type_id: 3, amount: giftCard.redemption, balance_after: giftCard.current_balance, effective_at: m.stamp },
+      { type: 'activation_credit', type_id: 1, amount: giftCard.initial_balance, balance_after: giftCard.initial_balance, effective_at: m.stamp }
     ]
   };
 }
@@ -1716,11 +1717,7 @@ async function prepareGuest(context, role, lang = 'en') {
     segments: [{ id: 1, name: m.t('Recent shoppers', 'المتسوقون مؤخرًا'), criteria: { purchased_last_days: 30 } }]
   };
   const quantities = new Map([[118, 1]]),
-    media = new Set([
-      '/guest-media/electric-heater.webp',
-      '/guest-media/fan-heater.webp',
-      '/guest-media/bedroom-set.webp'
-    ]);
+    media = new Set(m.products.map((product) => product.image_url));
   await context.addInitScript(
     ({ origin, role, lang }) => {
       if (location.origin !== origin) return;

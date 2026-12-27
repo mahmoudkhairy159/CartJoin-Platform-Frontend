@@ -1,0 +1,33 @@
+<div class="preview-head">
+  <h2>{{ title() }}</h2>
+  <button type="button" class="text-button live-toggle" [attr.aria-pressed]="live()" (click)="live.set(!live())">
+    @if (live()) {
+      <i class="ri-arrow-left-line" aria-hidden="true"></i>{{ t('Back to preview', 'العودة إلى المعاينة') }}
+    } @else {
+      <i class="ri-play-line" aria-hidden="true"></i>{{ t('Open live demo', 'افتح العرض المباشر') }}
+    }
+  </button>
+</div>
+@if (live()) {
+  @defer (on immediate) {
+    <cj-live-product #demo [lang]="lang()" [role]="role()" [startView]="view()"
+      [showSwitcher]="showSwitcher()" (roleChange)="roleChange.emit($event)" />
+    @if (demo.error()) {
+      <p>{{ t('Use the arrows below the saved screens to follow this tour.', 'استخدم الأسهم أسفل اللقطات المحفوظة لمتابعة الجولة.') }}</p>
+    }
+  } @loading {
+    <p role="status">{{ t('Opening live demo…', 'جارٍ فتح العرض المباشر…') }}</p>
+  } @error {
+    <p role="alert">{{ t('Couldn’t load the demo. Return to the preview or reload the page.', 'تعذّر تحميل العرض. عُد إلى المعاينة أو أعد تحميل الصفحة.') }}</p>
+  }
+}
+<div [hidden]="live()">
+  @let current = view();
+  @if (current === 'catalog') {
+    <cj-catalog-preview [lang]="lang()" />
+  } @else if (current === 'shop') {
+    <cj-catalog-preview [lang]="lang()" [shop]="true" />
+  } @else {
+    <cj-activity-preview [lang]="lang()" [view]="current" />
+  }
+</div>

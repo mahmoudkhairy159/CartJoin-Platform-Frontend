@@ -20,40 +20,18 @@
   } } @else {
   <main id="main" tabindex="-1" class="tour-layout">
     <div class="tour-guide">
-      <p class="tour-context">{{ t('Product tour · Sample data', 'جولة في النظام · بيانات تجريبية') }}</p>
       <h1>{{ t(current().action, current().actionAr) }}</h1>
-      <p class="guide-cue">{{ demo.error()
-        ? t('Use the arrows below the saved screens to follow this tour.', 'استخدم الأسهم أسفل اللقطات المحفوظة لمتابعة الجولة.')
-        : t(current().cue, current().cueAr) }}</p>
+      <p class="guide-cue">{{ t(current().cue, current().cueAr) }}</p>
       <a class="line-link screen-guide-link" [href]="screenGuide()"
         >{{ t('Tour this screen', 'جولة في هذه الشاشة') }}
         <i class="ri-arrow-right-line" aria-hidden="true"></i></a
       >
-      <nav class="chapter-list" aria-labelledby="tour-steps-label">
-        <h2 id="tour-steps-label">{{ t('Tour steps', 'خطوات الجولة') }}</h2>
-        <ol>
-          @for (c of chapters; track c.id; let i = $index) {
-          <li>
-            <a
-              [href]="route(c.id)"
-              [attr.aria-current]="c.id === chapter() ? 'step' : null"
-              [attr.aria-label]="t(c.en, c.ar) + ' · ' + t(c.action, c.actionAr)"
-            >
-              <span class="step-number" aria-hidden="true">{{ stepNumber().format(i + 1) }}</span>
-              <span class="step-action">{{ t(c.action, c.actionAr) }}</span>
-              <span class="step-short">{{ t(c.en, c.ar) }}</span>
-            </a>
-          </li>
-          }
-        </ol>
-      </nav>
     </div>
     <div class="workspace-screen">
-      <cj-live-product
-        #demo
+      <cj-product-preview
         [lang]="lang()"
         [role]="current().role"
-        [startView]="chapter()"
+        [view]="chapter()"
         (roleChange)="switchWorkspace($event)"
       />
       <div class="tour-pagination">
@@ -73,6 +51,24 @@
         }
       </div>
     </div>
+    <nav class="chapter-list" aria-labelledby="tour-steps-label">
+      <h2 id="tour-steps-label">{{ t('Tour steps', 'خطوات الجولة') }}</h2>
+      <ol>
+        @for (c of chapters; track c.id; let i = $index) {
+        <li>
+          <a
+            [href]="route(c.id)"
+            [attr.aria-current]="c.id === chapter() ? 'step' : null"
+            [attr.aria-label]="t(c.en, c.ar) + ' · ' + t(c.action, c.actionAr)"
+          >
+            <span class="step-number" aria-hidden="true">{{ stepNumber().format(i + 1) }}</span>
+            <span class="step-action">{{ t(c.action, c.actionAr) }}</span>
+            <span class="step-short">{{ t(c.en, c.ar) }}</span>
+          </a>
+        </li>
+        }
+      </ol>
+    </nav>
   </main>
   }
 </div>

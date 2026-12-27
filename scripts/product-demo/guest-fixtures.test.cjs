@@ -1,6 +1,8 @@
 const assert = require('node:assert/strict');
 const { test } = require('node:test');
 const { prepareGuest, targets } = require('./guest-fixtures.cjs');
+const { model } = require('./fixtures/model.cjs');
+const catalog = require('./fixtures/catalog.json');
 const { copyFile, mkdir, mkdtemp, rm, writeFile } = require('node:fs/promises');
 const { tmpdir } = require('node:os');
 const path = require('node:path');
@@ -50,6 +52,28 @@ async function fixtureRouter(role, lang = 'en') {
     fulfill: response => response
   });
 }
+
+test('the preview and live catalog share localized products, inventory and photos', async () => {
+  const route = await fixtureRouter('user');
+  for (const lang of ['en', 'ar']) {
+    const { products, balances } = model(lang);
+    assert.equal(products.length, catalog.length);
+    for (const item of catalog) {
+      const product = products.find((p) => p.id === item.id);
+      assert.equal(product.name, item[lang]);
+      assert.equal(product.sku, item.sku);
+      assert.equal(product.price, item.price.toFixed(2));
+      assert.equal(product.variants[0].quantity_available, item.stock);
+      assert.equal(balances.find((b) => b.product_id === item.id).available, item.stock);
+      assert.equal(product.image_url, item.image);
+    }
+  }
+  for (const { image } of catalog) {
+    const response = await route(targets.user + image, 'image');
+    assert.equal(response.contentType, 'image/webp');
+    assert.equal(response.path, require.resolve('./fixtures/' + path.basename(image)));
+  }
+});
 
 for (const role of ['tenant', 'vendor', 'user']) {
   test(`${role} bundles get the same session fixtures from relative and compiled API addresses`, async () => {

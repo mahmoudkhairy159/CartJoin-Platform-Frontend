@@ -1,10 +1,7 @@
 const { createHash } = require('node:crypto');
+const seeds = require('./catalog.json');
+const { orders: orderSeeds, settlement } = require('./activity.json');
 const stamp = '2026-11-18T10:00:00Z';
-const seeds = [
-  [18, 'beauty-electric-heater-1800w-mvr-1800bl', 'Beauty Electric Heater 1800W MVR-1800 BL', 'دفاية كهربائية بيورتي 1800 وات موديل MVR-1800 BL', 'SHOWCASE-HEAT-MVR1800', 3160, 18],
-  [24, 'luxsell-fan-heater-2000w-lx-6331', 'Luxsell Fan Heater 2000W LX-6331', 'دفاية كهربائية مروحة لوكسيل 2000 وات موديل LX-6331', 'SHOWCASE-FAN-LX6331', 955, 12],
-  [31, 'italian-mdf-bedroom-4-pieces-gray', 'Italian MDF 4-Piece Bedroom Set — Gray', 'غرفة نوم MDF إيطالي 4 قطع رمادي', 'SHOWCASE-BEDROOM-4P', 40676, 26]
-];
 const dec = (n) => Number(n).toFixed(2);
 function model(lang) {
   const t = (en, ar) => (lang === 'ar' ? ar : en);
@@ -70,23 +67,22 @@ function model(lang) {
       is_active: 1,
       children: [],
       parent_id: null,
-      products_count: 3
+      products_count: seeds.length
     }
   ];
   const brand = {
     id: 2,
     name: t('Cedar Goods', 'منتجات سِدر'),
     slug: 'cedar-goods',
-    products_count: 3,
+    products_count: seeds.length,
     is_active: 1
   };
-  const products = seeds.map(([id, slug, en, ar, sku, price, stock], index) => {
+  const products = seeds.map(({ id, slug, en, ar, sku, price, stock, image }, index) => {
     const name = t(en, ar);
     const description = t(
       'Home appliances and furniture from Cedar Studio.',
       'أجهزة كهربائية وأثاث منزلي من متجر سِدر.'
     );
-    const image = '/guest-media/' + ['electric-heater.webp', 'fan-heater.webp', 'bedroom-set.webp'][index];
     const variant = {
       id: 100 + id,
       sku,
@@ -138,10 +134,9 @@ function model(lang) {
       }
     };
   });
-  const orders = products.map((p, i) => {
-    const id = 42 - i;
-    const status = ['pending', 'confirmed', 'delivered'][i],
-      grand = p.price;
+  const orders = orderSeeds.map(({ id, productId, order_number, status, shipping_status }, i) => {
+    const p = products.find((product) => product.id === productId);
+    const grand = p.price;
     const item = {
       id: 90 + i,
       order_id: id,
@@ -162,17 +157,17 @@ function model(lang) {
       tenant_id: 1,
       user_id: 8,
       vendor_id: 7,
-      order_number: 'CJ-DEMO-00' + id,
+      order_number,
       status,
-      status_label: [
-        t('Pending', 'قيد الانتظار'),
-        t('Confirmed', 'مؤكد'),
-        t('Delivered', 'تم التسليم')
-      ][i],
+      status_label: {
+        pending: t('Pending', 'قيد الانتظار'),
+        confirmed: t('Confirmed', 'مؤكد'),
+        delivered: t('Delivered', 'تم التسليم')
+      }[status],
       payment_status: 'paid',
       buyer_name: customer.name,
       vendor_total: grand,
-      shipping_status: ['pending', 'shipped', 'delivered'][i],
+      shipping_status,
       subtotal: grand,
       grand_total: grand,
       payable_total: grand,
@@ -207,12 +202,7 @@ function model(lang) {
       vendor_id: 7,
       vendor_name: vendor.name,
       currency_id: 1,
-      settlement_number: 'STL-0041',
-      period_start: '2026-11-01',
-      period_end: '2026-11-15',
-      gross_amount: '40676.00',
-      commission_amount: '4067.60',
-      net_amount: '36608.40',
+      ...settlement,
       carry_forward_amount: '0.00',
       status: 5,
       status_label: t('Paid', 'مدفوع'),
@@ -226,7 +216,7 @@ function model(lang) {
           currency_id: 1,
           source_type: 'order',
           source_id: 40,
-          amount: '40676.00',
+          amount: settlement.gross_amount,
           line_type: 1,
           line_type_label: t('Sale', 'بيع'),
           description: t('Sample product sale', 'عملية بيع تجريبية'),
@@ -238,7 +228,7 @@ function model(lang) {
           currency_id: 1,
           source_type: 'commission',
           source_id: 40,
-          amount: '-4067.60',
+          amount: '-' + settlement.commission_amount,
           line_type: 2,
           line_type_label: t('Commission', 'عمولة'),
           description: t('Sample commission', 'عمولة تجريبية'),
@@ -276,9 +266,9 @@ function model(lang) {
       settlement_id: 41,
       vendor_id: 7,
       vendor_name: vendor.name,
-      settlement_number: 'STL-0041',
+      settlement_number: settlement.settlement_number,
       payout_number: 'PAY-0061',
-      amount: '36608.40',
+      amount: settlement.net_amount,
       status: 4,
       status_label: t('Paid', 'مدفوع'),
       paid_at: stamp,
@@ -314,14 +304,14 @@ function model(lang) {
     billing_snapshot: {},
     issuer_snapshot: {}
   }));
-  const balances = products.map((p, i) => ({
+  const balances = products.map((p) => ({
     id: p.id,
     product_id: p.id,
     product_name: p.name,
     variant_id: p.variants[0].id,
     variant_sku: p.sku,
-    available: seeds[i][6],
-    on_hand: seeds[i][6],
+    available: p.variants[0].quantity_available,
+    on_hand: p.variants[0].quantity_available,
     reserved: 0,
     location_id: 1,
     location_name: t('Studio stockroom', 'مخزن المتجر'),

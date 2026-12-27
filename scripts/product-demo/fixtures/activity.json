@@ -1,0 +1,21 @@
+{
+  "orders": [
+    { "id": 42, "productId": 18, "order_number": "CJ-DEMO-0042", "status": "pending", "shipping_status": "pending" },
+    { "id": 41, "productId": 24, "order_number": "CJ-DEMO-0041", "status": "confirmed", "shipping_status": "shipped" },
+    { "id": 40, "productId": 31, "order_number": "CJ-DEMO-0040", "status": "delivered", "shipping_status": "delivered" }
+  ],
+  "giftCard": {
+    "masked_code": "•••• 2640",
+    "initial_balance": "100.00",
+    "redemption": "-25.00",
+    "current_balance": "75.00"
+  },
+  "settlement": {
+    "settlement_number": "STL-0041",
+    "period_start": "2026-11-01",
+    "period_end": "2026-11-15",
+    "gross_amount": "40676.00",
+    "commission_amount": "4067.60",
+    "net_amount": "36608.40"
+  }
+}

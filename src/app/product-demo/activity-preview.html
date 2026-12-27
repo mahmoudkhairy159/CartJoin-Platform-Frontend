@@ -1,0 +1,48 @@
+@if (view() === 'orders') {
+  @for (order of orders; track order.number) {
+    <details name="sample-orders">
+      <summary>
+        <span>
+          <bdi dir="ltr">{{ order.number }}</bdi>
+          <small>{{ order.product[lang()] }}</small>
+        </span>
+        <bdi class="amount">{{ money().format(order.product.price) }}</bdi>
+        <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+      </summary>
+      <dl>
+        <div>
+          <dt>{{ t('SKU', 'رمز المنتج') }}</dt>
+          <dd><bdi dir="ltr">{{ order.product.sku }}</bdi></dd>
+        </div>
+        <div>
+          <dt>{{ t('Payment', 'الدفع') }}</dt>
+          <dd class="paid">{{ t('Paid', 'مدفوع') }}</dd>
+        </div>
+        <div>
+          <dt>{{ t('Shipping', 'الشحن') }}</dt>
+          <dd>{{ order.shipping[lang()] }}</dd>
+        </div>
+      </dl>
+    </details>
+  }
+} @else {
+  <details>
+    <summary>
+      <span>
+        <bdi dir="ltr">{{ statement().number }}</bdi>
+        <small>{{ statement().caption }}</small>
+      </span>
+      <span class="view">{{ t('View', 'عرض') }}</span>
+      <span class="hide">{{ t('Hide', 'إخفاء') }}</span>
+      <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
+    </summary>
+    <dl>
+      @for (line of statement().lines; track $index) {
+        <div [class.net]="$last">
+          <dt>{{ line.label }}</dt>
+          <dd><bdi>{{ money().format(line.amount) }}</bdi></dd>
+        </div>
+      }
+    </dl>
+  </details>
+}

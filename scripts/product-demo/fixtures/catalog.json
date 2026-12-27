@@ -1,0 +1,38 @@
+[
+  {
+    "id": 18,
+    "slug": "beauty-electric-heater-1800w-mvr-1800bl",
+    "en": "Beauty Electric Heater 1800W MVR-1800 BL",
+    "ar": "دفاية كهربائية بيورتي 1800 وات موديل MVR-1800 BL",
+    "sku": "SHOWCASE-HEAT-MVR1800",
+    "price": 3160,
+    "stock": 18,
+    "image": "/guest-media/electric-heater.webp",
+    "width": 447,
+    "height": 448
+  },
+  {
+    "id": 24,
+    "slug": "luxsell-fan-heater-2000w-lx-6331",
+    "en": "Luxsell Fan Heater 2000W LX-6331",
+    "ar": "دفاية كهربائية مروحة لوكسيل 2000 وات موديل LX-6331",
+    "sku": "SHOWCASE-FAN-LX6331",
+    "price": 955,
+    "stock": 12,
+    "image": "/guest-media/fan-heater.webp",
+    "width": 1024,
+    "height": 1024
+  },
+  {
+    "id": 31,
+    "slug": "italian-mdf-bedroom-4-pieces-gray",
+    "en": "Italian MDF 4-Piece Bedroom Set — Gray",
+    "ar": "غرفة نوم MDF إيطالي 4 قطع رمادي",
+    "sku": "SHOWCASE-BEDROOM-4P",
+    "price": 40676,
+    "stock": 26,
+    "image": "/guest-media/bedroom-set.webp",
+    "width": 1200,
+    "height": 1200
+  }
+]

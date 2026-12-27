@@ -127,6 +127,10 @@ h2 {
   visibility: visible;
 }
 
+@media (max-width: 24rem) {
+  .workspace-choice > i:first-child { display: none; }
+}
+
 .demo-stage {
   min-inline-size: 0;
   --demo-overview-width: 0;

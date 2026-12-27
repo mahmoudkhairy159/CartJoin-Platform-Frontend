@@ -38,14 +38,14 @@
       </div>
     </div>
     <div id="feature-demo" class="demo-stage">
-      <cj-live-product
+      <cj-product-preview
         #demo
         [lang]="lang()"
         [role]="selected().role"
-        [startView]="selected().view"
+        [view]="selected().view"
         [showSwitcher]="false"
       />
-      @if (demo.frame()) {
+      @if (!demo.live()) {
         <p class="demo-cue" aria-live="polite">
           <span>{{ t(['Try it', 'جرّب بنفسك']) }}</span> {{ t(selected().cue) }}
         </p>

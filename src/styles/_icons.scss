@@ -11,6 +11,7 @@
   font-weight: normal;
   -webkit-font-smoothing: antialiased;
 }
+.ri-add-line::before { content: "\ea13"; }
 .ri-arrow-down-line::before { content: "\ea4c"; }
 .ri-arrow-down-s-line::before { content: "\ea4e"; }
 .ri-arrow-go-back-line::before { content: "\ea58"; }
@@ -25,10 +26,13 @@
 .ri-close-line::before { content: "\eb99"; }
 .ri-corner-down-left-line::before { content: "\f307"; }
 .ri-dashboard-line::before { content: "\ec14"; }
+.ri-delete-bin-line::before { content: "\ec2a"; }
 .ri-fullscreen-line::before { content: "\ed9c"; }
 .ri-home-4-line::before { content: "\ee1d"; }
 .ri-image-line::before { content: "\ee4b"; }
+.ri-layout-grid-line::before { content: "\ee90"; }
 .ri-list-check::before { content: "\eeba"; }
+.ri-list-unordered::before { content: "\eebe"; }
 .ri-menu-line::before { content: "\ef3e"; }
 .ri-moon-line::before { content: "\ef75"; }
 .ri-play-line::before { content: "\f00b"; }
@@ -38,5 +42,6 @@
 .ri-search-line::before { content: "\f0d1"; }
 .ri-shopping-bag-3-line::before { content: "\f116"; }
 .ri-store-2-line::before { content: "\f1a5"; }
+.ri-subtract-line::before { content: "\f1af"; }
 .ri-sun-line::before { content: "\f1bf"; }
 .ri-wallet-3-line::before { content: "\f2ac"; }

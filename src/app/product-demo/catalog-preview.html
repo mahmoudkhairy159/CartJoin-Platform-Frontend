@@ -1,0 +1,112 @@
+<div class="tools">
+  <label class="search">
+    <i class="ri-search-line" aria-hidden="true"></i>
+    <input #search type="search" [value]="query()" (input)="query.set(search.value)"
+      [placeholder]="t('Search by name or SKU', 'ابحث بالاسم أو رمز المنتج')"
+      [attr.aria-label]="t('Search by name or SKU', 'ابحث بالاسم أو رمز المنتج')" />
+  </label>
+  <div class="layouts" role="group" [attr.aria-label]="t('Product layout', 'طريقة عرض المنتجات')">
+    <button type="button" class="text-button" [attr.aria-pressed]="!list()" (click)="list.set(false)"
+      [title]="t('Grid view', 'عرض شبكي')"><i class="ri-layout-grid-line" aria-hidden="true"></i></button>
+    <button type="button" class="text-button" [attr.aria-pressed]="list()" (click)="list.set(true)"
+      [title]="t('List view', 'عرض كقائمة')"><i class="ri-list-unordered" aria-hidden="true"></i></button>
+  </div>
+  @if (shop()) {
+    <button type="button" class="button secondary basket" aria-haspopup="dialog"
+      (click)="open(panel, null)">
+      <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
+      <span>{{ t('Cart', 'السلة') }}</span> {{ number().format(count()) }}
+    </button>
+  }
+</div>
+<span role="status" class="visually-hidden">{{ t('Products found', 'عدد النتائج') }} {{ number().format(products().length) }}</span>
+<ul class="products" [class.list]="list()">
+  @for (item of products(); track item.id) {
+    <li>
+      <button class="product" type="button" (click)="open(panel, item)" aria-haspopup="dialog">
+        <span class="photo">
+          <img appImage appImageFallback="/cartjoin-mark.svg" [src]="item.image"
+            [width]="item.width" [height]="item.height" alt="" />
+        </span>
+        <span class="name">{{ item[lang()] }}</span>
+        <span class="price"><bdi>{{ money().format(item.price) }}</bdi></span>
+        @if (!shop()) {
+          <span class="stock">{{ t('In stock', 'المخزون') }} · {{ number().format(item.stock) }}</span>
+        }
+        <i class="ri-arrow-right-line" aria-hidden="true"></i>
+      </button>
+    </li>
+  }
+</ul>
+@if (!products().length) {
+  <div class="empty">
+    <p>{{ t('No matching products', 'لا توجد منتجات مطابقة') }}</p>
+    <button type="button" class="button secondary" (click)="query.set(''); search.focus()">
+      {{ t('Clear search', 'مسح البحث') }}
+    </button>
+  </div>
+}
+
+<dialog #panel aria-labelledby="preview-heading" (close)="selected.set(undefined)">
+  <div class="panel-head">
+    <h3 id="preview-heading">{{ selected() ? t('Product details', 'تفاصيل المنتج') : t('Sample cart', 'سلة تجريبية') }}</h3>
+    <button type="button" class="text-button" (click)="panel.close()" [attr.aria-label]="t('Close', 'إغلاق')">
+      <i class="ri-close-line" aria-hidden="true"></i>
+    </button>
+  </div>
+  @if (selected(); as item) {
+    <div class="detail">
+      <div class="photo">
+        <img appImage appImageFallback="/cartjoin-mark.svg" [src]="item.image"
+          [width]="item.width" [height]="item.height" [alt]="item[lang()]" />
+      </div>
+      <div class="detail-copy">
+        <h4>{{ item[lang()] }}</h4>
+        <bdi class="price">{{ money().format(item.price) }}</bdi>
+        <p>{{ t('In stock', 'المخزون') }} · {{ number().format(item.stock) }}</p>
+        <p>{{ t('SKU', 'رمز المنتج') }} <bdi class="mono" dir="ltr">{{ item.sku }}</bdi></p>
+        @if (shop()) {
+          @if ((quantities()[item.id] ?? 0) < item.stock) {
+            <button type="button" class="button" (click)="add(item, continueButton)">
+              <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>{{ t('Add to cart', 'أضف إلى السلة') }}
+            </button>
+          } @else {
+            <p>{{ t('All available units are in your cart.', 'أضفت كل الكمية المتاحة إلى السلة.') }}</p>
+          }
+        }
+      </div>
+    </div>
+  } @else if (selected() === null) {
+    <div aria-live="polite">
+      @for (line of lines(); track line.product.id) {
+        <div class="cart-line">
+          <span>{{ line.product[lang()] }}</span>
+          <div class="quantity" role="group" [attr.aria-label]="line.product[lang()]">
+            <button type="button" class="text-button" (click)="change(line.product, -1, continueButton)"
+              [attr.aria-label]="line.quantity === 1 ? t('Remove', 'إزالة') : t('Decrease quantity', 'تقليل الكمية')">
+              <i [class]="line.quantity === 1 ? 'ri-delete-bin-line' : 'ri-subtract-line'" aria-hidden="true"></i>
+            </button>
+            {{ number().format(line.quantity) }}
+            <button type="button" class="text-button" (click)="change(line.product, 1)"
+              [attr.aria-disabled]="line.quantity >= line.product.stock" [attr.aria-label]="t('Increase quantity', 'زيادة الكمية')">
+              <i class="ri-add-line" aria-hidden="true"></i>
+            </button>
+          </div>
+          <bdi>{{ money().format(line.product.price * line.quantity) }}</bdi>
+        </div>
+      } @empty {
+        <p>{{ t('Your cart is empty.', 'سلتك فارغة.') }}</p>
+      }
+      @if (count()) {
+        <div class="total">
+          <span>{{ t('Subtotal before offers', 'المجموع قبل العروض') }}</span>
+          <bdi>{{ money().format(subtotal()) }}</bdi>
+        </div>
+      }
+    </div>
+  }
+  <button #continueButton type="button" class="text-button return" (click)="panel.close()">
+    <i class="ri-arrow-left-line" aria-hidden="true"></i>
+    {{ shop() ? t('Continue shopping', 'متابعة التسوّق') : t('Back to catalog', 'العودة إلى الكتالوج') }}
+  </button>
+</dialog>

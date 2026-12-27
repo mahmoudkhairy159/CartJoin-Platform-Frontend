@@ -1,6 +1,8 @@
 # Product demo renderer
 
-The platform opens the actual CartJoin tenant dashboard, vendor dashboard or storefront in an isolated Chromium context for each visitor. The platform viewer displays its native-resolution frames and forwards clicks, typing, scrolling and keyboard input. Sample orders, products and accounts support the tour in English and Arabic.
+The public Features page and product tour start with local English and Arabic previews. Product search, list and grid layouts, the sample cart, card activity, order details and seller earnings work without a renderer. Opening a product, switching tabs or following tour steps from a preview must not create a session.
+
+**Open live demo** loads the viewer on demand. It opens the CartJoin tenant dashboard, vendor dashboard or storefront in an isolated Chromium context. The viewer displays native-resolution frames and forwards clicks, typing, scrolling and keyboard input. **Back to preview** releases the session. The live demo has its own basket and offers. Preview quantities stay in memory in the current sample store and use prices before offers.
 
 ## Run locally
 
@@ -38,6 +40,6 @@ Frames include PNG image data, native viewport dimensions, the current path and 
 
 ## Sample data and artwork
 
-The browser uses a virtual origin for each role. API reads and supported temporary actions resolve from private synthetic fixtures in memory. The adapter discards each session when its browser context closes. The JSON files in `fixtures` contain response shapes with type placeholders. Compiled assets can come from disk or an explicitly configured static origin. The only requests a configured origin receives are static file reads, without browser cookies, tokens or query parameters.
+The browser uses a virtual origin for each role. API reads and supported temporary actions resolve from synthetic fixtures in memory. The adapter discards each session when its browser context closes. The previews and renderer share the public examples in `fixtures/catalog.json` and `fixtures/activity.json`. Keep these limited to sample data. Angular copies the product WebPs to `/guest-media/`. The role-specific response templates stay on the server. Compiled assets can come from disk or an explicitly configured static origin. The only requests a configured origin receives are static file reads, without browser cookies, tokens or query parameters.
 
 The sample product photographs are supplied by the CartJoin owner for demonstration. The store, seller and brand names are invented.

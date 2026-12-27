@@ -20,6 +20,11 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "{electric-heater,fan-heater,bedroom-set}.webp",
+                "input": "scripts/product-demo/fixtures",
+                "output": "guest-media"
               }
             ],
             "styles": [

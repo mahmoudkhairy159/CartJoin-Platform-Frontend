@@ -1,7 +1,7 @@
 import { AppImageComponent } from '@cartjoin/dashboard-core/image';
 import { screenImageSources } from '../guides/screen-image-dimensions';
 import { Component, computed, input, signal } from '@angular/core';
-import { LiveProduct } from '../product-demo/live-product';
+import { ProductPreview } from '../product-demo/product-preview';
 import type { LiveRole, ProductView } from '../product-demo/product-demo-client';
 
 type Copy = readonly [english: string, arabic: string];
@@ -135,7 +135,7 @@ const workspaces: readonly Workspace[] = [
 
 @Component({
   selector: 'cj-feature-story',
-  imports: [AppImageComponent, LiveProduct],
+  imports: [AppImageComponent, ProductPreview],
   templateUrl: './feature-story.html',
   styleUrl: './feature-story.scss',
 })

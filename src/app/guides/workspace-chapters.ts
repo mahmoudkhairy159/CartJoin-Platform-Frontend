@@ -8,8 +8,8 @@ export const chapters = [
     ar: 'الكتالوج',
     action: 'Find a product',
     actionAr: 'ابحث عن منتج',
-    cue: 'Search for SHOWCASE-HEAT-MVR1800 in the product list. Open the Beauty electric heater to review its details.',
-    cueAr: 'ابحث عن SHOWCASE-HEAT-MVR1800 في قائمة المنتجات، ثم افتح دفاية بيورتي الكهربائية للاطّلاع على تفاصيلها.',
+    cue: 'Search the sample catalog for MVR1800. Open the Beauty heater to check its price, SKU and stock.',
+    cueAr: 'ابحث عن MVR1800 في الكتالوج التجريبي، ثم افتح دفاية بيورتي لمراجعة السعر ورمز المنتج والمخزون.',
   },
   {
     id: 'shop',
@@ -18,8 +18,8 @@ export const chapters = [
     ar: 'واجهة المتجر',
     action: 'Shop the catalog',
     actionAr: 'تصفّح منتجات المتجر',
-    cue: 'Open a product in the shop to see the price and available options as a customer.',
-    cueAr: 'افتح أحد المنتجات في المتجر للاطّلاع على السعر والخيارات المتاحة للعميل.',
+    cue: 'Add a product to the sample cart. Change the quantity to see how the subtotal changes.',
+    cueAr: 'أضف منتجًا إلى السلة التجريبية، ثم غيّر الكمية لترى كيف يتغيّر المجموع.',
   },
   {
     id: 'gift-cards',
@@ -28,8 +28,8 @@ export const chapters = [
     ar: 'بطاقات الهدايا',
     action: 'Review a card and its activity',
     actionAr: 'راجع البطاقة وحركاتها',
-    cue: 'Open a sample card’s activity, review a purchase, or open the form to see the recipient and delivery fields. The sample uses no real cards or payments.',
-    cueAr: 'افتح حركات بطاقة تجريبية أو تفاصيل عملية شراء، أو افتح النموذج للاطّلاع على حقول المستلم والإرسال. تستخدم الجولة بيانات ومدفوعات تجريبية فقط.',
+    cue: 'Check the sample card’s balance after a purchase. Open the live demo to see the recipient and delivery fields.',
+    cueAr: 'راجع رصيد البطاقة التجريبية بعد الشراء. افتح العرض المباشر للاطّلاع على حقول المستلم والإرسال.',
   },
   {
     id: 'orders',

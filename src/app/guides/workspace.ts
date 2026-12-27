@@ -2,13 +2,13 @@ import { TourLibrary } from './tour-library';
 import { SkeletonComponent } from '@cartjoin/dashboard-core/skeleton';
 import { Component, CUSTOM_ELEMENTS_SCHEMA, computed, HostListener, input, signal } from '@angular/core';
 import { chapters, chapterFromHash } from './workspace-chapters';
-import { LiveProduct } from '../product-demo/live-product';
+import { ProductPreview } from '../product-demo/product-preview';
 import { productViews, type LiveRole } from '../product-demo/product-demo-client';
 
 @Component({
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   selector: 'cj-workspace',
-  imports: [LiveProduct, TourLibrary, SkeletonComponent],
+  imports: [ProductPreview, TourLibrary, SkeletonComponent],
   templateUrl: './workspace.html',
   styleUrl: './workspace.scss',
 })
