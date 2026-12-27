@@ -111,6 +111,8 @@ Open `/docs/en`, `/docs/ar/`, a legacy article such as `/docs/en/start` and the 
 
 The public tour library lives at `/docs/en#guides` and `/docs/ar#guides`. Its English and Arabic clip captions are built from the same steps as the interactive guides. After changing source captures or steps, regenerate videos with `python scripts/render-tour-clips.py` (Pillow and FFmpeg required for regeneration).
 
+Use complete Remix Icon class names in templates and TypeScript. After adding or removing an icon, run `node scripts/build-icon-subset.mjs`. The generated stylesheet embeds just the SVGs used by the platform. It requires no icon font download.
+
 ### Update the Dell for the storefront directory
 
 Run these commands in the administrator's WSL shell once Caddy and the renderer service above are in place. The two migrations create the directory publication and review records. The scheduler and a worker consuming the `maintenance` queue keep featured products up to date.

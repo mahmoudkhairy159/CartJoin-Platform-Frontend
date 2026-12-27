@@ -57,7 +57,7 @@ def sequences():
             yield lang, "g-" + gid, [from_step(s, lang) for s in steps]
         for f in read(SOURCES / "tour-inventory.json"):
             role = "customer" if f["role"] == "user" else f["role"]
-            exact = images.get(f["role"] + ":" + f["path"], {}).get(lang) or f.get("image" + lang.title())
+            exact = images.get(f["role"] + ":" + f["path"], {}).get(lang)
             headline = f[lang] + ". " + f["descriptionAr" if lang == "ar" else "description"]
             if "clipDetail" in f:
                 detail = f["clipDetail"][lang]

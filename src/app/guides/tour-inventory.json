@@ -9,9 +9,7 @@
     "path": "/dashboard",
     "area": "dashboards",
     "description": "See recent sales, orders and the numbers your team follows each day.",
-    "descriptionAr": "تابع المبيعات والطلبات الأخيرة والأرقام التي تهم فريقك كل يوم.",
-    "imageEn": "/role-tenant-en.webp",
-    "imageAr": "/role-tenant-ar.webp"
+    "descriptionAr": "تابع المبيعات والطلبات الأخيرة والأرقام التي تهم فريقك كل يوم."
   },
   {
     "id": "tenant-products",
@@ -1111,9 +1109,7 @@
     "path": "/products/:id",
     "area": "products",
     "description": "Check whether a product has been approved and when it was published.",
-    "descriptionAr": "تحقّق مما إذا كان المنتج قد اعتُمد ومتى نُشر.",
-    "imageEn": "/guided-screens/tenant-product-publish-en.webp",
-    "imageAr": "/guided-screens/tenant-product-publish-ar.webp"
+    "descriptionAr": "تحقّق مما إذا كان المنتج قد اعتُمد ومتى نُشر."
   },
   {
     "id": "tenant-profile",
@@ -1209,9 +1205,7 @@
     "path": "/dashboard",
     "area": "dashboards",
     "description": "See recent sales, orders and the numbers your team follows each day.",
-    "descriptionAr": "تابع المبيعات والطلبات الأخيرة والأرقام التي تهم فريقك كل يوم.",
-    "imageEn": "/role-vendor-en.webp",
-    "imageAr": "/role-vendor-ar.webp"
+    "descriptionAr": "تابع المبيعات والطلبات الأخيرة والأرقام التي تهم فريقك كل يوم."
   },
   {
     "id": "vendor-products",
@@ -1797,9 +1791,7 @@
     "path": "/dashboard",
     "area": "dashboards",
     "description": "See recent sales, orders and the numbers your team follows each day.",
-    "descriptionAr": "تابع المبيعات والطلبات الأخيرة والأرقام التي تهم فريقك كل يوم.",
-    "imageEn": "/role-admin-en.webp",
-    "imageAr": "/role-admin-ar.webp"
+    "descriptionAr": "تابع المبيعات والطلبات الأخيرة والأرقام التي تهم فريقك كل يوم."
   },
   {
     "id": "admin-reports",
@@ -2771,9 +2763,7 @@
     "path": "/",
     "area": "storefront",
     "description": "Explore the collections your store has put together, then open a product that catches your eye.",
-    "descriptionAr": "تصفّح التشكيلات التي اختارها المتجر، وافتح المنتج الذي لفت انتباهك.",
-    "imageEn": "/role-user-en.webp",
-    "imageAr": "/role-user-ar.webp"
+    "descriptionAr": "تصفّح التشكيلات التي اختارها المتجر، وافتح المنتج الذي لفت انتباهك."
   },
   {
     "id": "user-shop",

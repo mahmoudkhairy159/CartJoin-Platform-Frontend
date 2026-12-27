@@ -25,8 +25,6 @@ type Feature = {
   description: string;
   descriptionAr: string;
   area?: string;
-  imageEn?: string;
-  imageAr?: string;
 };
 type Capture = { en?: string; ar?: string };
 const features = inventory as Feature[];
@@ -121,7 +119,7 @@ export class TourLibrary {
     if (!f) return '';
     const exact =
       captures[f.role + ':' + f.path] ?? captures[f.role + ':/' + f.path.replace(/^\/+/, '')];
-    return (this.lang() === 'ar' ? exact?.ar || f.imageAr : exact?.en || f.imageEn) ?? '';
+    return exact?.[this.lang()] ?? '';
   });
   readonly featureImageDimensions = computed(() => screenImageDimensions(this.featureImage()));
   readonly featureImageSources = computed(() =>
